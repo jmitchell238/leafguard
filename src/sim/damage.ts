@@ -1,0 +1,106 @@
+import type { DamageType, EnemyMods } from '../data/schema';
+import { MOD_BOUNCY, MOD_HELMET, MOD_SNEAKY } from './pools';
+import { inheritMods, layerHp } from './stats';
+import { spawnOne } from './systems/spawn';
+import type { Hit } from './types';
+import type { World } from './world';
+
+const REGROW_SECONDS = 3;
+
+export function applyHit(world: World, enemyIndex: number, hit: Hit, projectileHitList?: number[]): void {
+  const pool = world.enemies;
+  if (pool.alive[enemyIndex] !== 1) return;
+  const def = world.enemyList[pool.type[enemyIndex]!]!;
+  const sneaky = (pool.mods[enemyIndex]! & 1) !== 0;
+  if (sneaky && !hit.seesSneaky) return;
+  if (def.immune.includes(hit.damageType)) return;
+
+  if (hit.slowDuration > 0 && (!def.isBlimp || hit.slowsBlimps)) {
+    const until = world.time + hit.slowDuration;
+    if (pool.slowFactor[enemyIndex] === 1 || hit.slowFactor < pool.slowFactor[enemyIndex]!) {
+      pool.slowFactor[enemyIndex] = hit.slowFactor;
+    }
+    if (until > pool.slowUntil[enemyIndex]!) pool.slowUntil[enemyIndex] = until;
+  }
+
+  const bonus = def.isBlimp ? hit.blimpBonus : 0;
+  const dmg = hit.damage + bonus;
+  if (dmg > 0) pool.hp[enemyIndex] = pool.hp[enemyIndex]! - dmg;
+
+  while (pool.alive[enemyIndex] === 1 && pool.hp[enemyIndex]! <= 0) {
+    const popped = popLayer(world, enemyIndex, hit, projectileHitList);
+    if (!popped) break;
+  }
+
+  if (dmg > 0 && pool.alive[enemyIndex] === 1 && (pool.mods[enemyIndex]! & MOD_BOUNCY) !== 0) {
+    if (pool.regrowTimer[enemyIndex]! < 0) pool.regrowTimer[enemyIndex] = REGROW_SECONDS;
+  }
+}
+
+function popLayer(world: World, enemyIndex: number, hit: Hit, projectileHitList?: number[]): boolean {
+  const pool = world.enemies;
+  const def = world.enemyList[pool.type[enemyIndex]!]!;
+  const leftover = Math.max(0, -pool.hp[enemyIndex]!);
+  const bits = pool.mods[enemyIndex]!;
+  const distance = pool.distance[enemyIndex]!;
+  const cap = pool.regrowCap[enemyIndex]!;
+  const x = pool.x[enemyIndex]!;
+  const y = pool.y[enemyIndex]!;
+  world.seeds += def.cash;
+  world.events.push({
+    type: 'enemyPopped',
+    uid: pool.uid[enemyIndex]!,
+    enemyId: def.id,
+    x,
+    y,
+    seeds: def.cash,
+  });
+
+  const childIndexes: number[] = [];
+  pool.free(enemyIndex);
+  def.children.forEach((child, k) => {
+    const childDef = world.enemiesById.get(child.id);
+    if (!childDef) return;
+    const childBits = inheritMods(bits, childDef);
+    const childMods: EnemyMods = {};
+    if ((childBits & MOD_SNEAKY) !== 0) childMods.sneaky = true;
+    if ((childBits & MOD_BOUNCY) !== 0) childMods.bouncy = true;
+    if ((childBits & MOD_HELMET) !== 0) childMods.helmet = true;
+    for (let n = 0; n < child.count; n++) {
+      const childDistance = Math.max(0, distance - (k + n) * 12);
+      const spawned = spawnOne(world, child.id, childMods, childDistance, (bits & MOD_BOUNCY) !== 0 ? cap : -1);
+      if (spawned >= 0) childIndexes.push(spawned);
+    }
+  });
+
+  if ((bits & MOD_BOUNCY) !== 0 && dmgWasPositive(hit, def.isBlimp)) {
+    for (const childIndex of childIndexes) {
+      if ((pool.mods[childIndex]! & MOD_BOUNCY) !== 0 && pool.regrowTimer[childIndex]! < 0) {
+        pool.regrowTimer[childIndex] = REGROW_SECONDS;
+      }
+    }
+  }
+
+  if (leftover > 0) {
+    const follow: Hit = { ...hit, damage: leftover, blimpBonus: 0, slowDuration: 0 };
+    for (const childIndex of childIndexes) {
+      if (projectileHitList) projectileHitList.push(pool.uid[childIndex]!);
+      applyHit(world, childIndex, follow, projectileHitList);
+    }
+  } else if (projectileHitList) {
+    for (const childIndex of childIndexes) projectileHitList.push(pool.uid[childIndex]!);
+  }
+  return false;
+}
+
+function dmgWasPositive(hit: Hit, isBlimp: boolean): boolean {
+  return hit.damage + (isBlimp ? hit.blimpBonus : 0) > 0;
+}
+
+export function layerHpOf(world: World, enemyId: string, bits: number): number {
+  const def = world.enemiesById.get(enemyId);
+  if (!def) return 0;
+  return layerHp(def, bits, world.blimpHpMult);
+}
+
+export type { DamageType };
