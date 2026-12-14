@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
+import { registerSW } from 'virtual:pwa-register';
 import { BootScene } from './render/scenes/BootScene';
+
+registerSW({ immediate: true });
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,

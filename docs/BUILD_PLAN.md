@@ -14,7 +14,7 @@ All numbers come from `docs/GAME_SPEC.md` and `data/`. If a check fails because 
 Progress (source of truth; tick a box in the same commit as the step):
 
 - [x] 0.1 Scaffold
-- [ ] 0.2 PWA shell
+- [x] 0.2 PWA shell
 - [ ] 0.3 Deploy workflow
 - [ ] 1.1 Schema, validators, loader
 - [ ] 1.2 Path baking
