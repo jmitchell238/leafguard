@@ -1,0 +1,957 @@
+[
+  {
+    "id": "acorn_squirrel",
+    "name": "Acorn Squirrel",
+    "category": "quick",
+    "description": "Tosses acorns at gloops. Cheap and friendly.",
+    "cost": 200,
+    "footprint": 28,
+    "placement": "land",
+    "color": "#8D6E63",
+    "baseAttack": {
+      "damage": 1,
+      "pierce": 2,
+      "rate": 0.95,
+      "range": 190,
+      "projectileSpeed": 700,
+      "count": 1,
+      "spreadDeg": 0,
+      "splashRadius": 0,
+      "slowFactor": 1,
+      "slowDuration": 0,
+      "blimpBonus": 0,
+      "seesSneaky": false,
+      "slowsBlimps": false,
+      "kind": "straight",
+      "projectile": "acorn",
+      "damageType": "poke"
+    },
+    "pathNames": [
+      "Sharp Acorns",
+      "Fast Paws",
+      "Far Sight"
+    ],
+    "upgrades": [
+      {
+        "id": "acorn_squirrel_a1",
+        "name": "Sharp Acorns",
+        "path": 0,
+        "tier": 1,
+        "cost": 140,
+        "description": "Acorns pop 2 more gloops.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "pierce",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "id": "acorn_squirrel_a2",
+        "name": "Razor Acorns",
+        "path": 0,
+        "tier": 2,
+        "cost": 220,
+        "description": "Acorns pop 3 more gloops.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "pierce",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "id": "acorn_squirrel_a3",
+        "name": "Spiky Acorns",
+        "path": 0,
+        "tier": 3,
+        "cost": 500,
+        "description": "Acorns hit twice as hard.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "damage",
+            "value": 1
+          },
+          {
+            "op": "add",
+            "stat": "pierce",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "id": "acorn_squirrel_b1",
+        "name": "Quick Paws",
+        "path": 1,
+        "tier": 1,
+        "cost": 100,
+        "description": "Throws a bit faster.",
+        "effects": [
+          {
+            "op": "mul",
+            "stat": "rate",
+            "value": 0.85
+          }
+        ]
+      },
+      {
+        "id": "acorn_squirrel_b2",
+        "name": "Quicker Paws",
+        "path": 1,
+        "tier": 2,
+        "cost": 190,
+        "description": "Throws even faster.",
+        "effects": [
+          {
+            "op": "mul",
+            "stat": "rate",
+            "value": 0.8
+          }
+        ]
+      },
+      {
+        "id": "acorn_squirrel_b3",
+        "name": "Triple Toss",
+        "path": 1,
+        "tier": 3,
+        "cost": 450,
+        "description": "Throws 3 acorns at once.",
+        "effects": [
+          {
+            "op": "set",
+            "stat": "count",
+            "value": 3
+          },
+          {
+            "op": "set",
+            "stat": "spreadDeg",
+            "value": 14
+          }
+        ]
+      },
+      {
+        "id": "acorn_squirrel_c1",
+        "name": "Far Sight",
+        "path": 2,
+        "tier": 1,
+        "cost": 90,
+        "description": "Sees farther.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "range",
+            "value": 30
+          }
+        ]
+      },
+      {
+        "id": "acorn_squirrel_c2",
+        "name": "Keen Eyes",
+        "path": 2,
+        "tier": 2,
+        "cost": 200,
+        "description": "Can see sneaky gloops.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "range",
+            "value": 20
+          },
+          {
+            "op": "set",
+            "stat": "seesSneaky",
+            "value": true
+          }
+        ]
+      },
+      {
+        "id": "acorn_squirrel_c3",
+        "name": "Hawk Eye",
+        "path": 2,
+        "tier": 3,
+        "cost": 575,
+        "description": "Very long range, hits hard.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "range",
+            "value": 60
+          },
+          {
+            "op": "add",
+            "stat": "damage",
+            "value": 2
+          },
+          {
+            "op": "add",
+            "stat": "pierce",
+            "value": 2
+          },
+          {
+            "op": "mul",
+            "stat": "rate",
+            "value": 1.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "porcupine_pal",
+    "name": "Porcupine Pal",
+    "category": "quick",
+    "description": "Shoots quills in every direction. Great at corners.",
+    "cost": 260,
+    "footprint": 28,
+    "placement": "land",
+    "color": "#A1887F",
+    "baseAttack": {
+      "damage": 1,
+      "pierce": 1,
+      "rate": 1.4,
+      "range": 110,
+      "projectileSpeed": 500,
+      "count": 8,
+      "spreadDeg": 0,
+      "splashRadius": 0,
+      "slowFactor": 1,
+      "slowDuration": 0,
+      "blimpBonus": 0,
+      "seesSneaky": false,
+      "slowsBlimps": false,
+      "kind": "ring",
+      "projectile": "quill",
+      "damageType": "poke"
+    },
+    "pathNames": [
+      "Fast Quills",
+      "Long Quills",
+      "More Quills"
+    ],
+    "upgrades": [
+      {
+        "id": "porcupine_pal_a1",
+        "name": "Faster Quills",
+        "path": 0,
+        "tier": 1,
+        "cost": 150,
+        "description": "Shoots faster.",
+        "effects": [
+          {
+            "op": "mul",
+            "stat": "rate",
+            "value": 0.8
+          }
+        ]
+      },
+      {
+        "id": "porcupine_pal_a2",
+        "name": "Even Faster Quills",
+        "path": 0,
+        "tier": 2,
+        "cost": 220,
+        "description": "Shoots even faster.",
+        "effects": [
+          {
+            "op": "mul",
+            "stat": "rate",
+            "value": 0.8
+          }
+        ]
+      },
+      {
+        "id": "porcupine_pal_a3",
+        "name": "Quill Storm",
+        "path": 0,
+        "tier": 3,
+        "cost": 600,
+        "description": "Shoots very fast.",
+        "effects": [
+          {
+            "op": "mul",
+            "stat": "rate",
+            "value": 0.55
+          }
+        ]
+      },
+      {
+        "id": "porcupine_pal_b1",
+        "name": "Long Quills",
+        "path": 1,
+        "tier": 1,
+        "cost": 100,
+        "description": "Quills fly farther.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "range",
+            "value": 25
+          }
+        ]
+      },
+      {
+        "id": "porcupine_pal_b2",
+        "name": "Longer Quills",
+        "path": 1,
+        "tier": 2,
+        "cost": 225,
+        "description": "Quills fly farther and pop 1 more.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "range",
+            "value": 30
+          },
+          {
+            "op": "add",
+            "stat": "pierce",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "porcupine_pal_b3",
+        "name": "Razor Quills",
+        "path": 1,
+        "tier": 3,
+        "cost": 550,
+        "description": "Quills hit harder and pop more.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "damage",
+            "value": 1
+          },
+          {
+            "op": "add",
+            "stat": "pierce",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "id": "porcupine_pal_c1",
+        "name": "More Quills",
+        "path": 2,
+        "tier": 1,
+        "cost": 150,
+        "description": "10 quills each shot.",
+        "effects": [
+          {
+            "op": "set",
+            "stat": "count",
+            "value": 10
+          }
+        ]
+      },
+      {
+        "id": "porcupine_pal_c2",
+        "name": "Even More Quills",
+        "path": 2,
+        "tier": 2,
+        "cost": 150,
+        "description": "12 quills each shot.",
+        "effects": [
+          {
+            "op": "set",
+            "stat": "count",
+            "value": 12
+          }
+        ]
+      },
+      {
+        "id": "porcupine_pal_c3",
+        "name": "Quill Fountain",
+        "path": 2,
+        "tier": 3,
+        "cost": 450,
+        "description": "16 quills each shot.",
+        "effects": [
+          {
+            "op": "set",
+            "stat": "count",
+            "value": 16
+          },
+          {
+            "op": "mul",
+            "stat": "rate",
+            "value": 0.9
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "thunderclap_bear",
+    "name": "Thunderclap Bear",
+    "category": "heavy",
+    "description": "Throws a big boom that pops a whole crowd. Shadow gloops ignore it.",
+    "cost": 375,
+    "footprint": 32,
+    "placement": "land",
+    "color": "#795548",
+    "baseAttack": {
+      "damage": 1,
+      "pierce": 12,
+      "rate": 1.5,
+      "range": 210,
+      "projectileSpeed": 450,
+      "count": 1,
+      "spreadDeg": 0,
+      "splashRadius": 70,
+      "slowFactor": 1,
+      "slowDuration": 0,
+      "blimpBonus": 0,
+      "seesSneaky": false,
+      "slowsBlimps": false,
+      "kind": "arc",
+      "projectile": "clap",
+      "damageType": "boom"
+    },
+    "pathNames": [
+      "Bigger Clap",
+      "Quick Stomp",
+      "Long Throw"
+    ],
+    "upgrades": [
+      {
+        "id": "thunderclap_bear_a1",
+        "name": "Bigger Clap",
+        "path": 0,
+        "tier": 1,
+        "cost": 250,
+        "description": "The boom is wider.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "splashRadius",
+            "value": 20
+          }
+        ]
+      },
+      {
+        "id": "thunderclap_bear_a2",
+        "name": "Heavy Clap",
+        "path": 0,
+        "tier": 2,
+        "cost": 650,
+        "description": "The boom hits harder.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "damage",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "thunderclap_bear_a3",
+        "name": "Giant Clap",
+        "path": 0,
+        "tier": 3,
+        "cost": 1100,
+        "description": "A huge boom that pops many.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "splashRadius",
+            "value": 30
+          },
+          {
+            "op": "add",
+            "stat": "pierce",
+            "value": 8
+          },
+          {
+            "op": "add",
+            "stat": "damage",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "thunderclap_bear_b1",
+        "name": "Quick Stomp",
+        "path": 1,
+        "tier": 1,
+        "cost": 250,
+        "description": "Reloads faster.",
+        "effects": [
+          {
+            "op": "mul",
+            "stat": "rate",
+            "value": 0.8
+          }
+        ]
+      },
+      {
+        "id": "thunderclap_bear_b2",
+        "name": "Rapid Stomp",
+        "path": 1,
+        "tier": 2,
+        "cost": 400,
+        "description": "Reloads much faster.",
+        "effects": [
+          {
+            "op": "mul",
+            "stat": "rate",
+            "value": 0.75
+          }
+        ]
+      },
+      {
+        "id": "thunderclap_bear_b3",
+        "name": "Blimp Buster",
+        "path": 1,
+        "tier": 3,
+        "cost": 1000,
+        "description": "Does extra to big jelly blimps.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "blimpBonus",
+            "value": 10
+          },
+          {
+            "op": "add",
+            "stat": "damage",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "thunderclap_bear_c1",
+        "name": "Long Throw",
+        "path": 2,
+        "tier": 1,
+        "cost": 200,
+        "description": "Throws farther.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "range",
+            "value": 40
+          }
+        ]
+      },
+      {
+        "id": "thunderclap_bear_c2",
+        "name": "Far Clap",
+        "path": 2,
+        "tier": 2,
+        "cost": 300,
+        "description": "Throws farther, wider boom.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "range",
+            "value": 40
+          },
+          {
+            "op": "add",
+            "stat": "splashRadius",
+            "value": 10
+          }
+        ]
+      },
+      {
+        "id": "thunderclap_bear_c3",
+        "name": "Triple Clap",
+        "path": 2,
+        "tier": 3,
+        "cost": 700,
+        "description": "Throws 3 booms at once.",
+        "effects": [
+          {
+            "op": "set",
+            "stat": "count",
+            "value": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "snowball_penguin",
+    "name": "Snowball Penguin",
+    "category": "quick",
+    "description": "Sends out a chilly ring that slows every gloop nearby.",
+    "cost": 400,
+    "footprint": 28,
+    "placement": "land",
+    "color": "#4FC3F7",
+    "baseAttack": {
+      "damage": 1,
+      "pierce": 40,
+      "rate": 2,
+      "range": 90,
+      "projectileSpeed": 0,
+      "count": 1,
+      "spreadDeg": 0,
+      "splashRadius": 0,
+      "slowFactor": 0.4,
+      "slowDuration": 1.5,
+      "blimpBonus": 0,
+      "seesSneaky": false,
+      "slowsBlimps": false,
+      "kind": "pulse",
+      "projectile": "chill_ring",
+      "damageType": "chill"
+    },
+    "pathNames": [
+      "Deep Chill",
+      "Bigger Ring",
+      "Quick Pulse"
+    ],
+    "upgrades": [
+      {
+        "id": "snowball_penguin_a1",
+        "name": "Longer Chill",
+        "path": 0,
+        "tier": 1,
+        "cost": 150,
+        "description": "Gloops stay slow longer.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "slowDuration",
+            "value": 0.7
+          }
+        ]
+      },
+      {
+        "id": "snowball_penguin_a2",
+        "name": "Deep Chill",
+        "path": 0,
+        "tier": 2,
+        "cost": 300,
+        "description": "Gloops get even slower.",
+        "effects": [
+          {
+            "op": "set",
+            "stat": "slowFactor",
+            "value": 0.25
+          }
+        ]
+      },
+      {
+        "id": "snowball_penguin_a3",
+        "name": "Frost Storm",
+        "path": 0,
+        "tier": 3,
+        "cost": 900,
+        "description": "Pulses faster and pops 1 more layer.",
+        "effects": [
+          {
+            "op": "mul",
+            "stat": "rate",
+            "value": 0.6
+          },
+          {
+            "op": "add",
+            "stat": "damage",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "snowball_penguin_b1",
+        "name": "Bigger Ring",
+        "path": 1,
+        "tier": 1,
+        "cost": 150,
+        "description": "The ring reaches farther.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "range",
+            "value": 25
+          }
+        ]
+      },
+      {
+        "id": "snowball_penguin_b2",
+        "name": "Bright Ring",
+        "path": 1,
+        "tier": 2,
+        "cost": 200,
+        "description": "Reaches farther and can see sneaky gloops.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "range",
+            "value": 25
+          },
+          {
+            "op": "set",
+            "stat": "seesSneaky",
+            "value": true
+          }
+        ]
+      },
+      {
+        "id": "snowball_penguin_b3",
+        "name": "Blizzard",
+        "path": 1,
+        "tier": 3,
+        "cost": 1200,
+        "description": "A giant ring that pops 1 more layer.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "range",
+            "value": 50
+          },
+          {
+            "op": "add",
+            "stat": "damage",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "snowball_penguin_c1",
+        "name": "Quick Pulse",
+        "path": 2,
+        "tier": 1,
+        "cost": 200,
+        "description": "Pulses faster.",
+        "effects": [
+          {
+            "op": "mul",
+            "stat": "rate",
+            "value": 0.8
+          }
+        ]
+      },
+      {
+        "id": "snowball_penguin_c2",
+        "name": "Snow Flurry",
+        "path": 2,
+        "tier": 2,
+        "cost": 350,
+        "description": "Pulses much faster.",
+        "effects": [
+          {
+            "op": "mul",
+            "stat": "rate",
+            "value": 0.7
+          }
+        ]
+      },
+      {
+        "id": "snowball_penguin_c3",
+        "name": "Snowball Rain",
+        "path": 2,
+        "tier": 3,
+        "cost": 900,
+        "description": "Pulses very fast and hits harder.",
+        "effects": [
+          {
+            "op": "mul",
+            "stat": "rate",
+            "value": 0.7
+          },
+          {
+            "op": "add",
+            "stat": "damage",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "honey_bee",
+    "name": "Honey Bee",
+    "category": "helper",
+    "description": "Drops sticky honey that slows gloops down. Does not pop them at first.",
+    "cost": 225,
+    "footprint": 26,
+    "placement": "land",
+    "color": "#FFC107",
+    "baseAttack": {
+      "damage": 0,
+      "pierce": 1,
+      "rate": 1,
+      "range": 170,
+      "projectileSpeed": 600,
+      "count": 1,
+      "spreadDeg": 0,
+      "splashRadius": 0,
+      "slowFactor": 0.5,
+      "slowDuration": 4,
+      "blimpBonus": 0,
+      "seesSneaky": false,
+      "slowsBlimps": false,
+      "kind": "straight",
+      "projectile": "honey",
+      "damageType": "sticky"
+    },
+    "pathNames": [
+      "Thick Honey",
+      "Honey Splash",
+      "Sweet Strength"
+    ],
+    "upgrades": [
+      {
+        "id": "honey_bee_a1",
+        "name": "Thick Honey",
+        "path": 0,
+        "tier": 1,
+        "cost": 200,
+        "description": "Honey lasts longer.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "slowDuration",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "id": "honey_bee_a2",
+        "name": "Extra Sticky",
+        "path": 0,
+        "tier": 2,
+        "cost": 300,
+        "description": "Honey slows more.",
+        "effects": [
+          {
+            "op": "set",
+            "stat": "slowFactor",
+            "value": 0.35
+          }
+        ]
+      },
+      {
+        "id": "honey_bee_a3",
+        "name": "Honey Pop",
+        "path": 0,
+        "tier": 3,
+        "cost": 800,
+        "description": "Honey slows a lot and pops 1 layer.",
+        "effects": [
+          {
+            "op": "set",
+            "stat": "slowFactor",
+            "value": 0.3
+          },
+          {
+            "op": "add",
+            "stat": "damage",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "honey_bee_b1",
+        "name": "Bigger Drops",
+        "path": 1,
+        "tier": 1,
+        "cost": 100,
+        "description": "Honey splashes a little and sticks to up to 10 gloops.",
+        "effects": [
+          {
+            "op": "set",
+            "stat": "splashRadius",
+            "value": 35
+          },
+          {
+            "op": "set",
+            "stat": "pierce",
+            "value": 10
+          }
+        ]
+      },
+      {
+        "id": "honey_bee_b2",
+        "name": "Honey Splatter",
+        "path": 1,
+        "tier": 2,
+        "cost": 650,
+        "description": "Honey splashes wide and sticks to up to 20 gloops.",
+        "effects": [
+          {
+            "op": "set",
+            "stat": "splashRadius",
+            "value": 70
+          },
+          {
+            "op": "set",
+            "stat": "pierce",
+            "value": 20
+          }
+        ]
+      },
+      {
+        "id": "honey_bee_b3",
+        "name": "Honey Hose",
+        "path": 1,
+        "tier": 3,
+        "cost": 1200,
+        "description": "Sprays honey very fast.",
+        "effects": [
+          {
+            "op": "mul",
+            "stat": "rate",
+            "value": 0.3
+          }
+        ]
+      },
+      {
+        "id": "honey_bee_c1",
+        "name": "Stickier",
+        "path": 2,
+        "tier": 1,
+        "cost": 280,
+        "description": "Honey lasts a bit longer.",
+        "effects": [
+          {
+            "op": "add",
+            "stat": "slowDuration",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "id": "honey_bee_c2",
+        "name": "Stronger Glue",
+        "path": 2,
+        "tier": 2,
+        "cost": 400,
+        "description": "Honey slows more.",
+        "effects": [
+          {
+            "op": "set",
+            "stat": "slowFactor",
+            "value": 0.4
+          }
+        ]
+      },
+      {
+        "id": "honey_bee_c3",
+        "name": "Giant Honey",
+        "path": 2,
+        "tier": 3,
+        "cost": 1000,
+        "description": "Honey even slows big jelly blimps.",
+        "effects": [
+          {
+            "op": "set",
+            "stat": "slowsBlimps",
+            "value": true
+          },
+          {
+            "op": "add",
+            "stat": "range",
+            "value": 30
+          }
+        ]
+      }
+    ]
+  }
+]

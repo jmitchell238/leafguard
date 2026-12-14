@@ -1,0 +1,830 @@
+[
+  {
+    "round": 1,
+    "groups": [
+      {
+        "enemy": "berry",
+        "count": 20,
+        "start": 0,
+        "end": 11.4
+      }
+    ],
+    "hint": "Berry gloops! Put an Acorn Squirrel near the path."
+  },
+  {
+    "round": 2,
+    "groups": [
+      {
+        "enemy": "berry",
+        "count": 30,
+        "start": 0,
+        "end": 17.4
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "groups": [
+      {
+        "enemy": "berry",
+        "count": 25,
+        "start": 0,
+        "end": 14.4
+      },
+      {
+        "enemy": "blueberry",
+        "count": 5,
+        "start": 16.4,
+        "end": 18.8
+      }
+    ]
+  },
+  {
+    "round": 4,
+    "groups": [
+      {
+        "enemy": "berry",
+        "count": 30,
+        "start": 0,
+        "end": 17.4
+      },
+      {
+        "enemy": "blueberry",
+        "count": 15,
+        "start": 19.4,
+        "end": 27.8
+      }
+    ],
+    "hint": "Blueberry gloops pop into a berry."
+  },
+  {
+    "round": 5,
+    "groups": [
+      {
+        "enemy": "berry",
+        "count": 10,
+        "start": 0,
+        "end": 5.4
+      },
+      {
+        "enemy": "blueberry",
+        "count": 25,
+        "start": 7.4,
+        "end": 21.8
+      }
+    ]
+  },
+  {
+    "round": 6,
+    "groups": [
+      {
+        "enemy": "berry",
+        "count": 15,
+        "start": 0,
+        "end": 8.4
+      },
+      {
+        "enemy": "blueberry",
+        "count": 15,
+        "start": 10.4,
+        "end": 18.8
+      },
+      {
+        "enemy": "lime",
+        "count": 5,
+        "start": 20.8,
+        "end": 23
+      }
+    ],
+    "hint": "Lime gloops are a little faster."
+  },
+  {
+    "round": 7,
+    "groups": [
+      {
+        "enemy": "blueberry",
+        "count": 20,
+        "start": 0,
+        "end": 11.4
+      },
+      {
+        "enemy": "lime",
+        "count": 12,
+        "start": 13.4,
+        "end": 19.45
+      }
+    ]
+  },
+  {
+    "round": 8,
+    "groups": [
+      {
+        "enemy": "berry",
+        "count": 10,
+        "start": 0,
+        "end": 5.4
+      },
+      {
+        "enemy": "blueberry",
+        "count": 15,
+        "start": 7.4,
+        "end": 15.8
+      },
+      {
+        "enemy": "lime",
+        "count": 12,
+        "start": 17.8,
+        "end": 23.85
+      },
+      {
+        "enemy": "lemon",
+        "count": 4,
+        "start": 25.85,
+        "end": 27.35
+      }
+    ],
+    "hint": "Lemon gloops are fast!"
+  },
+  {
+    "round": 9,
+    "groups": [
+      {
+        "enemy": "lime",
+        "count": 25,
+        "start": 0,
+        "end": 13.2
+      },
+      {
+        "enemy": "lemon",
+        "count": 6,
+        "start": 15.2,
+        "end": 17.7
+      }
+    ]
+  },
+  {
+    "round": 10,
+    "groups": [
+      {
+        "enemy": "blueberry",
+        "count": 20,
+        "start": 0,
+        "end": 11.4
+      },
+      {
+        "enemy": "lime",
+        "count": 20,
+        "start": 13.4,
+        "end": 23.85
+      },
+      {
+        "enemy": "lemon",
+        "count": 8,
+        "start": 25.85,
+        "end": 29.35
+      }
+    ]
+  },
+  {
+    "round": 11,
+    "groups": [
+      {
+        "enemy": "lime",
+        "count": 20,
+        "start": 0,
+        "end": 10.45
+      },
+      {
+        "enemy": "lemon",
+        "count": 12,
+        "start": 12.45,
+        "end": 17.95
+      }
+    ]
+  },
+  {
+    "round": 12,
+    "groups": [
+      {
+        "enemy": "lime",
+        "count": 20,
+        "start": 0,
+        "end": 10.45
+      },
+      {
+        "enemy": "lemon",
+        "count": 15,
+        "start": 12.45,
+        "end": 19.45
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 3,
+        "start": 21.45,
+        "end": 22.45
+      }
+    ],
+    "hint": "Bubblegum gloops are the fastest."
+  },
+  {
+    "round": 13,
+    "groups": [
+      {
+        "enemy": "lemon",
+        "count": 20,
+        "start": 0,
+        "end": 9.5
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 6,
+        "start": 11.5,
+        "end": 14
+      }
+    ]
+  },
+  {
+    "round": 14,
+    "groups": [
+      {
+        "enemy": "blueberry",
+        "count": 30,
+        "start": 0,
+        "end": 17.4
+      },
+      {
+        "enemy": "lime",
+        "count": 25,
+        "start": 19.4,
+        "end": 32.6
+      },
+      {
+        "enemy": "lemon",
+        "count": 15,
+        "start": 34.6,
+        "end": 41.6
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 5,
+        "start": 43.6,
+        "end": 45.6
+      }
+    ]
+  },
+  {
+    "round": 15,
+    "groups": [
+      {
+        "enemy": "lemon",
+        "count": 20,
+        "start": 0,
+        "end": 9.5
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 12,
+        "start": 11.5,
+        "end": 17
+      }
+    ]
+  },
+  {
+    "round": 16,
+    "groups": [
+      {
+        "enemy": "lime",
+        "count": 40,
+        "start": 0,
+        "end": 21.45
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 10,
+        "start": 23.45,
+        "end": 27.95
+      }
+    ]
+  },
+  {
+    "round": 17,
+    "groups": [
+      {
+        "enemy": "lemon",
+        "count": 25,
+        "start": 0,
+        "end": 12
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 20,
+        "start": 14,
+        "end": 23.5
+      }
+    ]
+  },
+  {
+    "round": 18,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 15,
+        "start": 0,
+        "end": 7
+      },
+      {
+        "enemy": "shadow",
+        "count": 6,
+        "start": 9,
+        "end": 13
+      }
+    ],
+    "hint": "Shadow gloops ignore booms. Use other friends!"
+  },
+  {
+    "round": 19,
+    "groups": [
+      {
+        "enemy": "lemon",
+        "count": 30,
+        "start": 0,
+        "end": 14.5
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 10,
+        "start": 16.5,
+        "end": 21
+      },
+      {
+        "enemy": "shadow",
+        "count": 8,
+        "start": 23,
+        "end": 28.6
+      }
+    ]
+  },
+  {
+    "round": 20,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 25,
+        "start": 0,
+        "end": 12
+      },
+      {
+        "enemy": "shadow",
+        "count": 12,
+        "start": 14,
+        "end": 22.8
+      }
+    ]
+  },
+  {
+    "round": 21,
+    "groups": [
+      {
+        "enemy": "lime",
+        "count": 50,
+        "start": 0,
+        "end": 26.95
+      },
+      {
+        "enemy": "lemon",
+        "count": 20,
+        "start": 28.95,
+        "end": 38.45
+      },
+      {
+        "enemy": "shadow",
+        "count": 10,
+        "start": 40.45,
+        "end": 47.65
+      }
+    ]
+  },
+  {
+    "round": 22,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 30,
+        "start": 0,
+        "end": 14.5
+      },
+      {
+        "enemy": "shadow",
+        "count": 12,
+        "start": 16.5,
+        "end": 25.3
+      },
+      {
+        "enemy": "berry",
+        "count": 4,
+        "start": 27.3,
+        "end": 29.1,
+        "mods": {
+          "sneaky": true
+        }
+      }
+    ],
+    "hint": "Some gloops are sneaky! Keen Eyes or Bright Ring can see them."
+  },
+  {
+    "round": 23,
+    "groups": [
+      {
+        "enemy": "lemon",
+        "count": 40,
+        "start": 0,
+        "end": 19.5
+      },
+      {
+        "enemy": "shadow",
+        "count": 20,
+        "start": 21.5,
+        "end": 36.7
+      }
+    ]
+  },
+  {
+    "round": 24,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 40,
+        "start": 0,
+        "end": 19.5
+      },
+      {
+        "enemy": "shadow",
+        "count": 10,
+        "start": 21.5,
+        "end": 28.7
+      },
+      {
+        "enemy": "lemon",
+        "count": 10,
+        "start": 30.7,
+        "end": 35.2,
+        "mods": {
+          "sneaky": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 25,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 12,
+        "start": 0,
+        "end": 8.8
+      },
+      {
+        "enemy": "clay",
+        "count": 4,
+        "start": 10.8,
+        "end": 13.8
+      }
+    ],
+    "hint": "Clay gloops are tough. Each one takes many hits."
+  },
+  {
+    "round": 26,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 30,
+        "start": 0,
+        "end": 14.5
+      },
+      {
+        "enemy": "clay",
+        "count": 6,
+        "start": 16.5,
+        "end": 21.5
+      }
+    ]
+  },
+  {
+    "round": 27,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 15,
+        "start": 0,
+        "end": 11.2
+      },
+      {
+        "enemy": "lemon",
+        "count": 10,
+        "start": 13.2,
+        "end": 17.7,
+        "mods": {
+          "sneaky": true
+        }
+      },
+      {
+        "enemy": "clay",
+        "count": 8,
+        "start": 19.7,
+        "end": 26.7
+      }
+    ]
+  },
+  {
+    "round": 28,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 30,
+        "start": 0,
+        "end": 14.5
+      },
+      {
+        "enemy": "lime",
+        "count": 20,
+        "start": 16.5,
+        "end": 26.95,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "clay",
+        "count": 10,
+        "start": 28.95,
+        "end": 37.95
+      }
+    ]
+  },
+  {
+    "round": 29,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 20,
+        "start": 0,
+        "end": 15.2
+      },
+      {
+        "enemy": "clay",
+        "count": 12,
+        "start": 17.2,
+        "end": 28.2
+      }
+    ]
+  },
+  {
+    "round": 30,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 20,
+        "start": 0,
+        "end": 9.5
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 15,
+        "start": 11.5,
+        "end": 18.5,
+        "mods": {
+          "sneaky": true
+        }
+      },
+      {
+        "enemy": "clay",
+        "count": 15,
+        "start": 20.5,
+        "end": 34.5
+      }
+    ]
+  },
+  {
+    "round": 31,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 20,
+        "start": 0,
+        "end": 15.2
+      },
+      {
+        "enemy": "clay",
+        "count": 18,
+        "start": 17.2,
+        "end": 34.2
+      }
+    ]
+  },
+  {
+    "round": 32,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 40,
+        "start": 0,
+        "end": 19.5
+      },
+      {
+        "enemy": "lemon",
+        "count": 20,
+        "start": 21.5,
+        "end": 31,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "clay",
+        "count": 12,
+        "start": 33,
+        "end": 44
+      }
+    ]
+  },
+  {
+    "round": 33,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 10,
+        "start": 0,
+        "end": 7.2,
+        "mods": {
+          "sneaky": true
+        }
+      },
+      {
+        "enemy": "clay",
+        "count": 20,
+        "start": 9.2,
+        "end": 28.2
+      }
+    ]
+  },
+  {
+    "round": 34,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 30,
+        "start": 0,
+        "end": 14.5
+      },
+      {
+        "enemy": "clay",
+        "count": 24,
+        "start": 16.5,
+        "end": 39.5
+      }
+    ]
+  },
+  {
+    "round": 35,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 25,
+        "start": 0,
+        "end": 19.2
+      },
+      {
+        "enemy": "clay",
+        "count": 28,
+        "start": 21.2,
+        "end": 48.2
+      }
+    ]
+  },
+  {
+    "round": 36,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 30,
+        "start": 0,
+        "end": 29
+      },
+      {
+        "enemy": "clay",
+        "count": 6,
+        "start": 31,
+        "end": 36,
+        "mods": {
+          "helmet": true
+        }
+      }
+    ],
+    "hint": "Helmets! Helmet gloops have double toughness."
+  },
+  {
+    "round": 37,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 20,
+        "start": 0,
+        "end": 19
+      },
+      {
+        "enemy": "clay",
+        "count": 10,
+        "start": 21,
+        "end": 30,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 20,
+        "start": 32,
+        "end": 41.5,
+        "mods": {
+          "bouncy": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 38,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 20,
+        "start": 0,
+        "end": 19,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "clay",
+        "count": 10,
+        "start": 21,
+        "end": 30,
+        "mods": {
+          "sneaky": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 39,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 30,
+        "start": 0,
+        "end": 23.2
+      },
+      {
+        "enemy": "clay",
+        "count": 25,
+        "start": 25.2,
+        "end": 49.2,
+        "mods": {
+          "helmet": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 40,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 40,
+        "start": 0,
+        "end": 19.5
+      },
+      {
+        "enemy": "clay",
+        "count": 30,
+        "start": 21.5,
+        "end": 50.5
+      },
+      {
+        "enemy": "clay",
+        "count": 10,
+        "start": 52.5,
+        "end": 61.5,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "jelly_blimp",
+        "count": 1,
+        "start": 63.5,
+        "end": 63.5
+      }
+    ],
+    "hint": "A Jelly Blimp! It is big and slow. Honey and Blimp Buster help."
+  }
+]

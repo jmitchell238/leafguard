@@ -1,0 +1,24 @@
+[
+  {
+    "id": "easy",
+    "name": "Easy",
+    "lives": 200,
+    "startSeeds": 650,
+    "priceMult": 0.85,
+    "speedMult": 1,
+    "blimpHpMult": 0.7,
+    "firstRound": 1,
+    "lastRound": 40
+  },
+  {
+    "id": "normal",
+    "name": "Normal",
+    "lives": 150,
+    "startSeeds": 650,
+    "priceMult": 1,
+    "speedMult": 1.1,
+    "blimpHpMult": 1,
+    "firstRound": 1,
+    "lastRound": 40
+  }
+]

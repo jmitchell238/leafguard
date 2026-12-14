@@ -1,0 +1,181 @@
+[
+  {
+    "id": "berry",
+    "name": "Berry Gloop",
+    "hp": 1,
+    "speed": 120,
+    "radius": 18,
+    "cash": 1,
+    "rbe": 1,
+    "isBlimp": false,
+    "children": [],
+    "immune": [],
+    "allowedMods": [
+      "sneaky",
+      "bouncy"
+    ],
+    "regrowInto": "blueberry",
+    "color": "#E53935"
+  },
+  {
+    "id": "blueberry",
+    "name": "Blueberry Gloop",
+    "hp": 1,
+    "speed": 156,
+    "radius": 18,
+    "cash": 1,
+    "rbe": 2,
+    "isBlimp": false,
+    "children": [
+      {
+        "id": "berry",
+        "count": 1
+      }
+    ],
+    "immune": [],
+    "allowedMods": [
+      "sneaky",
+      "bouncy"
+    ],
+    "regrowInto": "lime",
+    "color": "#1E88E5"
+  },
+  {
+    "id": "lime",
+    "name": "Lime Gloop",
+    "hp": 1,
+    "speed": 192,
+    "radius": 18,
+    "cash": 1,
+    "rbe": 3,
+    "isBlimp": false,
+    "children": [
+      {
+        "id": "blueberry",
+        "count": 1
+      }
+    ],
+    "immune": [],
+    "allowedMods": [
+      "sneaky",
+      "bouncy"
+    ],
+    "regrowInto": "lemon",
+    "color": "#43A047"
+  },
+  {
+    "id": "lemon",
+    "name": "Lemon Gloop",
+    "hp": 1,
+    "speed": 264,
+    "radius": 18,
+    "cash": 1,
+    "rbe": 4,
+    "isBlimp": false,
+    "children": [
+      {
+        "id": "lime",
+        "count": 1
+      }
+    ],
+    "immune": [],
+    "allowedMods": [
+      "sneaky",
+      "bouncy"
+    ],
+    "regrowInto": "bubblegum",
+    "color": "#FDD835"
+  },
+  {
+    "id": "bubblegum",
+    "name": "Bubblegum Gloop",
+    "hp": 1,
+    "speed": 300,
+    "radius": 18,
+    "cash": 1,
+    "rbe": 5,
+    "isBlimp": false,
+    "children": [
+      {
+        "id": "lemon",
+        "count": 1
+      }
+    ],
+    "immune": [],
+    "allowedMods": [
+      "sneaky",
+      "bouncy"
+    ],
+    "regrowInto": null,
+    "color": "#F48FB1"
+  },
+  {
+    "id": "shadow",
+    "name": "Shadow Gloop",
+    "hp": 1,
+    "speed": 192,
+    "radius": 20,
+    "cash": 1,
+    "rbe": 11,
+    "isBlimp": false,
+    "children": [
+      {
+        "id": "bubblegum",
+        "count": 2
+      }
+    ],
+    "immune": [
+      "boom"
+    ],
+    "allowedMods": [
+      "sneaky"
+    ],
+    "regrowInto": null,
+    "color": "#424242"
+  },
+  {
+    "id": "clay",
+    "name": "Clay Gloop",
+    "hp": 10,
+    "speed": 240,
+    "radius": 26,
+    "cash": 3,
+    "rbe": 20,
+    "isBlimp": false,
+    "children": [
+      {
+        "id": "bubblegum",
+        "count": 2
+      }
+    ],
+    "immune": [],
+    "allowedMods": [
+      "sneaky",
+      "helmet"
+    ],
+    "regrowInto": null,
+    "color": "#C8896B"
+  },
+  {
+    "id": "jelly_blimp",
+    "name": "Jelly Blimp",
+    "hp": 150,
+    "speed": 84,
+    "radius": 60,
+    "cash": 20,
+    "rbe": 230,
+    "isBlimp": true,
+    "children": [
+      {
+        "id": "clay",
+        "count": 4
+      }
+    ],
+    "immune": [],
+    "allowedMods": [
+      "helmet"
+    ],
+    "regrowInto": null,
+    "color": "#AB47BC"
+  }
+]
