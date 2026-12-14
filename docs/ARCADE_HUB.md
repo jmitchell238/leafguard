@@ -51,11 +51,11 @@ If you (the agent) need the entry's exact fields, ask James to paste one existin
 
 ## Checklist (tick as you go; the BUILD_PLAN checklist stays the main source of truth)
 
-- [ ] Vite base is `/leafguard/` (0.1)
-- [ ] Manifest start_url and scope are `/leafguard/` (0.2)
-- [ ] Service worker registered with scope `/leafguard/`, offline works (0.2)
-- [ ] apple-touch-icon and iOS meta tags present (0.2)
-- [ ] Deploy workflow present (0.3)
+- [x] Vite base is `/leafguard/` (0.1)
+- [x] Manifest start_url and scope are `/leafguard/` (0.2)
+- [x] Service worker registered with scope `/leafguard/`, offline works (0.2)
+- [x] apple-touch-icon and iOS meta tags present (0.2)
+- [x] Deploy workflow present (0.3)
 - [ ] All storage names start with `leafguard` (4.4)
 - [ ] Home button goes to the hub (4.5)
 - [ ] Repo published and Pages enabled (James)
