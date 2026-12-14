@@ -17,7 +17,7 @@ Progress (source of truth; tick a box in the same commit as the step):
 - [x] 0.2 PWA shell
 - [x] 0.3 Deploy workflow
 - [x] 1.1 Schema, validators, loader
-- [ ] 1.2 Path baking
+- [x] 1.2 Path baking
 - [ ] 1.3 World, loop, commands, events
 - [ ] 1.4 Spawner, movement, leaks
 - [ ] 1.5 Layers, children, modifiers, regrow
