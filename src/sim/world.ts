@@ -2,6 +2,10 @@ import type { DifficultyDef, EnemyDef, MapDef, RoundDef, TowerDef } from '../dat
 import { bake, type BakedPath } from './path';
 import { EnemyPool, ProjectilePool } from './pools';
 import { mulberry32 } from './rng';
+import { finishRound } from './systems/round';
+import { moveEnemies } from './systems/move';
+import { regrowEnemies } from './systems/regrow';
+import { liveGroups, spawnDue, type LiveGroup } from './systems/spawn';
 import type { Command, CommandResult, Phase, SimEvent, TowerState } from './types';
 
 export interface WorldData {
@@ -18,7 +22,6 @@ export interface WorldOptions {
   seeds?: number;
 }
 
-/** Empty world: time, commands, and pools. Rounds arrive in the next step. */
 export class World {
   time = 0;
   seeds: number;
@@ -33,6 +36,16 @@ export class World {
   readonly projectiles = new ProjectilePool();
   readonly rng: () => number;
   readonly path: BakedPath;
+  readonly enemyList: EnemyDef[];
+  readonly enemiesById: ReadonlyMap<string, EnemyDef>;
+  readonly enemyIndexById = new Map<string, number>();
+  readonly blimpHpMult: number;
+  readonly speedMult: number;
+  readonly lastRound: number;
+  groups: LiveGroup[] = [];
+  roundStartedAt = 0;
+
+  private readonly rounds: RoundDef[];
 
   constructor(data: WorldData, mapId: string, difficultyId: string, options: WorldOptions = {}) {
     const map = data.maps.find((entry) => entry.id === mapId);
@@ -42,6 +55,13 @@ export class World {
     const track = map.paths[0];
     if (!track) throw new Error(`data/maps/${map.id}.json: ${map.id}: map has no path`);
     this.path = bake(track.points, track.tension);
+    this.rounds = data.rounds;
+    this.enemyList = data.enemies;
+    this.enemiesById = new Map(data.enemies.map((enemy) => [enemy.id, enemy]));
+    data.enemies.forEach((enemy, index) => this.enemyIndexById.set(enemy.id, index));
+    this.blimpHpMult = difficulty.blimpHpMult;
+    this.speedMult = difficulty.speedMult;
+    this.lastRound = difficulty.lastRound;
     this.round = difficulty.firstRound;
     this.hearts = options.hearts ?? difficulty.lives;
     this.seeds = options.seeds ?? difficulty.startSeeds;
@@ -57,10 +77,27 @@ export class World {
       this.autoStart = cmd.on;
       return { ok: true };
     }
+    if (cmd.type === 'startRound') return this.startRound();
     return { ok: false, reason: 'unknown_tower' };
   }
 
   tick(dt: number): void {
+    spawnDue(this);
+    moveEnemies(this, dt);
+    regrowEnemies(this, dt);
+    finishRound(this);
     this.time += dt;
+  }
+
+  private startRound(): CommandResult {
+    if (this.phase === 'victory' || this.phase === 'defeat') return { ok: false, reason: 'game_over' };
+    if (this.phase !== 'idle') return { ok: false, reason: 'round_running' };
+    const round = this.rounds.find((entry) => entry.round === this.round);
+    if (!round) return { ok: false, reason: 'game_over' };
+    this.phase = 'running';
+    this.roundStartedAt = this.time;
+    this.groups = liveGroups(round.groups);
+    this.events.push({ type: 'roundStarted', round: this.round });
+    return { ok: true };
   }
 }

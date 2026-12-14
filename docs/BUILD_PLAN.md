@@ -19,7 +19,7 @@ Progress (source of truth; tick a box in the same commit as the step):
 - [x] 1.1 Schema, validators, loader
 - [x] 1.2 Path baking
 - [x] 1.3 World, loop, commands, events
-- [ ] 1.4 Spawner, movement, leaks
+- [x] 1.4 Spawner, movement, leaks
 - [ ] 1.5 Layers, children, modifiers, regrow
 - [ ] 1.6 Debug renderer
 - [ ] 2.1 Placement rules
