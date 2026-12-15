@@ -20,7 +20,7 @@ This repo starts with documents and data, not code. A coding agent (Cursor with 
 | docs/ARCADE_HUB.md | How it plugs into the Arcade Hub |
 | data/ | Starter game data (towers, enemies, rounds, difficulties, map) |
 
-## How to run (after step 0.1 of the build plan exists)
+## How to run
 
 Windows PowerShell:
 
@@ -33,8 +33,10 @@ npm run build      # production build into dist/
 npm run preview    # serve the production build locally
 ```
 
-Until step 0.1 is done there is nothing to run: the repo contains only documents and data.
+What is on the screen today, and what is not, is in `docs/WHERE_WE_ARE.md`.
 
-## Where it will live
+## Where it lives
 
-Planned home: https://jmitchell238.github.io/leafguard/ (its own GitHub Pages site), linked from the Arcade Hub at https://jmitchell238.github.io/arcade-hub/. See docs/ARCADE_HUB.md. The git repo is local only for now, with no remote.
+Source: https://github.com/jmitchell238/leafguard
+
+The game page is https://jmitchell238.github.io/leafguard/ (GitHub Pages, published by the workflow on each push to `main`). It is linked from the Arcade Hub at https://jmitchell238.github.io/arcade-hub/. See `docs/ARCADE_HUB.md`.

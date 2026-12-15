@@ -1,3 +1,7 @@
+# Beads in Leafguard
+
+Issue prefix `lg`. The shared ticket list is the committed `.beads/issues.jsonl` file. The local Dolt database (`.beads/embeddeddolt/`) stays gitignored. `bd ready` is the next build step. The order of work is still the checklist at the top of `docs/BUILD_PLAN.md`. What each step is for is on the bead. Decisions are in `docs/adr/`.
+
 # Beads - AI-Native Issue Tracking
 
 Welcome to Beads! This repository uses **Beads** for issue tracking - a modern, AI-native tool designed to live directly in your codebase alongside your code.

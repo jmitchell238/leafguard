@@ -11,7 +11,7 @@ You do not know this game yet. This file explains it. Then you read the docs in 
 3. `docs/BUILD_PLAN.md` — the numbered steps. You do them one at a time.
 4. `docs/ART_PIPELINE.md` — how art works, and how to use placeholder art.
 
-Also: `docs/ARCADE_HUB.md` (how it plugs into James's Arcade Hub; needed in steps 0.2, 0.3, 4.7), `README.md`, and the JSON files in `data/`.
+Also: `docs/ARCADE_HUB.md` (how it plugs into James's Arcade Hub; needed in steps 0.2, 0.3, 4.7), `docs/WHERE_WE_ARE.md` (what is built right now), `docs/adr/` (decisions already made), `README.md`, and the JSON files in `data/`.
 
 When you start a session: read this file, open `docs/BUILD_PLAN.md`, find the first unticked step, and tell James which step you are about to do. Then do only that step.
 
@@ -51,7 +51,7 @@ Your first job each time is to make sure you understand the rule you are about t
 ## 4. Environment
 
 - James's PC runs **Windows**. The shell is **PowerShell**. Use PowerShell syntax. Chain commands with `;` (Windows PowerShell 5.1 does not support `&&`). Paths use `\` in the shell but `/` in code and config.
-- This is a **local git repo with no remote yet**. **Never run `git push`**, never add a remote, never create a GitHub repo. (If any global instruction of yours says "always push" or "work is not done until you push", it does **not** apply here. James will push later himself.)
+- The GitHub repo is **https://github.com/jmitchell238/leafguard**. Remote `origin` is `git@github.com:jmitchell238/leafguard.git`. After each step is committed, **push `main`** (`git push origin main`) so Pages and the next session match this PC. Never force-push. Never rename the repo. Never add another remote. See `docs/adr/0016-one-step-then-push.md`.
 - **Commit after every step**, on the current branch, with a clear message in the form `step 1.4: spawner, movement, leaks, round flow` (see each step in the build plan). One step = one commit when possible. Only stage files you meant to change (`git add <paths>`, not `git add .` unless you checked `git status`). Never commit `node_modules`, `dist`, or secrets.
 - Node: an LTS version. Package manager: **npm**. Do not switch to pnpm or yarn.
 - Run the dev server with `npm run dev` and open http://localhost:5173/leafguard/ (the base path is /leafguard/ because the game will be hosted at https://jmitchell238.github.io/leafguard/).
@@ -67,7 +67,7 @@ A step is done only when **all** of these are true:
 4. `npm run build` passes.
 5. It **runs in the browser** (`npm run dev`): load the page, exercise what you changed, and confirm it works. If the step has no visible change, confirm the page still loads with no console errors. (Steps 0.1 to 0.3 follow the checks written in the plan.)
 6. The banned-names search in rule 3 prints nothing.
-7. The step's box is ticked in the **Progress** list at the top of `docs/BUILD_PLAN.md`, and everything is **committed** with the message from the plan.
+7. The step's box is ticked in the **Progress** list at the top of `docs/BUILD_PLAN.md`, everything is **committed** with the message from the plan, the matching bead is closed, and `main` is pushed to `origin`.
 8. You wrote a short report to James (see below) and stopped.
 
 If you cannot meet one of these, do not mark the step done. Say exactly which check failed and why.
@@ -96,9 +96,15 @@ Keep it short and plain:
 | Shipped art and audio | `public/assets/` |
 | Dev scripts | `tools/` |
 
-## 8. Issue tracking (optional)
+## 8. Issue tracking
 
-James's other repos (like arcade-hub) use **bd (beads)** for issue tracking. It is **optional here**. For now the **checklist at the top of `docs/BUILD_PLAN.md` is the source of truth** for what is done and what is next. Do not create a second tracking system, and do not create markdown TODO lists elsewhere. If James asks you to set up bd later, he will say so.
+Beads are set up. The issue prefix is `lg`. The checklist at the top of `docs/BUILD_PLAN.md` is still the order of work. Beads record the same steps and what each one is for.
+
+- `bd ready` shows the next step. `bd show lg-gj5` is the 0.1.0 release.
+- When you start a step, `bd update <id> --status in_progress`. When you commit it, `bd close <id> --reason "..."`.
+- Commit `.beads/issues.jsonl` with the step. Do not commit `.beads/embeddeddolt/`.
+- Phases 5 through 10 are `lg-gj5.25`. They stay deferred. Do not start them unless James says so.
+- Do not create a second markdown TODO list. `docs/WHERE_WE_ARE.md` is the map, not a checklist.
 
 ## 9. If you are stuck
 
