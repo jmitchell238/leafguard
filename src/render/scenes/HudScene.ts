@@ -12,6 +12,7 @@ import {
   SEEDS_BOX,
   shopCardBox,
 } from '../ui/layout';
+import { UpgradePanel } from '../ui/UpgradePanel';
 
 const DRAG_START = 36;
 const CREAM = 0xfff8e8;
@@ -55,6 +56,7 @@ export class HudScene extends Phaser.Scene {
   private seenHearts = 0;
   private heartShake = 0;
   private fast = false;
+  private panel!: UpgradePanel;
 
   constructor() {
     super({ key: 'Hud', active: false });
@@ -74,6 +76,7 @@ export class HudScene extends Phaser.Scene {
     this.drawPlay();
     this.drawCards();
     this.drawGhost();
+    this.panel = new UpgradePanel(this);
     this.drawPauseVeil();
 
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => this.onMove(pointer));
@@ -83,6 +86,8 @@ export class HudScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     const dt = delta / 1000;
+    this.panel.tick(this.world, dt);
+    this.syncSelection();
     this.refreshCards();
     this.refreshPlay();
     this.refreshGhost();
@@ -336,6 +341,16 @@ export class HudScene extends Phaser.Scene {
     this.world.dispatch({ type: 'setSpeed', speed: this.resumeSpeed });
     this.fast = this.resumeSpeed === 3;
     this.pauseVeil.setVisible(false);
+  }
+
+  private syncSelection(): void {
+    const uid = Number(this.registry.get('rangeUid') ?? 0);
+    const tower = this.world.towers.find((entry) => entry.uid === uid);
+    if (uid !== 0 && !tower) this.registry.set('rangeUid', 0);
+    const open = Boolean(tower) && this.pickedId === null;
+    for (const card of this.cards) card.root.setVisible(!open);
+    this.panel.root.setVisible(open);
+    if (open && tower) this.panel.sync(this.world, tower);
   }
 
   private refreshCards(): void {

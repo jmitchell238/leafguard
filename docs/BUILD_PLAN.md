@@ -32,7 +32,7 @@ Progress (source of truth; tick a box in the same commit as the step):
 - [x] 3.3 Win, lose, autosave
 - [x] 4.1 Placeholder art and real views
 - [x] 4.2 Touch HUD and shop
-- [ ] 4.3 Upgrade panel
+- [x] 4.3 Upgrade panel
 - [ ] 4.4 Audio, settings, save store
 - [ ] 4.5 Screens and navigation
 - [ ] 4.6 Art pass 1 (Blender atlases)

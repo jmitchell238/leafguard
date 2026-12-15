@@ -1,0 +1,57 @@
+import { expect, test } from 'vitest';
+import { loadGameData } from '../../src/data/load';
+import { sellRefund } from '../../src/sim/stats';
+import { nextTarget, upgradeFace } from '../../src/render/ui/UpgradePanel';
+
+const squirrel = loadGameData().towers[0]!;
+const easy = 0.85;
+
+test('three buys on one path fill the dots and then show MAX', () => {
+  const none = upgradeFace([0, 0, 0], 0, squirrel.upgrades, easy, 5000);
+  const one = upgradeFace([1, 0, 0], 0, squirrel.upgrades, easy, 5000);
+  const two = upgradeFace([2, 0, 0], 0, squirrel.upgrades, easy, 5000);
+  const three = upgradeFace([3, 0, 0], 0, squirrel.upgrades, easy, 5000);
+  expect(none.filled).toBe(0);
+  expect(none.title).toBe('Sharp Acorns');
+  expect(none.price).toBe(120);
+  expect(one.filled).toBe(1);
+  expect(one.title).toBe('Razor Acorns');
+  expect(one.price).toBe(185);
+  expect(two.filled).toBe(2);
+  expect(two.title).toBe('Spiky Acorns');
+  expect(three.maxed).toBe(true);
+  expect(three.title).toBe('MAX');
+  expect(three.filled).toBe(3);
+  expect(three.buyable).toBe(false);
+});
+
+test('a tier-3 path locks the other tier-3 and the unused path', () => {
+  const maxed = upgradeFace([3, 2, 0], 0, squirrel.upgrades, easy, 5000);
+  const second = upgradeFace([3, 2, 0], 1, squirrel.upgrades, easy, 5000);
+  const third = upgradeFace([3, 2, 0], 2, squirrel.upgrades, easy, 5000);
+  expect(maxed.maxed).toBe(true);
+  expect(second.maxed).toBe(false);
+  expect(second.locked).toBe(true);
+  expect(second.buyable).toBe(false);
+  expect(third.locked).toBe(true);
+  expect(third.buyable).toBe(false);
+});
+
+test('a poor upgrade is shown and cannot be bought', () => {
+  const face = upgradeFace([0, 0, 0], 0, squirrel.upgrades, easy, 0);
+  expect(face.price).toBe(120);
+  expect(face.buyable).toBe(false);
+  expect(face.locked).toBe(false);
+});
+
+test('the sell button shows the same refund the sim pays', () => {
+  expect(sellRefund(290)).toBe(203);
+  expect(sellRefund(340)).toBe(238);
+});
+
+test('targeting cycles and wraps', () => {
+  expect(nextTarget('first')).toBe('last');
+  expect(nextTarget('last')).toBe('close');
+  expect(nextTarget('close')).toBe('strong');
+  expect(nextTarget('strong')).toBe('first');
+});

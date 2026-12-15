@@ -101,3 +101,16 @@ test('selling a friend that paid 290 refunds 203', () => {
   expect(world.towers).toHaveLength(0);
   expect(world.events.some((event) => event.type === 'towerSold' && event.refund === 203)).toBe(true);
 });
+
+test('targeting cycles on the friend', () => {
+  const world = squirrelWorld();
+  const uid = world.towers[0]?.uid;
+  if (uid === undefined) throw new Error('no friend');
+  expect(world.towers[0]?.targetMode).toBe('first');
+  expect(world.dispatch({ type: 'setTargetMode', towerUid: uid, mode: 'last' }).ok).toBe(true);
+  expect(world.towers[0]?.targetMode).toBe('last');
+  expect(world.dispatch({ type: 'setTargetMode', towerUid: uid, mode: 'close' }).ok).toBe(true);
+  expect(world.dispatch({ type: 'setTargetMode', towerUid: uid, mode: 'strong' }).ok).toBe(true);
+  expect(world.dispatch({ type: 'setTargetMode', towerUid: uid, mode: 'first' }).ok).toBe(true);
+  expect(world.towers[0]?.targetMode).toBe('first');
+});

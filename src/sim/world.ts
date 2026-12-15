@@ -103,6 +103,12 @@ export class World {
     if (cmd.type === 'placeTower') return placeTower(this, cmd.towerId, cmd.x, cmd.y);
     if (cmd.type === 'upgradeTower') return upgradeTower(this, cmd.towerUid, cmd.path);
     if (cmd.type === 'sellTower') return sellTower(this, cmd.towerUid);
+    if (cmd.type === 'setTargetMode') {
+      const tower = this.towers.find((entry) => entry.uid === cmd.towerUid);
+      if (!tower) return { ok: false, reason: 'unknown_tower' };
+      tower.targetMode = cmd.mode;
+      return { ok: true };
+    }
     return { ok: false, reason: 'unknown_tower' };
   }
 
