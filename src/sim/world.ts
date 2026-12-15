@@ -7,9 +7,13 @@ import { finishRound } from './systems/round';
 import { moveEnemies } from './systems/move';
 import { regrowEnemies } from './systems/regrow';
 import { liveGroups, spawnDue, type LiveGroup } from './systems/spawn';
+import { fireArc, firePulse, fireRing, fireStraight } from './systems/attack';
 import { placeTower } from './systems/commands';
 import { stepProjectiles } from './systems/projectile';
+import { pickTarget } from './systems/target';
 import type { Command, CommandResult, Phase, SimEvent, TowerState } from './types';
+
+const targetScratch: number[] = [];
 
 export interface WorldData {
   towers: TowerDef[];
@@ -96,6 +100,7 @@ export class World {
     moveEnemies(this, dt);
     regrowEnemies(this, dt);
     this.hash.rebuild(this.enemies);
+    stepTowers(this, dt);
     stepProjectiles(this, dt);
     finishRound(this);
     this.time += dt;
@@ -111,5 +116,39 @@ export class World {
     this.groups = liveGroups(round.groups);
     this.events.push({ type: 'roundStarted', round: this.round });
     return { ok: true };
+  }
+}
+
+/** Friends attack only while a round is running, and only when a target is in range. */
+function stepTowers(world: World, dt: number): void {
+  if (world.phase !== 'running') return;
+  for (const tower of world.towers) {
+    if (tower.cooldown > 0) tower.cooldown -= dt;
+    if (tower.cooldown > 0) continue;
+    const attack = tower.attack;
+    let fired = false;
+    if (attack.kind === 'ring') {
+      fired = fireRing(world, attack, tower.x, tower.y, tower.uid, tower.volley);
+      if (fired) tower.volley += 1;
+    } else if (attack.kind === 'pulse') {
+      fired = firePulse(world, attack, tower.x, tower.y, tower.uid);
+    } else {
+      const target = pickTarget(
+        world,
+        tower.x,
+        tower.y,
+        attack.range,
+        tower.targetMode,
+        attack.damageType,
+        attack.seesSneaky,
+        world.hash,
+        targetScratch,
+      );
+      if (target < 0) continue;
+      if (attack.kind === 'arc') fireArc(world, attack, tower.x, tower.y, tower.uid, target);
+      else fireStraight(world, attack, tower.x, tower.y, tower.uid, target);
+      fired = true;
+    }
+    if (fired) tower.cooldown += attack.rate;
   }
 }
