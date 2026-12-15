@@ -233,10 +233,10 @@ export class UpgradePanel {
       const x = 24 + n * 28;
       if (n < face.filled) {
         row.dots.fillStyle(0x2e7d32, 1);
-        row.dots.fillCircle(x, 128, 8);
+        row.dots.fillCircle(x, 100, 8);
       } else {
         row.dots.lineStyle(3, 0x2e7d32, 1);
-        row.dots.strokeCircle(x, 128, 8);
+        row.dots.strokeCircle(x, 100, 8);
       }
     }
   }
@@ -245,13 +245,13 @@ export class UpgradePanel {
     const box = upgradeBox(path);
     const plate = scene.add.graphics();
     this.paintPlate(plate, box.w, box.h);
-    const title = scene.add.text(16, 28, '', {
+    const title = scene.add.text(16, 12, '', {
       fontFamily: 'Arial, sans-serif',
       fontSize: '22px',
       color: '#24501a',
       wordWrap: { width: 190 },
     });
-    const price = scene.add.text(16, 86, '', {
+    const price = scene.add.text(16, 46, '', {
       fontFamily: 'Arial, sans-serif',
       fontSize: '32px',
       color: '#24501a',
@@ -259,9 +259,9 @@ export class UpgradePanel {
     const dots = scene.add.graphics();
     const lock = scene.add.graphics();
     lock.fillStyle(0x6d4c41, 1);
-    lock.fillRoundedRect(178, 74, 28, 22, 4);
+    lock.fillRoundedRect(178, 50, 28, 22, 4);
     lock.lineStyle(4, 0x6d4c41, 1);
-    lock.strokeCircle(192, 74, 8);
+    lock.strokeCircle(192, 50, 8);
     const hit = this.hit(scene, box.w, box.h, () => this.buy(path));
     const root = scene.add.container(box.x, box.y, [plate, title, price, dots, lock, hit]);
     return { path, root, plate, title, price, dots, lock, baseX: box.x, shake: 0 };

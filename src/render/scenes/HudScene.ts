@@ -7,6 +7,7 @@ import { canPlace } from '../../sim/systems/commands';
 import { priceOf } from '../../sim/systems/economy';
 import type { World } from '../../sim/world';
 import {
+  BACK_BOX,
   CONFIRM_SIZE,
   HEARTS_BOX,
   PAUSE_BOX,
@@ -60,6 +61,7 @@ export class HudScene extends Phaser.Scene {
   private panel!: UpgradePanel;
   private playRoot!: Phaser.GameObjects.Container;
   private pauseRoot!: Phaser.GameObjects.Container;
+  private backRoot!: Phaser.GameObjects.Container;
   private hintPlate!: Phaser.GameObjects.Graphics;
   private hintText!: Phaser.GameObjects.Text;
 
@@ -81,6 +83,7 @@ export class HudScene extends Phaser.Scene {
     this.drawPause();
     this.drawPlay();
     this.drawCards();
+    this.drawBack();
     this.drawGhost();
     this.panel = new UpgradePanel(this);
 
@@ -212,6 +215,27 @@ export class HudScene extends Phaser.Scene {
     hit.setInteractive({ useHandCursor: false });
     root.add(hit);
     hit.on('pointerdown', () => this.onPlay());
+  }
+
+  private drawBack(): void {
+    const plate = this.add.graphics();
+    plate.fillStyle(CREAM, 1);
+    plate.fillRoundedRect(4, 4, BACK_BOX.w - 8, BACK_BOX.h - 8, 22);
+    plate.lineStyle(6, GREEN, 1);
+    plate.strokeRoundedRect(4, 4, BACK_BOX.w - 8, BACK_BOX.h - 8, 22);
+    const leaf = this.add.image(52, BACK_BOX.h / 2, 'ui/btn_back').setDisplaySize(84, 84).setFlipX(true);
+    const label = this.add.text(100, BACK_BOX.h / 2, 'Back', {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '40px',
+      color: '#6b3e1f',
+    }).setOrigin(0, 0.5);
+    const hit = this.add.rectangle(BACK_BOX.w / 2, BACK_BOX.h / 2, BACK_BOX.w, BACK_BOX.h, 0xffffff, 0.001);
+    hit.setInteractive({ useHandCursor: false });
+    hit.on('pointerdown', () => {
+      this.registry.set('rangeUid', 0);
+    });
+    this.backRoot = this.add.container(BACK_BOX.x, BACK_BOX.y, [plate, leaf, label, hit]).setDepth(18);
+    this.backRoot.setVisible(false);
   }
 
   private drawCards(): void {
@@ -386,6 +410,7 @@ export class HudScene extends Phaser.Scene {
     const open = Boolean(tower) && this.pickedId === null;
     for (const card of this.cards) card.root.setVisible(!open);
     this.panel.root.setVisible(open);
+    this.backRoot.setVisible(open);
     if (open && tower) this.panel.sync(this.world, tower);
   }
 

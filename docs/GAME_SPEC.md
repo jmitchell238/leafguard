@@ -94,17 +94,18 @@ Everything below is in world units on the 1600 x 1200 board. All touch targets a
 
 ### 4.2 Wireframe: a friend is selected
 
-The upgrade panel replaces the shop cards in the right strip. The shop comes back when the player taps empty ground.
+The upgrade panel replaces the shop cards in the right strip. A Back button at the top of the panel returns to the shop. Tapping empty ground does that too.
 
 ```text
       +--------------+
       | 3 / 40  [||] |   round counter + pause
       +--------------+
+      | [ Back       ] |   returns to the shop                   (110 tall)
       | [face] Name  |   header: friend picture and name       (110 tall)
       | [ First  > ] |   targeting button, tap to cycle        (110 tall)
       | +----------+ |
       | | Path 1   | |   upgrade button: picture, name of the
-      | | next: .. | |   NEXT upgrade, price, 3 dots for tier  (160 tall)
+      | | next: .. | |   NEXT upgrade, price, 3 dots for tier  (120 tall)
       | +----------+ |
       | | Path 2   | |
       | +----------+ |
@@ -127,11 +128,12 @@ The friend's range circle is drawn on the board while it is selected.
 | Round counter | 1370, 10, 150, 90 | text like "3 / 40" |
 | Pause button | 1490, 0, 110, 110 | gear or double-bar icon |
 | Shop card i (i = 0..4) | 1375, 130 + 162 * i, 210, 150 | picture and price. Greyed out if too expensive |
-| Upgrade panel | 1365, 125, 230, 860 | replaces the shop cards |
-| Panel header | 1365, 125, 230, 110 | |
-| Targeting button | 1365, 245, 230, 110 | |
-| Upgrade button j (j = 0..2) | 1365, 365 + 170 * j, 230, 160 | |
-| Sell button | 1365, 875, 230, 110 | |
+| Upgrade panel | 1365, 125, 230, 830 | replaces the shop cards |
+| Back button | 1365, 125, 230, 110 | shown only while a friend is selected |
+| Panel header | 1365, 240, 230, 110 | |
+| Targeting button | 1365, 355, 230, 110 | |
+| Upgrade button j (j = 0..2) | 1365, 470 + 125 * j, 230, 120 | |
+| Sell button | 1365, 845, 230, 110 | |
 | Play / Fast button | 1380, 995, 200, 190 | |
 
 ### 4.4 Behavior of each control
@@ -140,7 +142,7 @@ The friend's range circle is drawn on the board while it is selected.
 - **Placing a friend** has two styles (set in Settings; default is "confirm"):
   - *confirm*: tap a shop card, then tap the board. A see-through copy of the friend (the ghost) appears there with its range circle. A big green check and a big red X appear next to it (each 110 x 110). Tap the check to place, the X to cancel. The player can tap another spot to move the ghost first. The ghost and circle are red if the spot is not allowed, and the check is disabled.
   - *drag*: press a shop card and drag onto the board; lift the finger to place. If the spot is not allowed, nothing is bought.
-- **Select a friend**: tap a placed friend. Tap empty ground to deselect.
+- **Select a friend**: tap a placed friend. Tap Back, or tap empty ground, to deselect. The shop cards come back.
 - **Targeting button**: tap to cycle First, Last, Close, Strong, back to First. Each mode has an icon and a word.
 - **Upgrade button**: shows the next upgrade on that path (picture, name, price, three dots with filled dots for tiers owned). Tap to buy. Greyed if too expensive or if the crosspath rule forbids it (Section 8.2). A finished path shows "MAX".
 - **Sell button**: returns 70% of the seeds spent on that friend (Section 6). On Easy it sells at once. On Normal the player must hold it for 0.6 seconds.

@@ -1,11 +1,33 @@
 import { expect, test } from 'vitest';
-import { interactiveBoxes, shopCardBox } from '../../src/render/ui/layout';
+import {
+  BACK_BOX,
+  PANEL_HEADER,
+  PAUSE_BOX,
+  PLAY_BOX,
+  SELL_BOX,
+  TARGET_BOX,
+  interactiveBoxes,
+  shopCardBox,
+  upgradeBox,
+} from '../../src/render/ui/layout';
 
 test('every tappable HUD control is at least 110 by 110', () => {
   for (const box of interactiveBoxes()) {
     expect(box.w).toBeGreaterThanOrEqual(110);
     expect(box.h).toBeGreaterThanOrEqual(110);
   }
+});
+
+test('the selected friend panel stacks Back above Play without overlap', () => {
+  const rows = [BACK_BOX, PANEL_HEADER, TARGET_BOX, upgradeBox(0), upgradeBox(1), upgradeBox(2), SELL_BOX];
+  for (let i = 0; i < rows.length - 1; i++) {
+    const here = rows[i]!;
+    const next = rows[i + 1]!;
+    expect(here.y + here.h).toBeLessThanOrEqual(next.y);
+    expect(here.x).toBeGreaterThanOrEqual(1360);
+  }
+  expect(BACK_BOX.y).toBeGreaterThanOrEqual(PAUSE_BOX.y + PAUSE_BOX.h);
+  expect(SELL_BOX.y + SELL_BOX.h).toBeLessThanOrEqual(PLAY_BOX.y);
 });
 
 test('shop cards sit in the right strip and do not overlap each other', () => {

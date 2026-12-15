@@ -12,12 +12,13 @@ export const ROUND_BOX: HudBox = { x: 1370, y: 10, w: 150, h: 90 };
 export const PAUSE_BOX: HudBox = { x: 1490, y: 0, w: 110, h: 110 };
 export const PLAY_BOX: HudBox = { x: 1380, y: 995, w: 200, h: 190 };
 export const CONFIRM_SIZE = 110;
-export const PANEL_HEADER: HudBox = { x: 1365, y: 125, w: 230, h: 110 };
-export const TARGET_BOX: HudBox = { x: 1365, y: 245, w: 230, h: 110 };
-export const SELL_BOX: HudBox = { x: 1365, y: 875, w: 230, h: 110 };
+export const BACK_BOX: HudBox = { x: 1365, y: 125, w: 230, h: 110 };
+export const PANEL_HEADER: HudBox = { x: 1365, y: 240, w: 230, h: 110 };
+export const TARGET_BOX: HudBox = { x: 1365, y: 355, w: 230, h: 110 };
+export const SELL_BOX: HudBox = { x: 1365, y: 845, w: 230, h: 110 };
 
 export function upgradeBox(index: number): HudBox {
-  return { x: 1365, y: 365 + 170 * index, w: 230, h: 160 };
+  return { x: 1365, y: 470 + 125 * index, w: 230, h: 120 };
 }
 
 export function shopCardBox(index: number): HudBox {
@@ -35,6 +36,7 @@ export function interactiveBoxes(): HudBox[] {
     shopCardBox(3),
     shopCardBox(4),
     { x: 0, y: 0, w: CONFIRM_SIZE, h: CONFIRM_SIZE },
+    BACK_BOX,
     TARGET_BOX,
     SELL_BOX,
     upgradeBox(0),
