@@ -46,7 +46,7 @@ export class ActorView {
       live.add(uid);
       const def = world.enemyList[pool.type[index]!]!;
       const sprite = this.take(this.gloops, this.spareGloops, uid, gloopFrame(def.id, 'idle', 0), 3);
-      const size = def.radius * 2;
+      const size = def.isBlimp ? 220 : Math.max(84, def.radius * 3.6);
       sprite.setPosition(pool.x[index]!, pool.y[index]!);
       sprite.setDisplaySize(size, size);
       const sneaky = (pool.mods[index]! & MOD_SNEAKY) !== 0;
@@ -88,7 +88,7 @@ export class ActorView {
       live.add(tower.uid);
       const def = world.towersById.get(tower.towerId);
       const sprite = this.take(this.friends, this.spareFriends, tower.uid, friendFrame(tower.towerId, 'base', 'idle', 0), 2);
-      const size = (def?.footprint ?? 28) * 2;
+      const size = 128;
       sprite.setPosition(tower.x, tower.y);
       sprite.setDisplaySize(size, size);
       const dots = tower.tiers[0] + tower.tiers[1] + tower.tiers[2];
@@ -114,7 +114,7 @@ export class ActorView {
       const key = shotKey(pool.damageType[index] ?? 'poke', pool.radius[index] ?? 12);
       const sprite = this.take(this.shots, this.spareShots, index, key, 4);
       sprite.setPosition(pool.x[index]!, pool.y[index]!);
-      sprite.setDisplaySize(18, 18);
+      sprite.setDisplaySize(36, 36);
     }
     this.drop(this.shots, this.spareShots, live);
   }
@@ -126,7 +126,7 @@ export class ActorView {
         const image = this.sparePops.pop() ?? this.scene.add.image(0, 0, confettiFrame(n));
         image.setActive(true).setVisible(true).setDepth(6);
         image.setPosition(event.x, event.y);
-        image.setDisplaySize(14, 14);
+        image.setDisplaySize(28, 28);
         image.setAlpha(1);
         const angle = (n / 6) * Math.PI * 2;
         this.pops.push({ image, vx: Math.cos(angle) * 80, vy: Math.sin(angle) * 80 - 40, life: 0.45 });

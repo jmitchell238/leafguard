@@ -1,64 +1,55 @@
 import type Phaser from 'phaser';
 import type { MapDef } from '../../data/schema';
 import type { World } from '../../sim/world';
-
-const GRASS = 0xcde8b0;
-const PATH = 0xd9b382;
-const POND = 0x7fb9e8;
-const TREE = 0x2e7d32;
-const LEAF = 0x66bb6a;
-const ROCK = 0x9e9e9e;
+import { sceneryFrame } from '../art';
 
 /** The meadow, drawn once. Gloops and friends are sprites on top. */
 export function drawBoard(scene: Phaser.Scene, world: World, map: MapDef): void {
-  scene.add.rectangle(800, 600, 1600, 1200, GRASS);
+  const grass = scene.add.tileSprite(800, 600, 1600, 1200, sceneryFrame('grass'));
+  grass.setDepth(0);
+  stampPath(scene, world, map.trackWidth);
   drawBlockers(scene, map);
-  drawPath(scene, world, map.trackWidth);
   drawTreehouse(scene, map.treehouse.x, map.treehouse.y);
 }
 
-function drawPath(scene: Phaser.Scene, world: World, width: number): void {
-  const graphics = scene.add.graphics();
-  graphics.lineStyle(width, PATH, 1);
-  const start = world.path.pointAt(0);
-  graphics.beginPath();
-  graphics.moveTo(start[0], start[1]);
+function stampPath(scene: Phaser.Scene, world: World, width: number): void {
+  const key = sceneryFrame('dirt');
+  const size = width * 1.7;
   const length = world.path.length;
-  for (let distance = 20; distance <= length; distance += 20) {
+  for (let distance = 0; distance <= length; distance += 12) {
     const point = world.path.pointAt(distance);
-    graphics.lineTo(point[0], point[1]);
+    const wobble = Math.sin(distance * 0.05) * 4;
+    const blob = scene.add.image(point[0], point[1] + wobble, key);
+    blob.setDisplaySize(size, size);
+    blob.setDepth(1);
   }
-  const end = world.path.pointAt(length);
-  graphics.lineTo(end[0], end[1]);
-  graphics.strokePath();
 }
 
 function drawBlockers(scene: Phaser.Scene, map: MapDef): void {
-  const graphics = scene.add.graphics();
   for (const blocker of map.blockers) {
-    const color = blocker.kind === 'pond' ? POND : blocker.kind === 'rock' ? ROCK : TREE;
-    fillPolygon(graphics, blocker.polygon, color);
-    if (blocker.kind === 'tree') {
-      const [cx, cy] = center(blocker.polygon);
-      graphics.fillStyle(LEAF, 1);
-      graphics.fillCircle(cx, cy - 10, 36);
+    const [cx, cy] = center(blocker.polygon);
+    const box = span(blocker.polygon);
+    if (blocker.kind === 'pond') {
+      const pond = scene.add.image(cx, cy, sceneryFrame('pond'));
+      pond.setDisplaySize(box.w + 80, box.h + 90);
+      pond.setDepth(1);
+    } else if (blocker.kind === 'rock') {
+      const rock = scene.add.image(cx, cy - 20, sceneryFrame('rock'));
+      rock.setDisplaySize(Math.max(box.w, 180), Math.max(box.h * 3, 120));
+      rock.setDepth(1);
+    } else {
+      const tree = scene.add.image(cx, cy - 30, sceneryFrame('tree'));
+      const wide = Math.max(box.w, box.h) * 1.7;
+      tree.setDisplaySize(wide, wide);
+      tree.setDepth(1);
     }
   }
 }
 
-function fillPolygon(graphics: Phaser.GameObjects.Graphics, polygon: [number, number][], color: number): void {
-  const first = polygon[0];
-  if (!first) return;
-  graphics.fillStyle(color, 1);
-  graphics.beginPath();
-  graphics.moveTo(first[0], first[1]);
-  for (let n = 1; n < polygon.length; n++) {
-    const point = polygon[n];
-    if (!point) continue;
-    graphics.lineTo(point[0], point[1]);
-  }
-  graphics.closePath();
-  graphics.fillPath();
+function drawTreehouse(scene: Phaser.Scene, x: number, y: number): void {
+  const house = scene.add.image(x + 70, y - 70, sceneryFrame('treehouse'));
+  house.setDisplaySize(230, 230);
+  house.setDepth(2);
 }
 
 function center(polygon: [number, number][]): [number, number] {
@@ -72,7 +63,16 @@ function center(polygon: [number, number][]): [number, number] {
   return [x / n, y / n];
 }
 
-function drawTreehouse(scene: Phaser.Scene, x: number, y: number): void {
-  scene.add.rectangle(x, y - 30, 90, 70, 0x8d6e63);
-  scene.add.triangle(x, y - 80, 0, 40, 70, 40, 35, 0, 0x6d9b4a);
+function span(polygon: [number, number][]): { w: number; h: number } {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const [x, y] of polygon) {
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x);
+    maxY = Math.max(maxY, y);
+  }
+  return { w: maxX - minX, h: maxY - minY };
 }

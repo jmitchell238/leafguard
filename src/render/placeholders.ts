@@ -9,6 +9,7 @@ function hex(color: string): number {
 }
 
 function stamp(scene: Phaser.Scene, key: string, width: number, height: number, draw: (pen: Phaser.GameObjects.Graphics) => void): void {
+  if (scene.textures.exists(key)) return;
   const pen = scene.make.graphics({}, false);
   draw(pen);
   pen.generateTexture(key, width, height);
