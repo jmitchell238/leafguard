@@ -6,6 +6,7 @@ import { finishRound } from './systems/round';
 import { moveEnemies } from './systems/move';
 import { regrowEnemies } from './systems/regrow';
 import { liveGroups, spawnDue, type LiveGroup } from './systems/spawn';
+import { placeTower } from './systems/commands';
 import type { Command, CommandResult, Phase, SimEvent, TowerState } from './types';
 
 export interface WorldData {
@@ -36,6 +37,9 @@ export class World {
   readonly projectiles = new ProjectilePool();
   readonly rng: () => number;
   readonly path: BakedPath;
+  readonly map: MapDef;
+  readonly towersById: ReadonlyMap<string, TowerDef>;
+  nextTowerUid = 1;
   readonly enemyList: EnemyDef[];
   readonly enemiesById: ReadonlyMap<string, EnemyDef>;
   readonly enemyIndexById = new Map<string, number>();
@@ -55,6 +59,8 @@ export class World {
     const track = map.paths[0];
     if (!track) throw new Error(`data/maps/${map.id}.json: ${map.id}: map has no path`);
     this.path = bake(track.points, track.tension);
+    this.map = map;
+    this.towersById = new Map(data.towers.map((tower) => [tower.id, tower]));
     this.rounds = data.rounds;
     this.enemyList = data.enemies;
     this.enemiesById = new Map(data.enemies.map((enemy) => [enemy.id, enemy]));
@@ -78,6 +84,7 @@ export class World {
       return { ok: true };
     }
     if (cmd.type === 'startRound') return this.startRound();
+    if (cmd.type === 'placeTower') return placeTower(this, cmd.towerId, cmd.x, cmd.y);
     return { ok: false, reason: 'unknown_tower' };
   }
 

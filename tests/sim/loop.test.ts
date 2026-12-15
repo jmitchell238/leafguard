@@ -48,7 +48,7 @@ test('a new world uses the difficulty starting values', () => {
   expect(easy.speed).toBe(3);
   expect(easy.dispatch({ type: 'setAutoStart', on: true })).toEqual({ ok: true });
   expect(easy.autoStart).toBe(true);
-  expect(easy.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 1, y: 1 })).toEqual({
+  expect(easy.dispatch({ type: 'placeTower', towerId: 'not_a_friend', x: 1, y: 1 })).toEqual({
     ok: false,
     reason: 'unknown_tower',
   });

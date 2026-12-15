@@ -22,7 +22,7 @@ Progress (source of truth; tick a box in the same commit as the step):
 - [x] 1.4 Spawner, movement, leaks
 - [x] 1.5 Layers, children, modifiers, regrow
 - [x] 1.6 Debug renderer
-- [ ] 2.1 Placement rules
+- [x] 2.1 Placement rules
 - [ ] 2.2 Spatial hash and targeting
 - [ ] 2.3 Projectiles and attack kinds
 - [ ] 2.4 The five friends working together
