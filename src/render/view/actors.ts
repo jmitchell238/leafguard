@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { confettiFrame, friendFrame, gloopFrame, gloopModFrame, projectileFrame } from '../art';
+import { particleCount } from '../fx';
 import { MOD_BOUNCY, MOD_HELMET, MOD_SNEAKY } from '../../sim/pools';
 import type { SimEvent } from '../../sim/types';
 import type { World } from '../../sim/world';
@@ -93,7 +94,8 @@ export class ActorView {
       sprite.setDisplaySize(size, size);
       const dots = tower.tiers[0] + tower.tiers[1] + tower.tiers[2];
       if (tower.uid === rangeUid) {
-        this.range.lineStyle(4, 0x2e7d32, 0.7);
+        const blind = this.scene.registry.get('colorBlindRange') === true;
+        this.range.lineStyle(4, blind ? 0x00bcd4 : 0x2e7d32, 0.7);
         this.range.strokeCircle(tower.x, tower.y, tower.attack.range);
       }
       if (dots > 0) {
@@ -120,9 +122,11 @@ export class ActorView {
   }
 
   private burst(events: readonly SimEvent[]): void {
+    const bits = particleCount(Number(this.scene.registry.get('effectsScale') ?? 100));
+    if (bits === 0) return;
     for (const event of events) {
       if (event.type !== 'enemyPopped') continue;
-      for (let n = 0; n < 6; n++) {
+      for (let n = 0; n < bits; n++) {
         const image = this.sparePops.pop() ?? this.scene.add.image(0, 0, confettiFrame(n));
         image.setActive(true).setVisible(true).setDepth(6);
         image.setPosition(event.x, event.y);

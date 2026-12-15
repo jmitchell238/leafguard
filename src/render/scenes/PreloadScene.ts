@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { loadGameData } from '../../data/load';
+import { gameSave } from '../../save/device';
+import { defaultSave, type SaveData } from '../../save/types';
 import { confettiFrame, friendFrame, gloopFrame, projectileFrame, sceneryFrame } from '../art';
 import { generatePlaceholders } from '../placeholders';
 
@@ -51,8 +53,21 @@ export class PreloadScene extends Phaser.Scene {
     }
   }
 
-  create(): void {
+  async create(): Promise<void> {
     generatePlaceholders(this, loadGameData());
+    const save = await this.readSave();
+    this.registry.set('save', save);
+    this.registry.set('settings', save.settings);
+    this.registry.set('effectsScale', save.settings.effectsScale);
+    this.registry.set('colorBlindRange', save.settings.colorBlindRange);
     this.scene.start('Game');
+  }
+
+  private async readSave(): Promise<SaveData> {
+    try {
+      return await (await gameSave()).load();
+    } catch {
+      return defaultSave();
+    }
   }
 }

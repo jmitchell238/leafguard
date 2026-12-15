@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { loadGameData } from '../../data/load';
+import { askToPersist, gameSave } from '../../save/device';
+import type { SaveData, Settings } from '../../save/types';
 import { FixedStepper, STEP } from '../../sim/loop';
 import { World } from '../../sim/world';
 import { ActorView } from '../view/actors';
@@ -21,6 +23,8 @@ export class GameScene extends Phaser.Scene {
     const map = data.mapsById.get('meadow');
     if (!map) throw new Error('data/maps/meadow.json: meadow: missing map');
     this.world = new World(data, 'meadow', 'easy');
+    const settings = this.registry.get('settings') as Settings | undefined;
+    if (settings) this.world.autoStart = settings.autoStart;
     this.stepper.speed = 1;
     drawBoard(this, this.world, map);
     this.actors = new ActorView(this);
@@ -33,6 +37,7 @@ export class GameScene extends Phaser.Scene {
     this.stepper.speed = this.world.speed;
     const steps = this.stepper.advance(delta / 1000);
     for (let n = 0; n < steps; n++) this.world.tick(STEP);
+    this.rememberSave();
     const rangeUid = Number(this.registry.get('rangeUid') ?? 0);
     this.actors.sync(this.world, rangeUid);
     if (this.world.autoStart && this.world.phase === 'idle') {
@@ -44,5 +49,23 @@ export class GameScene extends Phaser.Scene {
     } else {
       this.idleFor = 0;
     }
+  }
+
+  /** Write the autosave when a round ends, and a star when the meadow is won. */
+  private rememberSave(): void {
+    const ended = this.world.events.some(
+      (event) => event.type === 'roundEnded' || event.type === 'victory' || event.type === 'defeat',
+    );
+    if (!ended) return;
+    const current = this.registry.get('save') as SaveData | undefined;
+    if (!current) return;
+    const next: SaveData = { ...current, stars: { ...current.stars }, autosave: this.world.autosave };
+    if (this.world.events.some((event) => event.type === 'victory')) {
+      const previous = next.stars[this.world.map.id] ?? { easy: false, normal: false };
+      next.stars[this.world.map.id] = { ...previous, [this.world.difficultyId]: true };
+    }
+    this.registry.set('save', next);
+    askToPersist();
+    void gameSave().then((store) => store.save(next));
   }
 }

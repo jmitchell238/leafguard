@@ -1,0 +1,213 @@
+import Phaser from 'phaser';
+import { audioBus } from '../../audio/audio';
+import { gameSave } from '../../save/device';
+import { defaultSettings, type SaveData, type Settings } from '../../save/types';
+import type { World } from '../../sim/world';
+
+type SliderKey = 'musicVolume' | 'effectsVolume' | 'effectsScale';
+type BoolKey = 'autoStart' | 'gameHints' | 'colorBlindRange' | 'bigButtons';
+
+interface Row {
+  y: number;
+  slider: SliderKey | null;
+  bool: BoolKey | null;
+  placement: boolean;
+  label: Phaser.GameObjects.Text;
+  value: Phaser.GameObjects.Text;
+  knob: Phaser.GameObjects.Graphics;
+}
+
+const TRACK_X = 860;
+const TRACK_W = 420;
+
+/** The settings screen. Changes apply at once and are written to the device. */
+export class SettingsScene extends Phaser.Scene {
+  private rows: Row[] = [];
+  private dragging: SliderKey | null = null;
+
+  constructor() {
+    super({ key: 'Settings', active: false });
+  }
+
+  create(): void {
+    this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
+    const dim = this.add.rectangle(800, 600, 1600, 1200, 0x143018, 0.55);
+    dim.setInteractive({ useHandCursor: false });
+    const panel = this.add.graphics();
+    panel.fillStyle(0xfff8e8, 1);
+    panel.fillRoundedRect(80, 20, 1440, 1160, 36);
+    panel.lineStyle(8, 0x2e7d32, 1);
+    panel.strokeRoundedRect(80, 20, 1440, 1160, 36);
+
+    const specs: { label: string; slider: SliderKey | null; bool: BoolKey | null; placement: boolean }[] = [
+      { label: 'Music', slider: 'musicVolume', bool: null, placement: false },
+      { label: 'Sounds', slider: 'effectsVolume', bool: null, placement: false },
+      { label: 'Sparkles', slider: 'effectsScale', bool: null, placement: false },
+      { label: 'Place', slider: null, bool: null, placement: true },
+      { label: 'Auto', slider: null, bool: 'autoStart', placement: false },
+      { label: 'Hints', slider: null, bool: 'gameHints', placement: false },
+      { label: 'Colors', slider: null, bool: 'colorBlindRange', placement: false },
+      { label: 'Big', slider: null, bool: 'bigButtons', placement: false },
+    ];
+    specs.forEach((spec, index) => this.addRow(spec, 50 + index * 118));
+    this.addBack();
+    this.redraw();
+
+    this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => this.drag(pointer));
+    this.input.on('pointerup', () => {
+      this.dragging = null;
+    });
+    this.events.once('shutdown', () => {
+      const hud = this.scene.get('Hud');
+      hud.input.enabled = true;
+    });
+  }
+
+  private addRow(
+    spec: { label: string; slider: SliderKey | null; bool: BoolKey | null; placement: boolean },
+    y: number,
+  ): void {
+    const plate = this.add.graphics();
+    plate.fillStyle(0xffffff, 1);
+    plate.fillRoundedRect(120, y, 1360, 110, 24);
+    const picture = this.add.graphics();
+    this.drawPicture(picture, spec.label, 160, y + 55);
+    const label = this.add.text(230, y + 55, spec.label, {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '40px',
+      color: '#24501a',
+    }).setOrigin(0, 0.5);
+    const value = this.add.text(1320, y + 55, '', {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '36px',
+      color: '#24501a',
+    }).setOrigin(0.5);
+    const knob = this.add.graphics();
+    const hit = this.add.rectangle(800, y + 55, 1360, 110, 0xffffff, 0.001);
+    hit.setInteractive({ useHandCursor: false });
+    hit.on('pointerdown', (pointer: Phaser.Input.Pointer) => this.press(spec, pointer));
+    this.rows.push({ y, slider: spec.slider, bool: spec.bool, placement: spec.placement, label, value, knob });
+  }
+
+  private addBack(): void {
+    const plate = this.add.graphics();
+    plate.fillStyle(0xe53935, 1);
+    plate.fillRoundedRect(0, 0, 160, 110, 28);
+    plate.lineStyle(8, 0xffffff, 1);
+    plate.beginPath();
+    plate.moveTo(50, 30);
+    plate.lineTo(110, 80);
+    plate.moveTo(110, 30);
+    plate.lineTo(50, 80);
+    plate.strokePath();
+    const root = this.add.container(720, 1020, plate);
+    const hit = this.add.rectangle(80, 55, 160, 110, 0xffffff, 0.001);
+    hit.setInteractive({ useHandCursor: false });
+    root.add(hit);
+    hit.on('pointerdown', () => this.scene.stop());
+  }
+
+  private press(
+    spec: { slider: SliderKey | null; bool: BoolKey | null; placement: boolean },
+    pointer: Phaser.Input.Pointer,
+  ): void {
+    if (spec.slider) {
+      this.dragging = spec.slider;
+      this.drag(pointer);
+      return;
+    }
+    const settings = this.current();
+    if (spec.placement) {
+      settings.placement = settings.placement === 'confirm' ? 'drag' : 'confirm';
+    } else if (spec.bool) {
+      settings[spec.bool] = !settings[spec.bool];
+    }
+    this.commit(settings);
+  }
+
+  private drag(pointer: Phaser.Input.Pointer): void {
+    if (!this.dragging || !pointer.isDown) return;
+    const amount = Math.round(Phaser.Math.Clamp((pointer.worldX - TRACK_X) / TRACK_W, 0, 1) * 100);
+    const settings = this.current();
+    settings[this.dragging] = amount;
+    this.commit(settings);
+  }
+
+  private current(): Settings {
+    const save = this.registry.get('save') as SaveData | undefined;
+    const settings = save?.settings ?? (this.registry.get('settings') as Settings | undefined) ?? defaultSettings();
+    return { ...settings };
+  }
+
+  private commit(settings: Settings): void {
+    const save = this.registry.get('save') as SaveData | undefined;
+    const next: SaveData = save
+      ? { ...save, settings }
+      : { version: 1, settings, stars: {}, tutorialDone: false, autosave: null };
+    this.registry.set('save', next);
+    this.registry.set('settings', settings);
+    this.registry.set('effectsScale', settings.effectsScale);
+    this.registry.set('colorBlindRange', settings.colorBlindRange);
+    const world = this.registry.get('world') as World | undefined;
+    if (world) world.dispatch({ type: 'setAutoStart', on: settings.autoStart });
+    audioBus.setMusicVolume(settings.musicVolume);
+    audioBus.setEffectsVolume(settings.effectsVolume);
+    void gameSave().then((store) => store.save(next));
+    this.redraw();
+  }
+
+  private redraw(): void {
+    const settings = (this.registry.get('settings') as Settings | undefined) ?? this.current();
+    for (const row of this.rows) {
+      row.knob.clear();
+      if (row.slider) {
+        const amount = settings[row.slider];
+        row.value.setText(String(amount));
+        row.knob.fillStyle(0xc8e6c9, 1);
+        row.knob.fillRoundedRect(TRACK_X, row.y + 46, TRACK_W, 18, 9);
+        row.knob.fillStyle(0x2e7d32, 1);
+        row.knob.fillCircle(TRACK_X + (amount / 100) * TRACK_W, row.y + 55, 22);
+      } else if (row.placement) {
+        const on = settings.placement === 'confirm';
+        row.value.setText(on ? 'Tap' : 'Drag');
+        this.drawSwitch(row.knob, row.y, on);
+      } else if (row.bool) {
+        const on = settings[row.bool];
+        row.value.setText(on ? 'On' : 'Off');
+        this.drawSwitch(row.knob, row.y, on);
+      }
+    }
+  }
+
+  private drawSwitch(pen: Phaser.GameObjects.Graphics, y: number, on: boolean): void {
+    pen.fillStyle(on ? 0x43a047 : 0xb0bec5, 1);
+    pen.fillRoundedRect(TRACK_X, y + 28, 160, 54, 27);
+    pen.fillStyle(0xffffff, 1);
+    pen.fillCircle(on ? TRACK_X + 128 : TRACK_X + 32, y + 55, 20);
+  }
+
+  private drawPicture(pen: Phaser.GameObjects.Graphics, label: string, x: number, y: number): void {
+    pen.fillStyle(0x2e7d32, 1);
+    if (label === 'Music') {
+      pen.fillCircle(x, y, 16);
+      pen.fillRect(x + 10, y - 28, 8, 36);
+    } else if (label === 'Sounds') {
+      pen.fillTriangle(x - 16, y - 12, x - 16, y + 12, x + 8, y);
+    } else if (label === 'Sparkles') {
+      pen.fillCircle(x, y, 8);
+      pen.fillCircle(x - 18, y + 10, 5);
+      pen.fillCircle(x + 16, y - 12, 5);
+    } else if (label === 'Place') {
+      pen.fillCircle(x, y + 8, 16);
+    } else if (label === 'Auto') {
+      pen.fillTriangle(x - 12, y - 16, x - 12, y + 16, x + 16, y);
+    } else if (label === 'Colors') {
+      pen.fillStyle(0x00bcd4, 1);
+      pen.fillCircle(x - 10, y, 12);
+      pen.fillStyle(0xff9800, 1);
+      pen.fillCircle(x + 12, y, 12);
+    } else {
+      pen.fillRoundedRect(x - 16, y - 16, 32, 32, 8);
+    }
+  }
+}

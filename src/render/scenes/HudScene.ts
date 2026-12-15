@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { audioBus } from '../../audio/audio';
+import type { Settings } from '../../save/types';
 import { friendFrame } from '../art';
 import { canPlace } from '../../sim/systems/commands';
 import { priceOf } from '../../sim/systems/economy';
@@ -56,7 +58,10 @@ export class HudScene extends Phaser.Scene {
   private seenHearts = 0;
   private heartShake = 0;
   private fast = false;
+  private pausedRound = false;
   private panel!: UpgradePanel;
+  private playRoot!: Phaser.GameObjects.Container;
+  private pauseRoot!: Phaser.GameObjects.Container;
 
   constructor() {
     super({ key: 'Hud', active: false });
@@ -79,6 +84,7 @@ export class HudScene extends Phaser.Scene {
     this.panel = new UpgradePanel(this);
     this.drawPauseVeil();
 
+    this.input.on('pointerdown', () => audioBus.unlock());
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => this.onMove(pointer));
     this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => this.onUp(pointer));
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => this.onBoard(pointer));
@@ -93,6 +99,8 @@ export class HudScene extends Phaser.Scene {
     this.refreshGhost();
     this.stepShake(dt);
     this.floatPops();
+    this.playSounds();
+    this.applyButtonSize();
     this.world.events.length = 0;
   }
 
@@ -155,6 +163,7 @@ export class HudScene extends Phaser.Scene {
     plate.fillRoundedRect(32, 28, 14, 54, 4);
     plate.fillRoundedRect(64, 28, 14, 54, 4);
     const root = this.add.container(PAUSE_BOX.x, PAUSE_BOX.y, plate).setDepth(16);
+    this.pauseRoot = root;
     const hit = this.add.rectangle(PAUSE_BOX.w / 2, PAUSE_BOX.h / 2, PAUSE_BOX.w, PAUSE_BOX.h, 0xffffff, 0.001);
     hit.setInteractive({ useHandCursor: false });
     root.add(hit);
@@ -165,6 +174,7 @@ export class HudScene extends Phaser.Scene {
     this.playPlate = this.add.graphics();
     this.playMark = this.add.graphics();
     const root = this.add.container(PLAY_BOX.x, PLAY_BOX.y, [this.playPlate, this.playMark]).setDepth(16);
+    this.playRoot = root;
     const hit = this.add.rectangle(PLAY_BOX.w / 2, PLAY_BOX.h / 2, PLAY_BOX.w, PLAY_BOX.h, 0xffffff, 0.001);
     hit.setInteractive({ useHandCursor: false });
     root.add(hit);
@@ -243,7 +253,32 @@ export class HudScene extends Phaser.Scene {
     hit.setInteractive({ useHandCursor: false });
     resume.add(hit);
     hit.on('pointerdown', () => this.resume());
-    this.pauseVeil = this.add.container(0, 0, [dim, resume]).setDepth(40).setVisible(false);
+    const gear = this.gearButton();
+    this.pauseVeil = this.add.container(0, 0, [dim, resume, gear]).setDepth(40).setVisible(false);
+  }
+
+  private gearButton(): Phaser.GameObjects.Container {
+    const plate = this.add.graphics();
+    plate.fillStyle(0xfff8e8, 1);
+    plate.fillCircle(55, 55, 52);
+    plate.lineStyle(8, 0x2e7d32, 1);
+    plate.strokeCircle(55, 55, 52);
+    plate.fillStyle(0x2e7d32, 1);
+    plate.fillCircle(55, 55, 14);
+    for (let n = 0; n < 6; n++) {
+      const angle = (n / 6) * Math.PI * 2;
+      plate.fillCircle(55 + Math.cos(angle) * 30, 55 + Math.sin(angle) * 30, 8);
+    }
+    const root = this.add.container(860, 545, plate);
+    const hit = this.add.rectangle(55, 55, 110, 110, 0xffffff, 0.001);
+    hit.setInteractive({ useHandCursor: false });
+    root.add(hit);
+    hit.on('pointerdown', () => {
+      if (this.scene.isActive('Settings')) return;
+      this.input.enabled = false;
+      this.scene.launch('Settings');
+    });
+    return root;
   }
 
   private pressCard(id: string, pointer: Phaser.Input.Pointer): void {
@@ -270,13 +305,16 @@ export class HudScene extends Phaser.Scene {
   private onUp(pointer: Phaser.Input.Pointer): void {
     if (this.ghostPoint?.dragging) {
       this.ghostPoint = { x: pointer.worldX, y: pointer.worldY, dragging: true };
-      this.confirmGhost();
+      if (this.placement() === 'drag') this.confirmGhost();
+      else if (this.ghostPoint) this.ghostPoint.dragging = false;
       this.pressed = null;
       return;
     }
     if (this.pressed) {
-      this.pickedId = this.pressed.id;
-      this.ghostPoint = null;
+      if (this.placement() === 'confirm') {
+        this.pickedId = this.pressed.id;
+        this.ghostPoint = null;
+      }
       this.pressed = null;
     }
   }
@@ -331,15 +369,20 @@ export class HudScene extends Phaser.Scene {
   }
 
   private pause(): void {
-    if (this.world.phase !== 'running') return;
-    this.resumeSpeed = this.world.speed === 3 ? 3 : 1;
-    this.world.dispatch({ type: 'setSpeed', speed: 0 });
+    this.pausedRound = this.world.phase === 'running';
+    if (this.pausedRound) {
+      this.resumeSpeed = this.world.speed === 3 ? 3 : 1;
+      this.world.dispatch({ type: 'setSpeed', speed: 0 });
+    }
     this.pauseVeil.setVisible(true);
   }
 
   private resume(): void {
-    this.world.dispatch({ type: 'setSpeed', speed: this.resumeSpeed });
-    this.fast = this.resumeSpeed === 3;
+    if (this.pausedRound) {
+      this.world.dispatch({ type: 'setSpeed', speed: this.resumeSpeed });
+      this.fast = this.resumeSpeed === 3;
+    }
+    this.pausedRound = false;
     this.pauseVeil.setVisible(false);
   }
 
@@ -394,10 +437,11 @@ export class HudScene extends Phaser.Scene {
 
   private refreshGhost(): void {
     const show = this.pickedId !== null && this.ghostPoint !== null;
+    const confirm = this.placement() === 'confirm';
     this.ghostImage.setVisible(show);
     this.ghostRange.clear();
-    this.checkRoot.setVisible(show && !this.ghostPoint?.dragging);
-    this.cancelRoot.setVisible(show && !this.ghostPoint?.dragging);
+    this.checkRoot.setVisible(show && confirm && !this.ghostPoint?.dragging);
+    this.cancelRoot.setVisible(show && confirm && !this.ghostPoint?.dragging);
     if (!show || !this.pickedId || !this.ghostPoint) return;
     const tower = this.world.towersById.get(this.pickedId);
     if (!tower) return;
@@ -407,7 +451,8 @@ export class HudScene extends Phaser.Scene {
     this.ghostImage.setDisplaySize(128, 128);
     this.ghostImage.setAlpha(0.75);
     this.ghostImage.setTint(ok ? 0xffffff : 0xff8a80);
-    this.ghostRange.lineStyle(6, ok ? 0x2e7d32 : 0xc62828, 0.9);
+    const blind = this.registry.get('colorBlindRange') === true;
+    this.ghostRange.lineStyle(6, ok ? (blind ? 0x00bcd4 : 0x2e7d32) : (blind ? 0xff9800 : 0xc62828), 0.9);
     this.ghostRange.strokeCircle(this.ghostPoint.x, this.ghostPoint.y, tower.baseAttack.range);
     const left = this.ghostPoint.x + 80 > 1240;
     const x = left ? this.ghostPoint.x - 80 - CONFIRM_SIZE * 2 : this.ghostPoint.x + 80;
@@ -431,6 +476,32 @@ export class HudScene extends Phaser.Scene {
       this.heartsRoot.x = HEARTS_BOX.x + Math.sin(this.heartShake * 60) * 8;
     } else {
       this.heartsRoot.x = HEARTS_BOX.x;
+    }
+  }
+
+  private placement(): 'confirm' | 'drag' {
+    const settings = this.registry.get('settings') as Settings | undefined;
+    return settings?.placement ?? 'confirm';
+  }
+
+  private applyButtonSize(): void {
+    const settings = this.registry.get('settings') as Settings | undefined;
+    const scale = settings?.bigButtons === false ? 0.8 : 1;
+    this.playRoot.setScale(scale);
+    this.pauseRoot.setScale(scale);
+  }
+
+  private playSounds(): void {
+    let pops = 0;
+    for (const event of this.world.events) {
+      if (event.type === 'enemyPopped') {
+        pops += 1;
+        if (pops <= 3) audioBus.play('pop');
+      } else if (event.type === 'enemyLeaked') audioBus.play('leak');
+      else if (event.type === 'towerPlaced') audioBus.play('place');
+      else if (event.type === 'towerUpgraded') audioBus.play('upgrade');
+      else if (event.type === 'victory') audioBus.play('win');
+      else if (event.type === 'defeat') audioBus.play('lose');
     }
   }
 
