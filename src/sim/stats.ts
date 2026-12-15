@@ -1,5 +1,26 @@
-import type { EnemyDef, EnemyMods } from '../data/schema';
+import type { AttackDef, Effect, EnemyDef, EnemyMods, UpgradeDef } from '../data/schema';
 import { MOD_BOUNCY, MOD_HELMET, MOD_SNEAKY } from './pools';
+
+/** A fresh attack with these upgrades applied, in order, on a copy of the base. */
+export function applyUpgrades(base: AttackDef, upgrades: readonly UpgradeDef[]): AttackDef {
+  const attack: AttackDef = { ...base };
+  for (const upgrade of upgrades) {
+    for (const effect of upgrade.effects) applyEffect(attack, effect);
+  }
+  return attack;
+}
+
+function applyEffect(attack: AttackDef, effect: Effect): void {
+  const stat = effect.stat;
+  if (stat === 'seesSneaky' || stat === 'slowsBlimps') {
+    if (effect.op === 'set') attack[stat] = effect.value === true;
+    return;
+  }
+  if (typeof effect.value !== 'number') return;
+  if (effect.op === 'set') attack[stat] = effect.value;
+  else if (effect.op === 'add') attack[stat] = attack[stat] + effect.value;
+  else attack[stat] = attack[stat] * effect.value;
+}
 
 export function modsToBits(mods: EnemyMods | undefined): number {
   let bits = 0;

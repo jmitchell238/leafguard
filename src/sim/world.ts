@@ -8,7 +8,7 @@ import { moveEnemies } from './systems/move';
 import { regrowEnemies } from './systems/regrow';
 import { liveGroups, spawnDue, type LiveGroup } from './systems/spawn';
 import { fireArc, firePulse, fireRing, fireStraight } from './systems/attack';
-import { placeTower } from './systems/commands';
+import { placeTower, sellTower, upgradeTower } from './systems/commands';
 import { stepProjectiles } from './systems/projectile';
 import { pickTarget } from './systems/target';
 import type { Command, CommandResult, Phase, SimEvent, TowerState } from './types';
@@ -92,6 +92,8 @@ export class World {
     }
     if (cmd.type === 'startRound') return this.startRound();
     if (cmd.type === 'placeTower') return placeTower(this, cmd.towerId, cmd.x, cmd.y);
+    if (cmd.type === 'upgradeTower') return upgradeTower(this, cmd.towerUid, cmd.path);
+    if (cmd.type === 'sellTower') return sellTower(this, cmd.towerUid);
     return { ok: false, reason: 'unknown_tower' };
   }
 
