@@ -30,6 +30,14 @@ export class PreloadScene extends Phaser.Scene {
     for (const name of ATLASES) {
       this.load.atlas(name, `${base}assets/${name}.png`, `${base}assets/${name}.json`);
     }
+    this.load.image('ui/title_meadow', `${base}assets/ui/title_meadow.jpg`);
+    this.load.image('ui/btn_play', `${base}assets/ui/btn_play.png`);
+    this.load.image('ui/btn_continue', `${base}assets/ui/btn_continue.png`);
+    this.load.image('ui/btn_home', `${base}assets/ui/btn_home.png`);
+    this.load.image('ui/btn_settings', `${base}assets/ui/btn_settings.png`);
+    this.load.image('ui/btn_easy', `${base}assets/ui/btn_easy.png`);
+    this.load.image('ui/btn_normal', `${base}assets/ui/btn_normal.png`);
+    this.load.image('ui/btn_back', `${base}assets/ui/btn_back.png`);
   }
 
   async create(): Promise<void> {

@@ -157,6 +157,8 @@ James did not have Blender renders yet. The pictures already painted for the mea
 
 Pages are under 2048. Nothing is rotated. Preload copies each frame onto the same key the views already ask for, then `generatePlaceholders` fills only the keys that are still missing.
 
+The title screen uses painted pictures in `public/assets/ui/` (meadow, Play, Continue, home, settings). Sources are in `art/ui/`. Recut them with `powershell.exe -NoProfile -File tools\prep-menu-art.ps1`.
+
 Still missing, and still placeholders or drawn shapes until James has the pictures:
 
 - Blender files, idle loops, attack frames, and pop frames

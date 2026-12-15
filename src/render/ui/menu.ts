@@ -1,5 +1,23 @@
 import type Phaser from 'phaser';
 
+/** A painted sign. Height is in world units; width follows the picture. */
+export function pictureSign(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  height: number,
+  key: string,
+  onPress: () => void,
+): Phaser.GameObjects.Image {
+  const image = scene.add.image(x, y, key);
+  const frame = image.frame;
+  const width = height * (frame.width / frame.height);
+  image.setDisplaySize(Math.max(width, 110), Math.max(height, 110));
+  image.setInteractive({ useHandCursor: false });
+  image.on('pointerdown', onPress);
+  return image;
+}
+
 /** A big picture button. The hit area is the whole plate. */
 export function menuButton(
   scene: Phaser.Scene,
