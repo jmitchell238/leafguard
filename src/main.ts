@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { registerSW } from 'virtual:pwa-register';
 import { GameScene } from './render/scenes/GameScene';
+import { HudScene } from './render/scenes/HudScene';
 import { PreloadScene } from './render/scenes/PreloadScene';
 import { fitScale } from './render/scale';
 
@@ -11,7 +12,7 @@ const config: Phaser.Types.Core.GameConfig = {
   parent: 'game',
   backgroundColor: '#CDE8B0',
   scale: fitScale(),
-  scene: [PreloadScene, GameScene],
+  scene: [PreloadScene, GameScene, HudScene],
 };
 
 new Phaser.Game(config);
