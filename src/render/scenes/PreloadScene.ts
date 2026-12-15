@@ -47,6 +47,18 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload(): void {
+    this.add.text(800, 520, 'Loading', {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '42px',
+      color: '#24501a',
+    }).setOrigin(0.5);
+    const seeds = this.add.graphics();
+    this.load.on('progress', (amount: number) => {
+      seeds.clear();
+      seeds.fillStyle(0x8d6e63, 1);
+      const count = Math.max(1, Math.round(amount * 10));
+      for (let n = 0; n < count; n++) seeds.fillCircle(560 + n * 48, 620, 16);
+    });
     const base = import.meta.env.BASE_URL;
     for (const [key, file] of PAINTED) {
       this.load.image(key, `${base}assets/paint/${file}`);
@@ -60,7 +72,7 @@ export class PreloadScene extends Phaser.Scene {
     this.registry.set('settings', save.settings);
     this.registry.set('effectsScale', save.settings.effectsScale);
     this.registry.set('colorBlindRange', save.settings.colorBlindRange);
-    this.scene.start('Game');
+    this.scene.start('Title');
   }
 
   private async readSave(): Promise<SaveData> {

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { audioBus } from '../../audio/audio';
+import { releasePlayInput } from '../flow';
 import { gameSave } from '../../save/device';
 import { defaultSettings, type SaveData, type Settings } from '../../save/types';
 import type { World } from '../../sim/world';
@@ -57,10 +58,7 @@ export class SettingsScene extends Phaser.Scene {
     this.input.on('pointerup', () => {
       this.dragging = null;
     });
-    this.events.once('shutdown', () => {
-      const hud = this.scene.get('Hud');
-      hud.input.enabled = true;
-    });
+    this.events.once('shutdown', () => releasePlayInput(this));
   }
 
   private addRow(

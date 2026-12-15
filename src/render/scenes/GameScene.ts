@@ -1,9 +1,12 @@
 import Phaser from 'phaser';
 import { loadGameData } from '../../data/load';
+import { devHeartOverride } from '../../platform/dev';
 import { askToPersist, gameSave } from '../../save/device';
 import type { SaveData, Settings } from '../../save/types';
 import { FixedStepper, STEP } from '../../sim/loop';
+import { fromAutosave } from '../../sim/snapshot';
 import { World } from '../../sim/world';
+import type { RunRequest } from '../flow';
 import { ActorView } from '../view/actors';
 import { drawBoard } from '../view/board';
 
@@ -13,6 +16,7 @@ export class GameScene extends Phaser.Scene {
   private world!: World;
   private actors!: ActorView;
   private idleFor = 0;
+  private announced = false;
 
   constructor() {
     super('Game');
@@ -22,7 +26,12 @@ export class GameScene extends Phaser.Scene {
     const data = loadGameData();
     const map = data.mapsById.get('meadow');
     if (!map) throw new Error('data/maps/meadow.json: meadow: missing map');
-    this.world = new World(data, 'meadow', 'easy');
+    const run = this.registry.get('run') as RunRequest | undefined;
+    this.world = run?.autosave
+      ? fromAutosave(run.autosave, data)
+      : new World(data, run?.mapId ?? 'meadow', run?.difficultyId ?? 'easy');
+    const extraHearts = devHeartOverride(window.location.search, import.meta.env.DEV);
+    if (extraHearts !== null) this.world.hearts = extraHearts;
     const settings = this.registry.get('settings') as Settings | undefined;
     if (settings) this.world.autoStart = settings.autoStart;
     this.stepper.speed = 1;
@@ -38,6 +47,7 @@ export class GameScene extends Phaser.Scene {
     const steps = this.stepper.advance(delta / 1000);
     for (let n = 0; n < steps; n++) this.world.tick(STEP);
     this.rememberSave();
+    this.announceEnd();
     const rangeUid = Number(this.registry.get('rangeUid') ?? 0);
     this.actors.sync(this.world, rangeUid);
     if (this.world.autoStart && this.world.phase === 'idle') {
@@ -54,7 +64,11 @@ export class GameScene extends Phaser.Scene {
   /** Write the autosave when a round ends, and a star when the meadow is won. */
   private rememberSave(): void {
     const ended = this.world.events.some(
-      (event) => event.type === 'roundEnded' || event.type === 'victory' || event.type === 'defeat',
+      (event) =>
+        event.type === 'roundStarted' ||
+        event.type === 'roundEnded' ||
+        event.type === 'victory' ||
+        event.type === 'defeat',
     );
     if (!ended) return;
     const current = this.registry.get('save') as SaveData | undefined;
@@ -67,5 +81,15 @@ export class GameScene extends Phaser.Scene {
     this.registry.set('save', next);
     askToPersist();
     void gameSave().then((store) => store.save(next));
+  }
+
+  private announceEnd(): void {
+    if (this.announced) return;
+    const phase = this.world.phase;
+    if (phase !== 'victory' && phase !== 'defeat') return;
+    this.announced = true;
+    this.world.dispatch({ type: 'setSpeed', speed: 0 });
+    if (this.scene.isActive('Hud')) this.scene.get('Hud').input.enabled = false;
+    this.scene.launch(phase === 'victory' ? 'Victory' : 'Defeat');
   }
 }

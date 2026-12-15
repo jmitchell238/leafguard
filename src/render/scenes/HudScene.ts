@@ -53,12 +53,9 @@ export class HudScene extends Phaser.Scene {
   private ghostRange!: Phaser.GameObjects.Graphics;
   private checkRoot!: Phaser.GameObjects.Container;
   private cancelRoot!: Phaser.GameObjects.Container;
-  private pauseVeil!: Phaser.GameObjects.Container;
-  private resumeSpeed: 1 | 3 = 1;
   private seenHearts = 0;
   private heartShake = 0;
   private fast = false;
-  private pausedRound = false;
   private panel!: UpgradePanel;
   private playRoot!: Phaser.GameObjects.Container;
   private pauseRoot!: Phaser.GameObjects.Container;
@@ -82,7 +79,6 @@ export class HudScene extends Phaser.Scene {
     this.drawCards();
     this.drawGhost();
     this.panel = new UpgradePanel(this);
-    this.drawPauseVeil();
 
     this.input.on('pointerdown', () => audioBus.unlock());
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => this.onMove(pointer));
@@ -240,49 +236,17 @@ export class HudScene extends Phaser.Scene {
     return root;
   }
 
-  private drawPauseVeil(): void {
-    const dim = this.add.rectangle(800, 600, 1600, 1200, 0x1b3a1b, 0.45);
-    dim.setInteractive({ useHandCursor: false });
-    const plate = this.add.graphics();
-    plate.fillStyle(0x43a047, 1);
-    plate.fillRoundedRect(0, 0, 220, 160, 36);
-    plate.fillStyle(0xffffff, 1);
-    plate.fillTriangle(80, 40, 80, 120, 160, 80);
-    const resume = this.add.container(580, 520, plate).setDepth(41);
-    const hit = this.add.rectangle(110, 80, 220, 160, 0xffffff, 0.001);
-    hit.setInteractive({ useHandCursor: false });
-    resume.add(hit);
-    hit.on('pointerdown', () => this.resume());
-    const gear = this.gearButton();
-    this.pauseVeil = this.add.container(0, 0, [dim, resume, gear]).setDepth(40).setVisible(false);
-  }
-
-  private gearButton(): Phaser.GameObjects.Container {
-    const plate = this.add.graphics();
-    plate.fillStyle(0xfff8e8, 1);
-    plate.fillCircle(55, 55, 52);
-    plate.lineStyle(8, 0x2e7d32, 1);
-    plate.strokeCircle(55, 55, 52);
-    plate.fillStyle(0x2e7d32, 1);
-    plate.fillCircle(55, 55, 14);
-    for (let n = 0; n < 6; n++) {
-      const angle = (n / 6) * Math.PI * 2;
-      plate.fillCircle(55 + Math.cos(angle) * 30, 55 + Math.sin(angle) * 30, 8);
-    }
-    const root = this.add.container(860, 545, plate);
-    const hit = this.add.rectangle(55, 55, 110, 110, 0xffffff, 0.001);
-    hit.setInteractive({ useHandCursor: false });
-    root.add(hit);
-    hit.on('pointerdown', () => {
-      if (this.scene.isActive('Settings')) return;
-      this.input.enabled = false;
-      this.scene.launch('Settings');
-    });
-    return root;
+  private blocked(): boolean {
+    return (
+      this.scene.isActive('Pause') ||
+      this.scene.isActive('Settings') ||
+      this.scene.isActive('Victory') ||
+      this.scene.isActive('Defeat')
+    );
   }
 
   private pressCard(id: string, pointer: Phaser.Input.Pointer): void {
-    if (this.pauseVeil.visible) return;
+    if (this.blocked()) return;
     const price = this.priceOf(id);
     if (this.world.seeds < price) {
       const card = this.cards.find((entry) => entry.id === id);
@@ -320,7 +284,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   private onBoard(pointer: Phaser.Input.Pointer): void {
-    if (this.pauseVeil.visible || this.pressed) return;
+    if (this.blocked() || this.pressed) return;
     if (pointer.worldX >= 1360 || pointer.worldY < 100) return;
     if (this.overMark(pointer.worldX, pointer.worldY)) return;
     if (this.pickedId) {
@@ -356,7 +320,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   private onPlay(): void {
-    if (this.pauseVeil.visible) return;
+    if (this.blocked()) return;
     if (this.world.phase === 'victory' || this.world.phase === 'defeat') return;
     if (this.world.phase !== 'running') {
       this.world.dispatch({ type: 'setSpeed', speed: 1 });
@@ -369,21 +333,13 @@ export class HudScene extends Phaser.Scene {
   }
 
   private pause(): void {
-    this.pausedRound = this.world.phase === 'running';
-    if (this.pausedRound) {
-      this.resumeSpeed = this.world.speed === 3 ? 3 : 1;
-      this.world.dispatch({ type: 'setSpeed', speed: 0 });
-    }
-    this.pauseVeil.setVisible(true);
-  }
-
-  private resume(): void {
-    if (this.pausedRound) {
-      this.world.dispatch({ type: 'setSpeed', speed: this.resumeSpeed });
-      this.fast = this.resumeSpeed === 3;
-    }
-    this.pausedRound = false;
-    this.pauseVeil.setVisible(false);
+    if (this.blocked()) return;
+    const running = this.world.phase === 'running';
+    this.registry.set('pausedRound', running);
+    this.registry.set('resumeSpeed', running && this.world.speed === 3 ? 3 : 1);
+    if (running) this.world.dispatch({ type: 'setSpeed', speed: 0 });
+    this.input.enabled = false;
+    this.scene.launch('Pause');
   }
 
   private syncSelection(): void {
