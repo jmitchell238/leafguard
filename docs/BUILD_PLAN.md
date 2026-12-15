@@ -29,7 +29,7 @@ Progress (source of truth; tick a box in the same commit as the step):
 - [x] 2.5 Upgrades and selling
 - [x] 3.1 Economy and difficulty
 - [x] 3.2 Round report and bot tests
-- [ ] 3.3 Win, lose, autosave
+- [x] 3.3 Win, lose, autosave
 - [ ] 4.1 Placeholder art and real views
 - [ ] 4.2 Touch HUD and shop
 - [ ] 4.3 Upgrade panel

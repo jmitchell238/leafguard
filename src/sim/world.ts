@@ -1,4 +1,5 @@
 import type { DifficultyDef, EnemyDef, MapDef, RoundDef, TowerDef } from '../data/schema';
+import { fromAutosave, toAutosave, type Autosave } from './snapshot';
 import { bake, type BakedPath } from './path';
 import { EnemyPool, ProjectilePool } from './pools';
 import { SpatialHash } from './spatialHash';
@@ -53,7 +54,10 @@ export class World {
   readonly blimpHpMult: number;
   readonly speedMult: number;
   readonly priceMult: number;
+  readonly difficultyId: DifficultyDef['id'];
+  readonly source: WorldData;
   readonly lastRound: number;
+  autosave!: Autosave;
   groups: LiveGroup[] = [];
   roundStartedAt = 0;
 
@@ -76,11 +80,14 @@ export class World {
     this.blimpHpMult = difficulty.blimpHpMult;
     this.speedMult = difficulty.speedMult;
     this.priceMult = difficulty.priceMult;
+    this.difficultyId = difficulty.id;
+    this.source = data;
     this.lastRound = difficulty.lastRound;
     this.round = difficulty.firstRound;
     this.hearts = options.hearts ?? difficulty.lives;
     this.seeds = options.seeds ?? difficulty.startSeeds;
     this.rng = mulberry32(options.seed ?? 1);
+    this.autosave = toAutosave(this);
   }
 
   dispatch(cmd: Command): CommandResult {
@@ -106,7 +113,9 @@ export class World {
     this.hash.rebuild(this.enemies);
     stepTowers(this, dt);
     stepProjectiles(this, dt);
+    const phase = this.phase;
     finishRound(this);
+    if (phase === 'running' && this.phase === 'idle') this.autosave = toAutosave(this);
     this.time += dt;
   }
 
@@ -118,8 +127,28 @@ export class World {
     this.phase = 'running';
     this.roundStartedAt = this.time;
     this.groups = liveGroups(round.groups);
+    this.autosave = toAutosave(this);
     this.events.push({ type: 'roundStarted', round: this.round });
     return { ok: true };
+  }
+
+  /** Put the board back to the start of the round that was just lost. */
+  tryRoundAgain(): void {
+    const save = this.autosave;
+    const restored = fromAutosave(save, this.source);
+    this.seeds = restored.seeds;
+    this.hearts = restored.hearts;
+    this.round = restored.round;
+    this.phase = 'idle';
+    this.towers = restored.towers;
+    this.nextTowerUid = restored.nextTowerUid;
+    this.groups = [];
+    this.time = 0;
+    this.roundStartedAt = 0;
+    this.autosave = restored.autosave;
+    for (const index of [...this.enemies.aliveIndices]) this.enemies.free(index);
+    for (const index of [...this.projectiles.aliveIndices]) this.projectiles.free(index);
+    this.hash.rebuild(this.enemies);
   }
 }
 
