@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "report:rounds": "node --experimental-strip-types tools/rounds-report.ts"
   },
   "dependencies": {
     "idb-keyval": "6.3.0",
