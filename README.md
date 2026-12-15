@@ -8,7 +8,7 @@ It is an original game inspired by the tower defense genre. All names, art, and 
 
 ## Why this repo is docs-first
 
-This repo starts with documents and data, not code. A coding agent (Cursor with Grok) builds the game one small step at a time from the docs, and James reviews each step. Start with **AGENTS.md**.
+The game is playable locally through 40 rounds. A coding agent builds one step at a time from the docs, and James reviews each step. Start with **AGENTS.md**. What is on the screen today is `docs/WHERE_WE_ARE.md`.
 
 | File | What it is |
 |---|---|
@@ -33,10 +33,8 @@ npm run build      # production build into dist/
 npm run preview    # serve the production build locally
 ```
 
-What is on the screen today, and what is not, is in `docs/WHERE_WE_ARE.md`.
-
 ## Where it lives
 
 Source: https://github.com/jmitchell238/leafguard
 
-The game page is https://jmitchell238.github.io/leafguard/ (GitHub Pages, published by the workflow on each push to `main`). It is linked from the Arcade Hub at https://jmitchell238.github.io/arcade-hub/. See `docs/ARCADE_HUB.md`.
+Source is on `main`. The Pages workflow is `.github/workflows/deploy.yml`. The public URL https://jmitchell238.github.io/leafguard/ works only after GitHub Pages is turned on. Home in the game opens the Arcade Hub at https://jmitchell238.github.io/arcade-hub/. See `docs/ARCADE_HUB.md`.

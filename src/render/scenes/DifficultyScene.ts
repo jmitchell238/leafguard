@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { loadGameData } from '../../data/load';
-import { drawStar, pictureSign } from '../ui/menu';
+import { pictureSign } from '../ui/menu';
 import type { SaveData } from '../../save/types';
 
 /** Easy or Normal, then the meadow starts. */
@@ -29,8 +29,7 @@ export class DifficultyScene extends Phaser.Scene {
     const flags = save?.stars.meadow;
     const earned = id === 'easy' ? Boolean(flags?.easy) : Boolean(flags?.normal);
     if (earned) {
-      const star = this.add.graphics();
-      drawStar(star, x, y - height / 2 - 36, 26, 0xf4c430);
+      this.add.image(x, y - height / 2 - 70, 'ui/star_on').setDisplaySize(90, 90);
     }
     this.add.text(x, y + height / 2 + 36, String(hearts), {
       fontFamily: 'Arial, sans-serif',

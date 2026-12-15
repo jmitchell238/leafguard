@@ -30,6 +30,9 @@ public static class PrepMenuArt {
     CutButton(sourceDir, art, pub, "btn-easy.jpg", "btn_easy.png");
     CutButton(sourceDir, art, pub, "btn-normal.jpg", "btn_normal.png");
     CutButton(sourceDir, art, pub, "btn-back.jpg", "btn_back.png");
+    CutButton(sourceDir, art, pub, "btn-meadow.jpg", "btn_meadow.png");
+    CutButton(sourceDir, art, pub, "star-on.jpg", "star_on.png");
+    CutButton(sourceDir, art, pub, "star-off.jpg", "star_off.png");
   }
 
   static void CutButton(string sourceDir, string art, string pub, string file, string shipped) {

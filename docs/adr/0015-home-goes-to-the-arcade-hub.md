@@ -1,6 +1,6 @@
 # ADR 0015 — Home goes to the Arcade Hub
 
-Status: Accepted. The address is fixed. The button is step 4.5 (`lg-gj5.22`).
+Status: Accepted. Built in step 4.5 (`lg-gj5.22`). Home opens the Arcade Hub.
 
 ## What we decided
 

@@ -1,6 +1,6 @@
 # ADR 0008 — Gloops are layers
 
-Status: Accepted. The rules are in the simulation (steps 1.4 and 1.5, `lg-gj5.7` and `lg-gj5.8`). The screen shows the walk, not the pops, until friends can throw.
+Status: Accepted. Built. The rules are in the simulation (steps 1.4 and 1.5) and friends pop gloops on screen.
 
 ## What we decided
 

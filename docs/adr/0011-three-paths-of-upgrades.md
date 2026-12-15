@@ -1,6 +1,6 @@
 # ADR 0011 — Three paths of upgrades
 
-Status: Accepted. Not built. Task: `lg-gj5.14` (step 2.5).
+Status: Accepted. Built in step 2.5 (`lg-gj5.14`). The panel is step 4.3.
 
 ## What we decided
 

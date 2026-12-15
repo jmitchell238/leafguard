@@ -1,6 +1,6 @@
 # ADR 0009 — Friends stand beside the path
 
-Status: Accepted. Not built. Next task: `lg-gj5.10` (step 2.1).
+Status: Accepted. Built in step 2.1 (`lg-gj5.10`).
 
 ## What we decided
 

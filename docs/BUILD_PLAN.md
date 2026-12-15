@@ -38,6 +38,8 @@ Progress (source of truth; tick a box in the same commit as the step):
 - [x] 4.6 Art pass 1 (Blender atlases)
 - [ ] 4.7 Kid polish and MVP release 0.1.0
 
+After 4.6, still on `main` and not part of 4.7: the title, map, and difficulty screens use painted signs (`public/assets/ui/`); a selected friend has a Back button; the held music notes are gone because they were a hum in the room. Step 4.7 is still open. It needs the iPad playtest before anyone tags `v0.1.0`.
+
 ---
 
 # Phase 0 — Skeleton
@@ -408,7 +410,7 @@ Progress (source of truth; tick a box in the same commit as the step):
 - On a friend with path 1 at tier 3 and path 2 at tier 2, the path 3 button shows locked and cannot be bought; path 2 shows MAX or locked as per the rule.
 - Targeting button cycles First -> Last -> Close -> Strong -> First, and the friend's behavior changes (check by eye with two gloops in range).
 - Sell returns exactly floor(0.7 x paid) (shown on the button).
-- Tapping empty ground deselects and brings back the shop.
+- Tapping Back, or empty ground, deselects and brings back the shop.
 
 **Commit**: `step 4.3: upgrade panel`
 
@@ -418,7 +420,7 @@ Progress (source of truth; tick a box in the same commit as the step):
 
 **Files**: `src/audio/*`, `src/save/*`, `src/render/scenes/SettingsScene.ts`, `tests/save/save.test.ts`.
 
-**Do**: Web Audio manager (unlock on first tap), music loop and a few effect sounds (pop, place, upgrade, leak, win, lose) using placeholder or CC0 sounds (see docs/ART_PIPELINE.md for licenses; record every source in `CREDITS.md`). Settings per GAME_SPEC.md Section 13. `saveStore` per ARCHITECTURE.md Section 8.
+**Do**: Web Audio manager (unlock on first tap) and a few effect sounds (pop, place, upgrade, leak, win, lose). Record every source in `CREDITS.md`. Settings per GAME_SPEC.md Section 13. `saveStore` per ARCHITECTURE.md Section 8. The first music attempt was two notes held forever. That hum was removed. There is no music loop until a real piece exists. The music slider stays, and it is silent.
 
 **Acceptance**:
 - Tests: default save; round-trip; a corrupt blob returns defaults and is kept under `save.corrupt`; an old version number runs the migration stub; a fallback to localStorage works when IndexedDB is missing (mock).

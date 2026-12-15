@@ -1,6 +1,6 @@
 # ADR 0012 — Easy and Normal
 
-Status: Accepted. The two difficulties are in the data. The price and speed formulas in code are step 3.1 (`lg-gj5.15`). A printed check of all 40 rounds is step 3.2 (`lg-gj5.16`).
+Status: Accepted. Built in steps 3.1 and 3.2 (`lg-gj5.15`, `lg-gj5.16`). Easy and Normal are on the difficulty screen.
 
 ## What we decided
 

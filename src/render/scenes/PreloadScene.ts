@@ -38,6 +38,9 @@ export class PreloadScene extends Phaser.Scene {
     this.load.image('ui/btn_easy', `${base}assets/ui/btn_easy.png`);
     this.load.image('ui/btn_normal', `${base}assets/ui/btn_normal.png`);
     this.load.image('ui/btn_back', `${base}assets/ui/btn_back.png`);
+    this.load.image('ui/btn_meadow', `${base}assets/ui/btn_meadow.png`);
+    this.load.image('ui/star_on', `${base}assets/ui/star_on.png`);
+    this.load.image('ui/star_off', `${base}assets/ui/star_off.png`);
   }
 
   async create(): Promise<void> {

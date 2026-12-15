@@ -1,6 +1,6 @@
 # ADR 0013 — Win, lose, and remember
 
-Status: Accepted. A leak can already end the game (step 1.4). The snapshot, Try Again, and the real screens are steps 3.3, 4.4, and 4.5 (`lg-gj5.17`, `lg-gj5.21`, `lg-gj5.22`).
+Status: Accepted. Built in steps 3.3, 4.4, and 4.5 (`lg-gj5.17`, `lg-gj5.21`, `lg-gj5.22`). Continue and Try Round Again use the autosave.
 
 ## What we decided
 

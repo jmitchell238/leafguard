@@ -1,6 +1,6 @@
 # ADR 0014 — Pictures, buttons, and sound
 
-Status: Accepted. Not built. Tasks: `lg-gj5.18` through `lg-gj5.23`, then the release polish `lg-gj5.24`.
+Status: Accepted. Steps 4.1 through 4.6 are built (`lg-gj5.18` through `lg-gj5.23`). Painted signs are on the title, map, and difficulty screens. Pause, victory, and the shop cards are still flat plates. There is no music loop. Release polish is still `lg-gj5.24`.
 
 ## What we decided
 

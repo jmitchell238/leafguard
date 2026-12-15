@@ -1,6 +1,6 @@
 # ADR 0010 — Friends throw by themselves
 
-Status: Accepted. Not built. Tasks: `lg-gj5.11` (who they aim at), `lg-gj5.12` (how a throw hits), `lg-gj5.13` (the five real friends on screen).
+Status: Accepted. Built in steps 2.2 through 2.4 (`lg-gj5.11` through `lg-gj5.13`).
 
 ## What we decided
 
