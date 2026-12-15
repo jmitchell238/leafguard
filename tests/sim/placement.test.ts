@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { loadGameData } from '../../src/data/load';
+import { priceOf } from '../../src/sim/systems/economy';
 import { World } from '../../src/sim/world';
 
 const data = loadGameData();
@@ -31,16 +32,17 @@ test('the path, the pond, and the play area decide the spot', () => {
     towerId: 'acorn_squirrel',
     targetMode: 'first',
     tiers: [0, 0, 0],
-    paid: squirrel.cost,
+    paid: priceOf(squirrel.cost, data.difficultiesById.get('easy') ?? { priceMult: 0.85 }),
   });
   expect(world.events.some((event) => event.type === 'towerPlaced')).toBe(true);
 });
 
 test('a friend is not bought when the seeds are short', () => {
-  const world = meadow(199);
+  const price = priceOf(200, data.difficultiesById.get('easy') ?? { priceMult: 0.85 });
+  const world = meadow(price - 1);
   const result = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 283 });
   expect(result).toEqual({ ok: false, reason: 'not_enough_seeds' });
-  expect(world.seeds).toBe(199);
+  expect(world.seeds).toBe(price - 1);
   expect(world.towers).toHaveLength(0);
   expect(world.events).toHaveLength(0);
 });

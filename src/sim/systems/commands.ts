@@ -1,6 +1,7 @@
 import type { TowerDef, UpgradeDef } from '../../data/schema';
 import { circleTouchesPolygon, distanceToPath } from '../geometry';
-import { applyUpgrades } from '../stats';
+import { priceOf } from './economy';
+import { applyUpgrades, sellRefund } from '../stats';
 import type { CommandResult, TowerState } from '../types';
 import { canBuyUpgrade } from '../upgrades';
 import type { World } from '../world';
@@ -25,15 +26,16 @@ export function canPlace(world: World, tower: TowerDef, x: number, y: number): b
   return true;
 }
 
-/** Spend the base cost and put a friend down. Difficulty prices come later. */
+/** Spend the difficulty price and put a friend down. */
 export function placeTower(world: World, towerId: string, x: number, y: number): CommandResult {
   const tower = world.towersById.get(towerId);
   if (!tower) return { ok: false, reason: 'unknown_tower' };
   if (!canPlace(world, tower, x, y)) return { ok: false, reason: 'bad_spot' };
-  if (world.seeds < tower.cost) return { ok: false, reason: 'not_enough_seeds' };
+  const price = priceOf(tower.cost, world);
+  if (world.seeds < price) return { ok: false, reason: 'not_enough_seeds' };
   const towerUid = world.nextTowerUid;
   world.nextTowerUid += 1;
-  world.seeds -= tower.cost;
+  world.seeds -= price;
   world.towers.push({
     uid: towerUid,
     towerId: tower.id,
@@ -43,7 +45,7 @@ export function placeTower(world: World, towerId: string, x: number, y: number):
     targetMode: 'first',
     cooldown: 0,
     volley: 0,
-    paid: tower.cost,
+    paid: price,
     attack: { ...tower.baseAttack },
   });
   world.events.push({ type: 'towerPlaced', towerUid });
@@ -58,7 +60,7 @@ function ownedUpgrades(def: TowerDef, tiers: readonly [number, number, number]):
   return def.upgrades.filter((upgrade) => upgrade.tier <= tiers[upgrade.path]);
 }
 
-/** Buy the next tier on one path. Price is the base cost until difficulty pricing. */
+/** Buy the next tier on one path, at the difficulty price. */
 export function upgradeTower(world: World, towerUid: number, path: 0 | 1 | 2): CommandResult {
   const tower = findTower(world, towerUid);
   if (!tower) return { ok: false, reason: 'unknown_tower' };
@@ -69,9 +71,10 @@ export function upgradeTower(world: World, towerUid: number, path: 0 | 1 | 2): C
   if (!canBuyUpgrade(tower, path, tier)) return { ok: false, reason: 'locked_path' };
   const upgrade = def.upgrades.find((entry) => entry.path === path && entry.tier === tier);
   if (!upgrade) return { ok: false, reason: 'locked_path' };
-  if (world.seeds < upgrade.cost) return { ok: false, reason: 'not_enough_seeds' };
-  world.seeds -= upgrade.cost;
-  tower.paid += upgrade.cost;
+  const price = priceOf(upgrade.cost, world);
+  if (world.seeds < price) return { ok: false, reason: 'not_enough_seeds' };
+  world.seeds -= price;
+  tower.paid += price;
   tower.tiers[path] = tier;
   tower.attack = applyUpgrades(def.baseAttack, ownedUpgrades(def, tower.tiers));
   world.events.push({ type: 'towerUpgraded', towerUid, path, tier });
@@ -83,7 +86,7 @@ export function sellTower(world: World, towerUid: number): CommandResult {
   const index = world.towers.findIndex((tower) => tower.uid === towerUid);
   const tower = world.towers[index];
   if (!tower) return { ok: false, reason: 'unknown_tower' };
-  const refund = Math.floor(0.7 * tower.paid);
+  const refund = sellRefund(tower.paid);
   world.seeds += refund;
   world.towers.splice(index, 1);
   world.events.push({ type: 'towerSold', towerUid, refund });

@@ -52,6 +52,7 @@ export class World {
   readonly enemyIndexById = new Map<string, number>();
   readonly blimpHpMult: number;
   readonly speedMult: number;
+  readonly priceMult: number;
   readonly lastRound: number;
   groups: LiveGroup[] = [];
   roundStartedAt = 0;
@@ -74,6 +75,7 @@ export class World {
     data.enemies.forEach((enemy, index) => this.enemyIndexById.set(enemy.id, index));
     this.blimpHpMult = difficulty.blimpHpMult;
     this.speedMult = difficulty.speedMult;
+    this.priceMult = difficulty.priceMult;
     this.lastRound = difficulty.lastRound;
     this.round = difficulty.firstRound;
     this.hearts = options.hearts ?? difficulty.lives;

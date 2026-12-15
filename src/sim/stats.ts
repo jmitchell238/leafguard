@@ -1,4 +1,14 @@
 import type { AttackDef, Effect, EnemyDef, EnemyMods, UpgradeDef } from '../data/schema';
+
+/** Nearest multiple of 5. Used for Easy prices. */
+export function round5(value: number): number {
+  return Math.round(value / 5) * 5;
+}
+
+/** Seeds returned when a friend is sold. 70 percent, rounded down. */
+export function sellRefund(paid: number): number {
+  return Math.floor((paid * 7) / 10);
+}
 import { MOD_BOUNCY, MOD_HELMET, MOD_SNEAKY } from './pools';
 
 /** A fresh attack with these upgrades applied, in order, on a copy of the base. */
