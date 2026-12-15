@@ -34,7 +34,6 @@ export class AudioBus {
       this.musicGain.connect(this.ctx.destination);
       this.fxGain.connect(this.ctx.destination);
       this.applyVolumes();
-      this.startMusic();
       this.unlocked = true;
     } catch {
       this.ctx = null;
@@ -65,20 +64,9 @@ export class AudioBus {
   private applyVolumes(): void {
     if (!this.ctx || !this.musicGain || !this.fxGain) return;
     const now = this.ctx.currentTime;
-    // Effects stay quieter than the music at the default 80 vs 70.
+    // The music gain stays wired for a real loop later. Nothing is connected to it.
     this.musicGain.gain.setValueAtTime(this.musicVolume / 100 * 0.08, now);
     this.fxGain.gain.setValueAtTime(this.effectsVolume / 100 * 0.05, now);
-  }
-
-  private startMusic(): void {
-    if (!this.ctx || !this.musicGain) return;
-    for (const freq of [220, 330]) {
-      const tone = this.ctx.createOscillator();
-      tone.type = 'sine';
-      tone.frequency.value = freq;
-      tone.connect(this.musicGain);
-      tone.start();
-    }
   }
 
   private blip(freq: number, delay: number): void {
