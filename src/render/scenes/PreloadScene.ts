@@ -43,32 +43,20 @@ export class PreloadScene extends Phaser.Scene {
     this.scene.start('Title');
   }
 
-  /** One texture per frame name, cropped from the sheet. Views still look up the frame key. */
+  /**
+   * One texture per frame name, sharing the atlas image.
+   * Copying each picture onto its own canvas was large enough to stall startup.
+   */
   private promote(atlasKey: string): void {
-    const texture = this.textures.get(atlasKey);
-    const source = texture.getSourceImage();
-    if (!(source instanceof HTMLImageElement) && !(source instanceof HTMLCanvasElement)) {
-      throw new Error(`preload: ${atlasKey}: atlas image was not ready`);
-    }
-    for (const name of texture.getFrameNames()) {
+    if (!this.textures.exists(atlasKey)) return;
+    const atlas = this.textures.get(atlasKey);
+    const source = atlas.getSourceImage();
+    if (!(source instanceof HTMLImageElement) && !(source instanceof HTMLCanvasElement)) return;
+    for (const name of atlas.getFrameNames()) {
       if (name === '__BASE' || this.textures.exists(name)) continue;
-      const frame = texture.get(name);
-      const canvas = this.textures.createCanvas(name, frame.cutWidth, frame.cutHeight);
-      if (!canvas) throw new Error(`preload: ${name}: could not copy atlas frame`);
-      const context = canvas.getContext();
-      context.imageSmoothingEnabled = false;
-      context.drawImage(
-        source,
-        frame.cutX,
-        frame.cutY,
-        frame.cutWidth,
-        frame.cutHeight,
-        0,
-        0,
-        frame.cutWidth,
-        frame.cutHeight,
-      );
-      canvas.refresh();
+      const frame = atlas.get(name);
+      const texture = this.textures.create(name, source);
+      texture?.add('__BASE', 0, frame.cutX, frame.cutY, frame.cutWidth, frame.cutHeight);
     }
   }
 
