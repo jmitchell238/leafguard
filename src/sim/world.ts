@@ -1,6 +1,7 @@
 import type { DifficultyDef, EnemyDef, MapDef, RoundDef, TowerDef } from '../data/schema';
 import { bake, type BakedPath } from './path';
 import { EnemyPool, ProjectilePool } from './pools';
+import { SpatialHash } from './spatialHash';
 import { mulberry32 } from './rng';
 import { finishRound } from './systems/round';
 import { moveEnemies } from './systems/move';
@@ -35,6 +36,7 @@ export class World {
   events: SimEvent[] = [];
   readonly enemies = new EnemyPool();
   readonly projectiles = new ProjectilePool();
+  readonly hash = new SpatialHash();
   readonly rng: () => number;
   readonly path: BakedPath;
   readonly map: MapDef;
@@ -92,6 +94,7 @@ export class World {
     spawnDue(this);
     moveEnemies(this, dt);
     regrowEnemies(this, dt);
+    this.hash.rebuild(this.enemies);
     finishRound(this);
     this.time += dt;
   }
