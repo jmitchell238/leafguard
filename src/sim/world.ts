@@ -8,6 +8,7 @@ import { moveEnemies } from './systems/move';
 import { regrowEnemies } from './systems/regrow';
 import { liveGroups, spawnDue, type LiveGroup } from './systems/spawn';
 import { placeTower } from './systems/commands';
+import { stepProjectiles } from './systems/projectile';
 import type { Command, CommandResult, Phase, SimEvent, TowerState } from './types';
 
 export interface WorldData {
@@ -95,6 +96,7 @@ export class World {
     moveEnemies(this, dt);
     regrowEnemies(this, dt);
     this.hash.rebuild(this.enemies);
+    stepProjectiles(this, dt);
     finishRound(this);
     this.time += dt;
   }

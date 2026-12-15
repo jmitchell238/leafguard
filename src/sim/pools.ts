@@ -1,3 +1,5 @@
+import type { DamageType } from '../data/schema';
+
 export const ENEMY_CAPACITY = 4096;
 export const PROJECTILE_CAPACITY = 2048;
 
@@ -67,5 +69,65 @@ export class EnemyPool {
 export class ProjectilePool {
   readonly capacity = PROJECTILE_CAPACITY;
   readonly alive = new Uint8Array(PROJECTILE_CAPACITY);
+  readonly x = new Float32Array(PROJECTILE_CAPACITY);
+  readonly y = new Float32Array(PROJECTILE_CAPACITY);
+  readonly vx = new Float32Array(PROJECTILE_CAPACITY);
+  readonly vy = new Float32Array(PROJECTILE_CAPACITY);
+  readonly radius = new Float32Array(PROJECTILE_CAPACITY);
+  readonly traveled = new Float32Array(PROJECTILE_CAPACITY);
+  readonly maxTravel = new Float32Array(PROJECTILE_CAPACITY);
+  readonly pierce = new Uint16Array(PROJECTILE_CAPACITY);
+  readonly hits = new Uint16Array(PROJECTILE_CAPACITY);
+  readonly splashRadius = new Float32Array(PROJECTILE_CAPACITY);
+  readonly damage = new Float32Array(PROJECTILE_CAPACITY);
+  readonly slowFactor = new Float32Array(PROJECTILE_CAPACITY);
+  readonly slowDuration = new Float32Array(PROJECTILE_CAPACITY);
+  readonly blimpBonus = new Float32Array(PROJECTILE_CAPACITY);
+  readonly seesSneaky = new Uint8Array(PROJECTILE_CAPACITY);
+  readonly slowsBlimps = new Uint8Array(PROJECTILE_CAPACITY);
+  /** 1 = arc shell: fly to the end, then explode, and hit nothing on the way. */
+  readonly arc = new Uint8Array(PROJECTILE_CAPACITY);
+  readonly damageType: DamageType[] = new Array(PROJECTILE_CAPACITY);
+  readonly hitUids: number[][] = [];
+  readonly aliveIndices: number[] = [];
   count = 0;
+  private readonly freeStack: number[] = [];
+  private readonly indexPos: number[] = [];
+
+  constructor() {
+    for (let i = PROJECTILE_CAPACITY - 1; i >= 0; i--) this.freeStack.push(i);
+    for (let i = 0; i < PROJECTILE_CAPACITY; i++) {
+      this.indexPos.push(-1);
+      this.hitUids.push([]);
+      this.damageType[i] = 'poke';
+    }
+  }
+
+  alloc(): number {
+    const index = this.freeStack.pop();
+    if (index === undefined) return -1;
+    this.alive[index] = 1;
+    this.hits[index] = 0;
+    this.traveled[index] = 0;
+    this.arc[index] = 0;
+    this.hitUids[index]!.length = 0;
+    this.indexPos[index] = this.aliveIndices.length;
+    this.aliveIndices.push(index);
+    this.count++;
+    return index;
+  }
+
+  free(index: number): void {
+    if (this.alive[index] !== 1) return;
+    this.alive[index] = 0;
+    const pos = this.indexPos[index] ?? -1;
+    const last = this.aliveIndices.pop();
+    if (last !== undefined && last !== index && pos >= 0) {
+      this.aliveIndices[pos] = last;
+      this.indexPos[last] = pos;
+    }
+    this.indexPos[index] = -1;
+    this.freeStack.push(index);
+    this.count--;
+  }
 }
