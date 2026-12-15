@@ -1,0 +1,67 @@
+{
+  "frames": {
+    "gloop/berry/idle_00": {
+      "frame": { "x": 2, "y": 2, "w": 512, "h": 512 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 512, "h": 512 },
+      "sourceSize": { "w": 512, "h": 512 }
+    },
+    "gloop/blueberry/idle_00": {
+      "frame": { "x": 516, "y": 2, "w": 512, "h": 512 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 512, "h": 512 },
+      "sourceSize": { "w": 512, "h": 512 }
+    },
+    "gloop/lime/idle_00": {
+      "frame": { "x": 1030, "y": 2, "w": 512, "h": 512 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 512, "h": 512 },
+      "sourceSize": { "w": 512, "h": 512 }
+    },
+    "gloop/lemon/idle_00": {
+      "frame": { "x": 2, "y": 516, "w": 512, "h": 512 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 512, "h": 512 },
+      "sourceSize": { "w": 512, "h": 512 }
+    },
+    "gloop/bubblegum/idle_00": {
+      "frame": { "x": 516, "y": 516, "w": 512, "h": 512 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 512, "h": 512 },
+      "sourceSize": { "w": 512, "h": 512 }
+    },
+    "gloop/shadow/idle_00": {
+      "frame": { "x": 1030, "y": 516, "w": 512, "h": 512 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 512, "h": 512 },
+      "sourceSize": { "w": 512, "h": 512 }
+    },
+    "gloop/clay/idle_00": {
+      "frame": { "x": 2, "y": 1030, "w": 512, "h": 512 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 512, "h": 512 },
+      "sourceSize": { "w": 512, "h": 512 }
+    },
+    "gloop/jelly_blimp/idle_00": {
+      "frame": { "x": 516, "y": 1030, "w": 512, "h": 512 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 512, "h": 512 },
+      "sourceSize": { "w": 512, "h": 512 }
+    }
+  },
+  "meta": {
+    "app": "leafguard",
+    "image": "gloops.png",
+    "format": "RGBA8888",
+    "size": { "w": 1544, "h": 1544 },
+    "scale": "1"
+  }
+}

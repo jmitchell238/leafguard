@@ -35,7 +35,7 @@ Progress (source of truth; tick a box in the same commit as the step):
 - [x] 4.3 Upgrade panel
 - [x] 4.4 Audio, settings, save store
 - [x] 4.5 Screens and navigation
-- [ ] 4.6 Art pass 1 (Blender atlases)
+- [x] 4.6 Art pass 1 (Blender atlases)
 - [ ] 4.7 Kid polish and MVP release 0.1.0
 
 ---

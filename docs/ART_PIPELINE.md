@@ -143,3 +143,26 @@ Do not use: anything ripped from games, AI-generated art or sound that imitates 
 3. Size matches Section 1.
 4. The atlas page is at most 2048 x 2048 and the budgets in Section 6 still hold.
 5. The game still runs with this atlas turned off (placeholders) and turned on.
+
+## 11. What step 4.6 shipped
+
+James did not have Blender renders yet. The pictures already painted for the meadow, the five friends, the eight gloops, and the shots were packed instead. Source PNGs live in `art/paint/`. `tools/pack-atlases.ps1` writes Phaser JSON-hash atlases to `public/assets/`:
+
+| Atlas | What it holds |
+|---|---|
+| `friends.png` | each friend's base idle frame 00 |
+| `gloops.png` | each gloop's idle frame 00 |
+| `fx.png` | acorn, quill, honey, snow, clap, and confetti 00–05 |
+| `scenery.png` | grass, dirt, road, tree, pond, rock, treehouse |
+
+Pages are under 2048. Nothing is rotated. Preload copies each frame onto the same key the views already ask for, then `generatePlaceholders` fills only the keys that are still missing.
+
+Still missing, and still placeholders or drawn shapes until James has the pictures:
+
+- Blender files, idle loops, attack frames, and pop frames
+- Upgrade looks (`p1t1` through `p3t3`)
+- UI icons (`ui/icon_seed` and the rest of the UI row in Section 5)
+- One `map_meadow.webp` background and a transparent overlay. The meadow is still the scenery pictures above, not one 2400 x 1800 plate
+- Sneaky, bouncy, and helmet badges
+
+Repack after changing a source PNG: `powershell.exe -NoProfile -File tools\pack-atlases.ps1`

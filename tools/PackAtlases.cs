@@ -1,0 +1,153 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Text;
+
+/// <summary>Packs the painted pictures into Phaser JSON-hash atlases. No rotation, 2 px padding, pages at most 2048.</summary>
+public static class PackAtlases
+{
+    const int Pad = 2;
+    const int Max = 2048;
+
+    public static void PackAll(string repo)
+    {
+        string src = Path.Combine(repo, "art", "paint");
+        string dst = Path.Combine(repo, "public", "assets");
+        Directory.CreateDirectory(dst);
+        Pack(src, dst, "friends", new[]
+        {
+            Item("friend/acorn_squirrel/base/idle_00", "squirrel.png"),
+            Item("friend/porcupine_pal/base/idle_00", "porcupine.png"),
+            Item("friend/thunderclap_bear/base/idle_00", "bear.png"),
+            Item("friend/snowball_penguin/base/idle_00", "penguin.png"),
+            Item("friend/honey_bee/base/idle_00", "bee.png"),
+        });
+        Pack(src, dst, "gloops", new[]
+        {
+            Item("gloop/berry/idle_00", "berry.png"),
+            Item("gloop/blueberry/idle_00", "blueberry.png"),
+            Item("gloop/lime/idle_00", "lime.png"),
+            Item("gloop/lemon/idle_00", "lemon.png"),
+            Item("gloop/bubblegum/idle_00", "bubblegum.png"),
+            Item("gloop/shadow/idle_00", "shadow.png"),
+            Item("gloop/clay/idle_00", "clay.png"),
+            Item("gloop/jelly_blimp/idle_00", "blimp.png"),
+        });
+        Pack(src, dst, "fx", new[]
+        {
+            Item("fx/proj_acorn_00", "acorn.png"),
+            Item("fx/proj_quill_00", "quill.png"),
+            Item("fx/proj_honey_00", "honey.png"),
+            Item("fx/proj_chill_ring_00", "snow.png"),
+            Item("fx/proj_clap_00", "clap.png"),
+            Item("fx/confetti_00", "confetti.png"),
+            Item("fx/confetti_01", "confetti.png"),
+            Item("fx/confetti_02", "confetti.png"),
+            Item("fx/confetti_03", "confetti.png"),
+            Item("fx/confetti_04", "confetti.png"),
+            Item("fx/confetti_05", "confetti.png"),
+        });
+        Pack(src, dst, "scenery", new[]
+        {
+            Item("scenery/grass", "grass.png"),
+            Item("scenery/dirt", "dirt.png"),
+            Item("scenery/road", "road.png"),
+            Item("scenery/tree", "tree.png"),
+            Item("scenery/pond", "pond.png"),
+            Item("scenery/rock", "rock.png"),
+            Item("scenery/treehouse", "treehouse.png"),
+        });
+    }
+
+    static string[] Item(string frame, string file)
+    {
+        return new[] { frame, file };
+    }
+
+    static void Pack(string src, string dst, string name, string[][] items)
+    {
+        var bitmaps = new Dictionary<string, Bitmap>();
+        foreach (string[] item in items)
+        {
+            if (bitmaps.ContainsKey(item[1])) continue;
+            bitmaps[item[1]] = new Bitmap(Path.Combine(src, item[1]));
+        }
+
+        var placed = new Dictionary<string, Rectangle>();
+        var order = new List<string>();
+        int x = Pad;
+        int y = Pad;
+        int rowH = 0;
+        foreach (string[] item in items)
+        {
+            if (placed.ContainsKey(item[1])) continue;
+            Bitmap bmp = bitmaps[item[1]];
+            if (x + bmp.Width + Pad > Max)
+            {
+                x = Pad;
+                y += rowH + Pad;
+                rowH = 0;
+            }
+            if (bmp.Width + Pad * 2 > Max || y + bmp.Height + Pad > Max)
+            {
+                throw new InvalidOperationException(name + " does not fit in 2048: " + item[1]);
+            }
+            placed[item[1]] = new Rectangle(x, y, bmp.Width, bmp.Height);
+            order.Add(item[1]);
+            x += bmp.Width + Pad;
+            if (bmp.Height > rowH) rowH = bmp.Height;
+        }
+
+        int width = 0;
+        int height = 0;
+        foreach (Rectangle rect in placed.Values)
+        {
+            if (rect.Right + Pad > width) width = rect.Right + Pad;
+            if (rect.Bottom + Pad > height) height = rect.Bottom + Pad;
+        }
+
+        string pngPath = Path.Combine(dst, name + ".png");
+        using (var sheet = new Bitmap(width, height, PixelFormat.Format32bppArgb))
+        using (var pen = Graphics.FromImage(sheet))
+        {
+            pen.CompositingMode = CompositingMode.SourceCopy;
+            pen.Clear(Color.Transparent);
+            foreach (string file in order)
+            {
+                Rectangle rect = placed[file];
+                pen.DrawImage(bitmaps[file], rect);
+            }
+            sheet.Save(pngPath, ImageFormat.Png);
+        }
+
+        var json = new StringBuilder();
+        json.Append("{\n  \"frames\": {\n");
+        for (int n = 0; n < items.Length; n++)
+        {
+            Rectangle rect = placed[items[n][1]];
+            if (n > 0) json.Append(",\n");
+            json.Append("    \"").Append(items[n][0]).Append("\": {\n");
+            json.Append("      \"frame\": { \"x\": ").Append(rect.X).Append(", \"y\": ").Append(rect.Y);
+            json.Append(", \"w\": ").Append(rect.Width).Append(", \"h\": ").Append(rect.Height).Append(" },\n");
+            json.Append("      \"rotated\": false,\n");
+            json.Append("      \"trimmed\": false,\n");
+            json.Append("      \"spriteSourceSize\": { \"x\": 0, \"y\": 0, \"w\": ").Append(rect.Width);
+            json.Append(", \"h\": ").Append(rect.Height).Append(" },\n");
+            json.Append("      \"sourceSize\": { \"w\": ").Append(rect.Width).Append(", \"h\": ").Append(rect.Height).Append(" }\n");
+            json.Append("    }");
+        }
+        json.Append("\n  },\n  \"meta\": {\n");
+        json.Append("    \"app\": \"leafguard\",\n");
+        json.Append("    \"image\": \"").Append(name).Append(".png\",\n");
+        json.Append("    \"format\": \"RGBA8888\",\n");
+        json.Append("    \"size\": { \"w\": ").Append(width).Append(", \"h\": ").Append(height).Append(" },\n");
+        json.Append("    \"scale\": \"1\"\n");
+        json.Append("  }\n}\n");
+        File.WriteAllText(Path.Combine(dst, name + ".json"), json.ToString());
+        foreach (Bitmap bmp in bitmaps.Values) bmp.Dispose();
+        Console.WriteLine(name + " " + width + "x" + height);
+    }
+}
