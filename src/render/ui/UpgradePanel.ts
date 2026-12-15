@@ -216,6 +216,19 @@ export class UpgradePanel {
     row.root.setAlpha(face.buyable ? 1 : 0.45);
     row.lock.setVisible(face.locked);
     row.dots.clear();
+    const nextTier = tower.tiers[row.path] + 1;
+    const teachesSight = def.upgrades.some(
+      (entry) =>
+        entry.path === row.path &&
+        entry.tier >= nextTier &&
+        entry.effects.some((effect) => effect.stat === 'seesSneaky' && effect.value === true),
+    );
+    if (teachesSight) {
+      row.dots.fillStyle(0xf4c430, 1);
+      row.dots.fillCircle(200, 24, 10);
+      row.dots.fillStyle(0xffffff, 1);
+      row.dots.fillCircle(200, 24, 4);
+    }
     for (let n = 0; n < 3; n++) {
       const x = 24 + n * 28;
       if (n < face.filled) {
@@ -263,15 +276,16 @@ export class UpgradePanel {
 
   private drawTargetIcon(mode: TargetMode): void {
     this.targetIcon.clear();
-    this.targetIcon.fillStyle(0x2e7d32, 1);
-    if (mode === 'first') this.targetIcon.fillTriangle(18, 30, 18, 80, 52, 55);
-    else if (mode === 'last') this.targetIcon.fillTriangle(52, 30, 52, 80, 18, 55);
-    else if (mode === 'close') {
+    const lead = mode === 'last' ? 0 : mode === 'close' ? 1 : 2;
+    [16, 38, 60].forEach((x, index) => {
+      const chosen = index === lead;
+      const radius = mode === 'strong' && chosen ? 16 : chosen ? 12 : 7;
+      this.targetIcon.fillStyle(chosen ? 0xf4c430 : 0x8d6e63, 1);
+      this.targetIcon.fillCircle(x, 55, radius);
+    });
+    if (mode === 'close') {
       this.targetIcon.lineStyle(4, 0x2e7d32, 1);
-      this.targetIcon.strokeCircle(36, 55, 18);
-      this.targetIcon.fillCircle(36, 55, 6);
-    } else {
-      this.targetIcon.fillCircle(36, 55, 16);
+      this.targetIcon.strokeCircle(38, 55, 20);
     }
   }
 

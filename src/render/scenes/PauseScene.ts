@@ -19,14 +19,20 @@ export class PauseScene extends Phaser.Scene {
     dim.setInteractive({ useHandCursor: false });
 
     const resume = menuButton(this, 560, 220, 480, 180, 0x43a047, () => this.resume());
-    this.triangle(resume, 240, 90);
+    this.triangle(resume, 150, 90);
+    resume.add(this.word('Resume', 230, 90, '#ffffff'));
 
-    const restart = menuButton(this, 560, 430, 220, 140, 0xfff8e8, () => this.ask('restart'));
-    this.loopIcon(restart, 110, 70);
-    const settings = menuButton(this, 820, 430, 220, 140, 0xfff8e8, () => this.openSettings());
-    this.gearIcon(settings, 110, 70);
-    const home = menuButton(this, 560, 600, 480, 140, 0x6d4c41, () => this.ask('home'));
-    this.houseIcon(home, 240, 70);
+    const restart = menuButton(this, 560, 430, 220, 160, 0xfff8e8, () => this.ask('restart'));
+    this.loopIcon(restart, 110, 52);
+    restart.add(this.word('Again', 110, 125, '#24501a'));
+
+    const settings = menuButton(this, 820, 430, 220, 160, 0xfff8e8, () => this.openSettings());
+    this.gearIcon(settings, 110, 52);
+    settings.add(this.word('Settings', 110, 125, '#24501a'));
+
+    const home = menuButton(this, 560, 620, 480, 150, 0x6d4c41, () => this.ask('home'));
+    this.houseIcon(home, 150, 55);
+    home.add(this.word('Home', 250, 75, '#ffffff'));
 
     this.events.once('shutdown', () => releasePlayInput(this));
   }
@@ -105,6 +111,14 @@ export class PauseScene extends Phaser.Scene {
     pen.fillTriangle(x, y - 36, x - 40, y - 4, x + 40, y - 4);
     pen.fillRect(x - 24, y - 4, 48, 32);
     root.add(pen);
+  }
+
+  private word(label: string, x: number, y: number, color: string): Phaser.GameObjects.Text {
+    return this.add.text(x, y, label, {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '32px',
+      color,
+    }).setOrigin(0.5);
   }
 
   private triangle(root: Phaser.GameObjects.Container, x: number, y: number): void {

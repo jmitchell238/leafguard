@@ -25,10 +25,13 @@ export class ActorView {
   private readonly pops: Pop[] = [];
   private readonly sparePops: Phaser.GameObjects.Image[] = [];
   private readonly range: Phaser.GameObjects.Graphics;
+  private readonly sparkle: Phaser.GameObjects.Graphics;
 
   constructor(private readonly scene: Phaser.Scene) {
     this.range = scene.add.graphics();
     this.range.setDepth(4);
+    this.sparkle = scene.add.graphics();
+    this.sparkle.setDepth(5);
   }
 
   sync(world: World, rangeUid: number): void {
@@ -56,8 +59,27 @@ export class ActorView {
       sprite.setScale(sprite.scaleX * wobble, sprite.scaleY * wobble);
       this.syncMod(world, index, uid, def.radius);
     }
+    this.drawSparkles(world);
     this.drop(this.gloops, this.spareGloops, live);
     this.drop(this.mods, this.spareMods, live);
+  }
+
+  private drawSparkles(world: World): void {
+    this.sparkle.clear();
+    const pool = world.enemies;
+    for (const index of pool.aliveIndices) {
+      if ((pool.mods[index]! & MOD_SNEAKY) === 0) continue;
+      const x = pool.x[index]!;
+      const y = pool.y[index]!;
+      const spin = world.time * 3 + (pool.uid[index] ?? 0);
+      this.sparkle.lineStyle(5, 0xffffff, 0.95);
+      this.sparkle.strokeCircle(x, y, 40);
+      this.sparkle.fillStyle(0xfff176, 1);
+      for (let n = 0; n < 3; n++) {
+        const angle = spin + (n * Math.PI * 2) / 3;
+        this.sparkle.fillCircle(x + Math.cos(angle) * 34, y + Math.sin(angle) * 34, 7);
+      }
+    }
   }
 
   private syncMod(world: World, index: number, uid: number, radius: number): void {

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { audioBus } from '../../audio/audio';
 import type { Settings } from '../../save/types';
 import { friendFrame } from '../art';
+import { MOD_SNEAKY } from '../../sim/pools';
 import { canPlace } from '../../sim/systems/commands';
 import { priceOf } from '../../sim/systems/economy';
 import type { World } from '../../sim/world';
@@ -59,6 +60,8 @@ export class HudScene extends Phaser.Scene {
   private panel!: UpgradePanel;
   private playRoot!: Phaser.GameObjects.Container;
   private pauseRoot!: Phaser.GameObjects.Container;
+  private hintPlate!: Phaser.GameObjects.Graphics;
+  private hintText!: Phaser.GameObjects.Text;
 
   constructor() {
     super({ key: 'Hud', active: false });
@@ -72,6 +75,7 @@ export class HudScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
 
     this.drawBanner();
+    this.drawHint();
     this.drawShopFrame();
     this.drawCounters();
     this.drawPause();
@@ -96,6 +100,7 @@ export class HudScene extends Phaser.Scene {
     this.stepShake(dt);
     this.floatPops();
     this.playSounds();
+    this.refreshHint();
     this.applyButtonSize();
     this.world.events.length = 0;
   }
@@ -107,6 +112,38 @@ export class HudScene extends Phaser.Scene {
     banner.lineStyle(6, GREEN, 1);
     banner.strokeRoundedRect(12, 8, 700, 94, 24);
     banner.setDepth(12);
+  }
+
+  private drawHint(): void {
+    this.hintPlate = this.add.graphics().setDepth(15);
+    this.hintText = this.add.text(40, 128, '', {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '28px',
+      color: '#24501a',
+      wordWrap: { width: 1000 },
+    }).setDepth(16);
+  }
+
+  private refreshHint(): void {
+    const settings = this.registry.get('settings') as Settings | undefined;
+    const hintsOn = settings?.gameHints !== false;
+    let line = '';
+    if (hintsOn && this.world.phase === 'running') {
+      const round = this.world.source.rounds.find((entry) => entry.round === this.world.round);
+      if (round?.hint) line = round.hint;
+      const hidden = this.world.enemies.aliveIndices.some((index) => (this.world.enemies.mods[index]! & MOD_SNEAKY) !== 0);
+      const sees = this.world.towers.some((tower) => tower.attack.seesSneaky);
+      if (hidden && !sees) {
+        line = 'See-through gloops sneak by. Upgrade the squirrel to Keen Eyes, or the penguin to Bright Ring.';
+      }
+    }
+    this.hintText.setText(line);
+    this.hintPlate.clear();
+    if (!line) return;
+    this.hintPlate.fillStyle(CREAM, 0.95);
+    this.hintPlate.fillRoundedRect(20, 112, 1080, 88, 18);
+    this.hintPlate.lineStyle(4, GREEN, 1);
+    this.hintPlate.strokeRoundedRect(20, 112, 1080, 88, 18);
   }
 
   private drawShopFrame(): void {

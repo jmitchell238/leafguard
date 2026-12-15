@@ -47,6 +47,13 @@ export class DifficultyScene extends Phaser.Scene {
       face.strokePath();
     }
     card.add(face);
+    card.add(
+      this.add.text(260, 48, id === 'easy' ? 'Easy' : 'Normal', {
+        fontFamily: 'Arial, sans-serif',
+        fontSize: '48px',
+        color: '#ffffff',
+      }).setOrigin(0.5),
+    );
     const save = this.registry.get('save') as SaveData | undefined;
     const flags = save?.stars.meadow;
     const earned = id === 'easy' ? Boolean(flags?.easy) : Boolean(flags?.normal);

@@ -21,7 +21,8 @@ export class TitleScene extends Phaser.Scene {
     const play = menuButton(this, 980, 280, 420, 200, 0x43a047, () => {
       this.scene.start('Map');
     });
-    this.drawTriangle(play, 210, 100);
+    this.drawTriangle(play, 120, 100);
+    play.add(this.word('Play', 250, 100, '#ffffff'));
 
     this.drawContinue();
 
@@ -73,12 +74,21 @@ export class TitleScene extends Phaser.Scene {
     pen.fillTriangle(40, 50, 40, 110, 100, 80);
     pen.fillCircle(150, 80, 16);
     root.add(pen);
+    root.add(this.word('Continue', 270, 80, '#ffffff'));
   }
 
   private openSettings(): void {
     if (this.scene.isActive('Settings')) return;
     this.input.enabled = false;
     this.scene.launch('Settings');
+  }
+
+  private word(label: string, x: number, y: number, color: string): Phaser.GameObjects.Text {
+    return this.add.text(x, y, label, {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '42px',
+      color,
+    }).setOrigin(0, 0.5);
   }
 
   private drawTriangle(root: Phaser.GameObjects.Container, x: number, y: number): void {
