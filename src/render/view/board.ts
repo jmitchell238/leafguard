@@ -7,22 +7,50 @@ import { sceneryFrame } from '../art';
 export function drawBoard(scene: Phaser.Scene, world: World, map: MapDef): void {
   const grass = scene.add.tileSprite(800, 600, 1600, 1200, sceneryFrame('grass'));
   grass.setDepth(0);
-  stampPath(scene, world, map.trackWidth);
+  drawRoad(scene, world, map.trackWidth);
   drawBlockers(scene, map);
   drawTreehouse(scene, map.treehouse.x, map.treehouse.y);
 }
 
-function stampPath(scene: Phaser.Scene, world: World, width: number): void {
-  const key = sceneryFrame('dirt');
-  const size = width * 1.7;
+function drawRoad(scene: Phaser.Scene, world: World, width: number): void {
+  const border = scene.add.graphics();
+  border.lineStyle(width + 16, 0x6b4428, 1);
+  border.lineJoin('round');
+  tracePath(border, world);
+  border.setDepth(1);
+
   const length = world.path.length;
-  for (let distance = 0; distance <= length; distance += 12) {
-    const point = world.path.pointAt(distance);
-    const wobble = Math.sin(distance * 0.05) * 4;
-    const blob = scene.add.image(point[0], point[1] + wobble, key);
-    blob.setDisplaySize(size, size);
-    blob.setDepth(1);
+  const step = 14;
+  for (let distance = 0; distance <= length; distance += step) {
+    const here = world.path.pointAt(distance);
+    const next = world.path.pointAt(Math.min(length, distance + step));
+    const span = Math.hypot(next[0] - here[0], next[1] - here[1]) + 6;
+    const piece = scene.add.tileSprite(
+      (here[0] + next[0]) / 2,
+      (here[1] + next[1]) / 2,
+      Math.max(span, 8),
+      width,
+      sceneryFrame('road'),
+    );
+    piece.setRotation(Math.atan2(next[1] - here[1], next[0] - here[0]));
+    piece.setTileScale(0.4, 0.4);
+    piece.tilePositionX = distance;
+    piece.setDepth(1);
   }
+}
+
+function tracePath(graphics: Phaser.GameObjects.Graphics, world: World): void {
+  const start = world.path.pointAt(0);
+  graphics.beginPath();
+  graphics.moveTo(start[0], start[1]);
+  const length = world.path.length;
+  for (let distance = 10; distance <= length; distance += 10) {
+    const point = world.path.pointAt(distance);
+    graphics.lineTo(point[0], point[1]);
+  }
+  const end = world.path.pointAt(length);
+  graphics.lineTo(end[0], end[1]);
+  graphics.strokePath();
 }
 
 function drawBlockers(scene: Phaser.Scene, map: MapDef): void {

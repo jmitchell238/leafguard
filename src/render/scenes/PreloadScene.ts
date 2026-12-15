@@ -7,6 +7,7 @@ import { generatePlaceholders } from '../placeholders';
 const PAINTED: readonly [string, string][] = [
   [sceneryFrame('grass'), 'grass.png'],
   [sceneryFrame('dirt'), 'dirt.png'],
+  [sceneryFrame('road'), 'road.png'],
   [sceneryFrame('tree'), 'tree.png'],
   [sceneryFrame('pond'), 'pond.png'],
   [sceneryFrame('rock'), 'rock.png'],

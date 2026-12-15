@@ -34,6 +34,6 @@ export function mapFrame(key: string): string {
   return key;
 }
 
-export function sceneryFrame(name: 'grass' | 'dirt' | 'tree' | 'pond' | 'rock' | 'treehouse'): string {
+export function sceneryFrame(name: 'grass' | 'dirt' | 'road' | 'tree' | 'pond' | 'rock' | 'treehouse'): string {
   return `scenery/${name}`;
 }
