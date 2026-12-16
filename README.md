@@ -26,15 +26,22 @@ Windows PowerShell:
 
 ```powershell
 npm install
-npm run dev        # open http://localhost:5173/leafguard/
-npm test           # Vitest unit tests
-npm run typecheck
-npm run build      # production build into dist/
-npm run preview    # serve the production build locally
+npm run dev          # open http://localhost:5173/leafguard/
+npm test             # Vitest unit tests
+npm run typecheck    # tsc --noEmit
+npm run build        # typecheck, then production build into dist/
+npm run preview      # serve the production build locally
+npm run report:rounds  # print the round balance report
 ```
+
+The game is served under `/leafguard/`, so use that path, not the bare localhost address.
+
+## How it is deployed
+
+Pushing `main` runs `.github/workflows/deploy.yml`, which builds and publishes to GitHub Pages. The public URL https://jmitchell238.github.io/leafguard/ works only after GitHub Pages is turned on (Settings, Pages, Source: GitHub Actions).
 
 ## Where it lives
 
 Source: https://github.com/jmitchell238/leafguard
 
-Source is on `main`. The Pages workflow is `.github/workflows/deploy.yml`. The public URL https://jmitchell238.github.io/leafguard/ works only after GitHub Pages is turned on. Home in the game opens the Arcade Hub at https://jmitchell238.github.io/arcade-hub/. See `docs/ARCADE_HUB.md`.
+Source is on `main`. Home in the game opens the Arcade Hub at https://jmitchell238.github.io/arcade-hub/. See `docs/ARCADE_HUB.md`.

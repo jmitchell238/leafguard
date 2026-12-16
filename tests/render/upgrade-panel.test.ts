@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import { loadGameData } from '../../src/data/load';
 import { sellRefund } from '../../src/sim/stats';
-import { nextTarget, upgradeFace } from '../../src/render/ui/UpgradePanel';
+import { nextTarget, upgradeFace, upgradeIconFor } from '../../src/render/ui/UpgradePanel';
+import { upgradeIconKind } from '../../src/render/ui/icons';
 
 const squirrel = loadGameData().towers[0]!;
 const easy = 0.85;
@@ -54,4 +55,24 @@ test('targeting cycles and wraps', () => {
   expect(nextTarget('last')).toBe('close');
   expect(nextTarget('close')).toBe('strong');
   expect(nextTarget('strong')).toBe('first');
+});
+
+test('every upgrade of every friend gets a picture, and maxed paths get a star', () => {
+  for (const tower of loadGameData().towers) {
+    for (const upgrade of tower.upgrades) {
+      expect(upgradeIconKind(upgrade.effects)).toBeTypeOf('string');
+    }
+    expect(upgradeIconFor([3, 0, 0], 0, tower.upgrades)).toBe('star');
+  }
+});
+
+test('icons follow the effect', () => {
+  const find = (id: string) => loadGameData().towers.flatMap((t) => t.upgrades).find((u) => u.id === id)!;
+  expect(upgradeIconKind(find('acorn_squirrel_a1').effects)).toBe('power');
+  expect(upgradeIconKind(find('acorn_squirrel_b1').effects)).toBe('fast');
+  expect(upgradeIconKind(find('acorn_squirrel_b3').effects)).toBe('more');
+  expect(upgradeIconKind(find('acorn_squirrel_c1').effects)).toBe('range');
+  expect(upgradeIconKind(find('acorn_squirrel_c2').effects)).toBe('eye');
+  expect(upgradeIconKind(find('thunderclap_bear_a1').effects)).toBe('burst');
+  expect(upgradeIconKind(find('honey_bee_a1').effects)).toBe('slow');
 });

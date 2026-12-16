@@ -71,6 +71,43 @@ public static class CutPaint {
       Try(buf, seen, queue, ref tail, stride, w, h, x, y - 1);
     }
 
+    // Enclosed pockets of key colour (e.g. between a tail and a body) are not reachable from the edge.
+    // Clear every remaining key-coloured blob of 40+ pixels so no magenta fleck is left inside the picture.
+    for (int y = 0; y < h; y++) {
+      for (int x = 0; x < w; x++) {
+        int p0 = y * w + x;
+        if (seen[p0] != 0) continue;
+        int i0 = y * stride + x * 4;
+        if (!NearKey(buf[i0 + 2], buf[i0 + 1], buf[i0], 110)) continue;
+        int start = tail;
+        seen[p0] = 2;
+        queue[tail++] = p0;
+        int cursor = start;
+        while (cursor < tail) {
+          int q = queue[cursor++];
+          int qx = q % w;
+          int qy = q / w;
+          for (int k = 0; k < 4; k++) {
+            int nx = qx + (k == 0 ? 1 : k == 1 ? -1 : 0);
+            int ny = qy + (k == 2 ? 1 : k == 3 ? -1 : 0);
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+            int np = ny * w + nx;
+            if (seen[np] != 0) continue;
+            int ni = ny * stride + nx * 4;
+            if (!NearKey(buf[ni + 2], buf[ni + 1], buf[ni], 110)) continue;
+            seen[np] = 2;
+            queue[tail++] = np;
+          }
+        }
+        if (tail - start >= 40) {
+          for (int k = start; k < tail; k++) {
+            int q = queue[k];
+            buf[(q / w) * stride + (q % w) * 4 + 3] = 0;
+          }
+        }
+      }
+    }
+
     for (int y = 1; y < h - 1; y++) {
       for (int x = 1; x < w - 1; x++) {
         int i = y * stride + x * 4;

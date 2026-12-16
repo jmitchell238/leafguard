@@ -6,6 +6,8 @@ import { priceOf } from '../../sim/systems/economy';
 import { canBuyUpgrade } from '../../sim/upgrades';
 import type { TowerState } from '../../sim/types';
 import type { World } from '../../sim/world';
+import { drawLockIcon, drawSeedIcon, drawSellIcon, drawTargetModeIcon, drawUpgradeIcon, upgradeIconKind } from './icons';
+import type { UpgradeIconKind } from './icons';
 import { PANEL_HEADER, SELL_BOX, TARGET_BOX, upgradeBox } from './layout';
 
 const HOLD_SECONDS = 0.6;
@@ -53,6 +55,18 @@ export function upgradeFace(
   };
 }
 
+/** Which picture a path button shows: the next upgrade's, or a star when maxed. */
+export function upgradeIconFor(
+  tiers: readonly [number, number, number],
+  path: 0 | 1 | 2,
+  upgrades: readonly Pick<UpgradeDef, 'path' | 'tier' | 'effects'>[],
+): UpgradeIconKind {
+  const filled = tiers[path];
+  if (filled >= 3) return 'star';
+  const next = upgrades.find((entry) => entry.path === path && entry.tier === filled + 1);
+  return next ? upgradeIconKind(next.effects) : 'power';
+}
+
 export function nextTarget(mode: TargetMode): TargetMode {
   const index = ORDER.indexOf(mode);
   return ORDER[(index + 1) % ORDER.length] ?? 'first';
@@ -64,6 +78,8 @@ interface PathButton {
   plate: Phaser.GameObjects.Graphics;
   title: Phaser.GameObjects.Text;
   price: Phaser.GameObjects.Text;
+  icon: Phaser.GameObjects.Graphics;
+  seed: Phaser.GameObjects.Graphics;
   dots: Phaser.GameObjects.Graphics;
   lock: Phaser.GameObjects.Graphics;
   baseX: number;
@@ -99,9 +115,9 @@ export class UpgradePanel {
     const header = scene.add.container(PANEL_HEADER.x, PANEL_HEADER.y, [headerPlate, this.face, this.nameText]);
 
     this.targetIcon = scene.add.graphics();
-    this.targetText = scene.add.text(70, TARGET_BOX.h / 2, 'First', {
+    this.targetText = scene.add.text(104, TARGET_BOX.h / 2, 'First', {
       fontFamily: 'Arial, sans-serif',
-      fontSize: '36px',
+      fontSize: '26px',
       color: '#24501a',
     }).setOrigin(0, 0.5);
     const targetPlate = scene.add.graphics();
@@ -121,15 +137,18 @@ export class UpgradePanel {
     const sellPlate = scene.add.graphics();
     this.paintPlate(sellPlate, SELL_BOX.w, SELL_BOX.h);
     this.sellFill = scene.add.graphics();
-    this.sellText = scene.add.text(SELL_BOX.w / 2, SELL_BOX.h / 2, '', {
+    this.sellText = scene.add.text(160, SELL_BOX.h / 2, '', {
       fontFamily: 'Arial, sans-serif',
       fontSize: '32px',
       color: '#24501a',
-    }).setOrigin(0.5);
+    }).setOrigin(0, 0.5);
+    const sellIcons = scene.add.graphics();
+    drawSellIcon(sellIcons, 48, SELL_BOX.h / 2);
+    drawSeedIcon(sellIcons, 134, SELL_BOX.h / 2 + 4, 0.7);
     const sellHit = this.hit(scene, SELL_BOX.w, SELL_BOX.h, () => this.beginSell());
     sellHit.on('pointerup', () => this.endSell());
     sellHit.on('pointerout', () => this.endSell());
-    const sell = scene.add.container(SELL_BOX.x, SELL_BOX.y, [sellPlate, this.sellFill, this.sellText, sellHit]);
+    const sell = scene.add.container(SELL_BOX.x, SELL_BOX.y, [sellPlate, this.sellFill, sellIcons, this.sellText, sellHit]);
 
     this.root = scene.add.container(0, 0, [header, target, sell, ...this.paths.map((row) => row.root)]);
     this.root.setDepth(17);
@@ -144,7 +163,7 @@ export class UpgradePanel {
     this.nameText.setText(def.name);
     this.targetText.setText(LABEL[tower.targetMode]);
     this.drawTargetIcon(tower.targetMode);
-    this.sellText.setText(`Sell ${sellRefund(tower.paid)}`);
+    this.sellText.setText(String(sellRefund(tower.paid)));
     for (const row of this.paths) this.paintPath(world, def, tower, row);
   }
 
@@ -211,10 +230,13 @@ export class UpgradePanel {
 
   private paintPath(world: World, def: TowerDef, tower: TowerState, row: PathButton): void {
     const face = upgradeFace(tower.tiers, row.path, def.upgrades, world.priceMult, world.seeds);
-    row.title.setText(face.title);
+    row.title.setText(face.maxed ? 'MAX' : face.title);
     row.price.setText(face.maxed ? '' : face.price === null ? '' : String(face.price));
-    row.root.setAlpha(face.buyable ? 1 : 0.45);
+    row.root.setAlpha(face.buyable || face.maxed ? 1 : 0.45);
     row.lock.setVisible(face.locked);
+    row.icon.clear();
+    drawUpgradeIcon(row.icon, upgradeIconFor(tower.tiers, row.path, def.upgrades), 62, 50, 36);
+    row.seed.setVisible(!face.maxed && face.price !== null);
     row.dots.clear();
     const nextTier = tower.tiers[row.path] + 1;
     const teachesSight = def.upgrades.some(
@@ -225,18 +247,18 @@ export class UpgradePanel {
     );
     if (teachesSight) {
       row.dots.fillStyle(0xf4c430, 1);
-      row.dots.fillCircle(200, 24, 10);
+      row.dots.fillCircle(212, 12, 8);
       row.dots.fillStyle(0xffffff, 1);
-      row.dots.fillCircle(200, 24, 4);
+      row.dots.fillCircle(212, 12, 3);
     }
     for (let n = 0; n < 3; n++) {
-      const x = 24 + n * 28;
+      const x = 128 + n * 24;
       if (n < face.filled) {
         row.dots.fillStyle(0x2e7d32, 1);
-        row.dots.fillCircle(x, 100, 8);
+        row.dots.fillCircle(x, 76, 8);
       } else {
         row.dots.lineStyle(3, 0x2e7d32, 1);
-        row.dots.strokeCircle(x, 100, 8);
+        row.dots.strokeCircle(x, 76, 8);
       }
     }
   }
@@ -245,26 +267,25 @@ export class UpgradePanel {
     const box = upgradeBox(path);
     const plate = scene.add.graphics();
     this.paintPlate(plate, box.w, box.h);
-    const title = scene.add.text(16, 12, '', {
+    const icon = scene.add.graphics();
+    const title = scene.add.text(12, 100, '', {
       fontFamily: 'Arial, sans-serif',
-      fontSize: '22px',
+      fontSize: '15px',
       color: '#24501a',
-      wordWrap: { width: 190 },
-    });
-    const price = scene.add.text(16, 46, '', {
+    }).setOrigin(0, 0.5);
+    const seed = scene.add.graphics();
+    drawSeedIcon(seed, 134, 38, 0.7);
+    const price = scene.add.text(158, 36, '', {
       fontFamily: 'Arial, sans-serif',
-      fontSize: '32px',
+      fontSize: '30px',
       color: '#24501a',
-    });
+    }).setOrigin(0, 0.5);
     const dots = scene.add.graphics();
     const lock = scene.add.graphics();
-    lock.fillStyle(0x6d4c41, 1);
-    lock.fillRoundedRect(178, 50, 28, 22, 4);
-    lock.lineStyle(4, 0x6d4c41, 1);
-    lock.strokeCircle(192, 50, 8);
+    drawLockIcon(lock, 186, 58);
     const hit = this.hit(scene, box.w, box.h, () => this.buy(path));
-    const root = scene.add.container(box.x, box.y, [plate, title, price, dots, lock, hit]);
-    return { path, root, plate, title, price, dots, lock, baseX: box.x, shake: 0 };
+    const root = scene.add.container(box.x, box.y, [plate, icon, seed, title, price, dots, lock, hit]);
+    return { path, root, plate, title, price, icon, seed, dots, lock, baseX: box.x, shake: 0 };
   }
 
   private drawHold(): void {
@@ -276,17 +297,7 @@ export class UpgradePanel {
 
   private drawTargetIcon(mode: TargetMode): void {
     this.targetIcon.clear();
-    const lead = mode === 'last' ? 0 : mode === 'close' ? 1 : 2;
-    [16, 38, 60].forEach((x, index) => {
-      const chosen = index === lead;
-      const radius = mode === 'strong' && chosen ? 16 : chosen ? 12 : 7;
-      this.targetIcon.fillStyle(chosen ? 0xf4c430 : 0x8d6e63, 1);
-      this.targetIcon.fillCircle(x, 55, radius);
-    });
-    if (mode === 'close') {
-      this.targetIcon.lineStyle(4, 0x2e7d32, 1);
-      this.targetIcon.strokeCircle(38, 55, 20);
-    }
+    drawTargetModeIcon(this.targetIcon, mode, 52, TARGET_BOX.h / 2);
   }
 
   private paintPlate(graphics: Phaser.GameObjects.Graphics, w: number, h: number): void {

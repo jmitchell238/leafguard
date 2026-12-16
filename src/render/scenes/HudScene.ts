@@ -17,6 +17,9 @@ import {
   shopCardBox,
 } from '../ui/layout';
 import { UpgradePanel } from '../ui/UpgradePanel';
+import { HelpHand, markTutorialDone } from '../ui/HelpHand';
+import { helpStartStep } from '../ui/helpSteps';
+import type { SaveData } from '../../save/types';
 
 const DRAG_START = 36;
 const CREAM = 0xfff8e8;
@@ -64,6 +67,7 @@ export class HudScene extends Phaser.Scene {
   private backRoot!: Phaser.GameObjects.Container;
   private hintPlate!: Phaser.GameObjects.Graphics;
   private hintText!: Phaser.GameObjects.Text;
+  private help: HelpHand | null = null;
 
   constructor() {
     super({ key: 'Hud', active: false });
@@ -86,6 +90,11 @@ export class HudScene extends Phaser.Scene {
     this.drawBack();
     this.drawGhost();
     this.panel = new UpgradePanel(this);
+    const save = this.registry.get('save') as SaveData | undefined;
+    const start = helpStartStep(save?.tutorialDone ?? true, world.round);
+    if (start !== 'done') {
+      this.help = new HelpHand(this, start, () => markTutorialDone(this.registry));
+    }
 
     this.input.on('pointerdown', () => audioBus.unlock());
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => this.onMove(pointer));
@@ -104,8 +113,22 @@ export class HudScene extends Phaser.Scene {
     this.floatPops();
     this.playSounds();
     this.refreshHint();
+    this.updateHelp();
     this.applyButtonSize();
     this.world.events.length = 0;
+  }
+
+  /** Turn what the player has done into help events. */
+  private updateHelp(): void {
+    const help = this.help;
+    if (!help) return;
+    if (!help.active) {
+      this.help = null;
+      return;
+    }
+    help.send(this.pickedId !== null ? 'selectCard' : 'clearPick');
+    if (this.world.towers.length > 0) help.send('placed');
+    if (this.world.phase === 'running') help.send('roundStarted');
   }
 
   private drawBanner(): void {
@@ -348,6 +371,7 @@ export class HudScene extends Phaser.Scene {
     if (this.blocked() || this.pressed) return;
     if (pointer.worldX >= 1360 || pointer.worldY < 100) return;
     if (this.overMark(pointer.worldX, pointer.worldY)) return;
+    if (this.help?.overSkip(pointer.worldX, pointer.worldY)) return;
     if (this.pickedId) {
       this.ghostPoint = { x: pointer.worldX, y: pointer.worldY, dragging: false };
       this.registry.set('rangeUid', 0);

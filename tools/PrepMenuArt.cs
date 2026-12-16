@@ -23,19 +23,20 @@ public static class PrepMenuArt {
       }
     }
 
-    CutButton(sourceDir, art, pub, "btn-play.jpg", "btn_play.png");
-    CutButton(sourceDir, art, pub, "btn-continue.jpg", "btn_continue.png");
-    CutButton(sourceDir, art, pub, "btn-home.jpg", "btn_home.png");
-    CutButton(sourceDir, art, pub, "btn-settings.jpg", "btn_settings.png");
-    CutButton(sourceDir, art, pub, "btn-easy.jpg", "btn_easy.png");
-    CutButton(sourceDir, art, pub, "btn-normal.jpg", "btn_normal.png");
-    CutButton(sourceDir, art, pub, "btn-back.jpg", "btn_back.png");
-    CutButton(sourceDir, art, pub, "btn-meadow.jpg", "btn_meadow.png");
-    CutButton(sourceDir, art, pub, "star-on.jpg", "star_on.png");
-    CutButton(sourceDir, art, pub, "star-off.jpg", "star_off.png");
+    CutButton(sourceDir, art, pub, "btn-play.jpg", "btn_play.png", 442);
+    CutButton(sourceDir, art, pub, "btn-continue.jpg", "btn_continue.png", 260);
+    CutButton(sourceDir, art, pub, "btn-home.jpg", "btn_home.png", 234);
+    CutButton(sourceDir, art, pub, "btn-settings.jpg", "btn_settings.png", 234);
+    CutButton(sourceDir, art, pub, "btn-easy.jpg", "btn_easy.png", 494);
+    CutButton(sourceDir, art, pub, "btn-normal.jpg", "btn_normal.png", 325);
+    CutButton(sourceDir, art, pub, "btn-back.jpg", "btn_back.png", 234);
+    CutButton(sourceDir, art, pub, "btn-meadow.jpg", "btn_meadow.png", 468);
+    CutButton(sourceDir, art, pub, "star-on.jpg", "star_on.png", 144);
+    CutButton(sourceDir, art, pub, "star-off.jpg", "star_off.png", 144);
   }
 
-  static void CutButton(string sourceDir, string art, string pub, string file, string shipped) {
+  /// maxHeight = 1.3 x the tallest height the game draws this picture at (1600x1200 world units); never upscaled.
+  static void CutButton(string sourceDir, string art, string pub, string file, string shipped, int maxHeight) {
     string input = Path.Combine(sourceDir, file);
     Keep(input, Path.Combine(art, file));
     string temp = Path.Combine(pub, shipped + ".tmp.png");
@@ -43,8 +44,12 @@ public static class PrepMenuArt {
     using (Bitmap raw = Load(temp))
     using (Bitmap cropped = Crop(raw, 8)) {
       StripFringe(cropped);
-      cropped.Save(Path.Combine(pub, shipped), ImageFormat.Png);
-      Console.WriteLine(shipped + " " + cropped.Width + "x" + cropped.Height);
+      float scale = Math.Min(1f, (float)maxHeight / cropped.Height);
+      using (Bitmap sized = scale < 1f ? Fit(cropped, (int)Math.Round(Math.Max(cropped.Width, cropped.Height) * scale)) : (Bitmap)cropped.Clone()) {
+        if (scale < 1f) StripFringe(sized);
+        sized.Save(Path.Combine(pub, shipped), ImageFormat.Png);
+        Console.WriteLine(shipped + " " + sized.Width + "x" + sized.Height);
+      }
     }
     File.Delete(temp);
   }

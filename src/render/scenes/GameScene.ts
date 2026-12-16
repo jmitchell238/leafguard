@@ -77,6 +77,7 @@ export class GameScene extends Phaser.Scene {
     if (this.world.events.some((event) => event.type === 'victory')) {
       const previous = next.stars[this.world.map.id] ?? { easy: false, normal: false };
       next.stars[this.world.map.id] = { ...previous, [this.world.difficultyId]: true };
+      next.tutorialDone = true;
     }
     this.registry.set('save', next);
     askToPersist();

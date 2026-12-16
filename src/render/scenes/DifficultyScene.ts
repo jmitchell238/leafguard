@@ -13,8 +13,8 @@ export class DifficultyScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#f3d7a4');
     this.add.image(800, 600, 'ui/title_meadow').setDisplaySize(1600, 1200);
     const data = loadGameData();
-    this.choice('easy', 430, 520, 380, 'ui/btn_easy', data.difficulties.find((entry) => entry.id === 'easy')?.lives ?? 200);
-    this.choice('normal', 1160, 560, 250, 'ui/btn_normal', data.difficulties.find((entry) => entry.id === 'normal')?.lives ?? 150);
+    this.choice('easy', 990, 330, 300, 'ui/btn_easy', data.difficulties.find((entry) => entry.id === 'easy')?.lives ?? 200);
+    this.choice('normal', 990, 780, 200, 'ui/btn_normal', data.difficulties.find((entry) => entry.id === 'normal')?.lives ?? 150);
     const back = pictureSign(this, 140, 1040, 180, 'ui/btn_back', () => this.scene.start('Map'));
     back.setFlipX(true);
   }
@@ -28,13 +28,26 @@ export class DifficultyScene extends Phaser.Scene {
     const save = this.registry.get('save') as SaveData | undefined;
     const flags = save?.stars.meadow;
     const earned = id === 'easy' ? Boolean(flags?.easy) : Boolean(flags?.normal);
-    if (earned) {
-      this.add.image(x, y - height / 2 - 70, 'ui/star_on').setDisplaySize(90, 90);
-    }
-    this.add.text(x, y + height / 2 + 36, String(hearts), {
+    // Hearts plate and star sit to the right of the sign, so nothing covers the treehouse.
+    const px = 1360;
+    const plateY = y - 115;
+    const plate = this.add.graphics();
+    plate.fillStyle(0xfff8e8, 1);
+    plate.fillRoundedRect(px - 110, plateY, 220, 90, 28);
+    plate.lineStyle(4, 0x6b3e1f, 1);
+    plate.strokeRoundedRect(px - 110, plateY, 220, 90, 28);
+    const heart = this.add.graphics();
+    const hx = px - 98;
+    const hy = plateY + 8;
+    heart.fillStyle(0xe53935, 1);
+    heart.fillCircle(hx + 28, hy + 28, 16);
+    heart.fillCircle(hx + 52, hy + 28, 16);
+    heart.fillTriangle(hx + 14, hy + 34, hx + 66, hy + 34, hx + 40, hy + 68);
+    this.add.text(px + 92, plateY + 45, String(hearts), {
       fontFamily: 'Arial, sans-serif',
-      fontSize: '42px',
-      color: '#6b3e1f',
-    }).setOrigin(0.5);
+      fontSize: '48px',
+      color: '#24501a',
+    }).setOrigin(1, 0.5);
+    this.add.image(px, plateY + 90 + 75, earned ? 'ui/star_on' : 'ui/star_off').setDisplaySize(110, 110);
   }
 }

@@ -66,9 +66,13 @@ function drawBlockers(scene: Phaser.Scene, map: MapDef): void {
       rock.setDisplaySize(Math.max(box.w, 180), Math.max(box.h * 3, 120));
       rock.setDepth(1);
     } else {
-      const tree = scene.add.image(cx, cy - 30, sceneryFrame('tree'));
-      const wide = Math.max(box.w, box.h) * 1.7;
-      tree.setDisplaySize(wide, wide);
+      // Square sprite with its trunk on the blocker's bottom edge, so it never stands on the path.
+      // The crown may tuck a little under the counter bar, which is drawn on top.
+      const bottom = Math.max(...blocker.polygon.map((point) => point[1]));
+      const size = Math.min(Math.max(box.w, box.h) * 1.5, bottom - 40);
+      const tree = scene.add.image(cx, bottom, sceneryFrame('tree'));
+      tree.setOrigin(0.5, 1);
+      tree.setDisplaySize(size, size);
       tree.setDepth(1);
     }
   }

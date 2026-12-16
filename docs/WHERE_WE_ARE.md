@@ -14,7 +14,7 @@ The public address is https://jmitchell238.github.io/leafguard/ once GitHub Page
 
 ## What is built
 
-Steps 0.1 through 4.6 are done. Tests: 82 passing. The simulation does not import Phaser, the page, or the clock.
+Steps 0.1 through 4.6 are done, and the code half of 4.7 is in. Tests: 89 passing. The simulation does not import Phaser, the page, or the clock.
 
 | Piece | Where | What it does now |
 |---|---|---|
@@ -24,14 +24,15 @@ Steps 0.1 through 4.6 are done. Tests: 82 passing. The simulation does not impor
 | Game data | `data/`, `src/data/` | Five friends, eight gloops, 40 rounds, Easy and Normal, the meadow. |
 | Simulation | `src/sim/` | Path, rounds, leaks, layers, placement, targeting, shots, upgrades, sell, economy, win and lose. |
 | Shop and play | `src/render/scenes/HudScene.ts` | Buy and place friends. One button is Play, then Fast. |
-| Selected friend | `src/render/ui/UpgradePanel.ts` | Range, target, three upgrade paths, sell. Back returns to the shop. |
+| Selected friend | `src/render/ui/UpgradePanel.ts`, `src/render/ui/icons.ts` | Range, target, three upgrade paths, sell, each with a picture and a seed price. Back returns to the shop. |
+| First-time help | `src/render/ui/helpSteps.ts`, `src/render/ui/HelpHand.ts` | On a fresh round 1 a hand points at the first card, a spot, then Play. A big X skips it. Gone after a skip or the first win. |
 | Saves and settings | `src/save/`, `src/render/scenes/SettingsScene.ts` | IndexedDB, with localStorage if that fails. Stars and one autosave. |
 | Sound | `src/audio/audio.ts` | Effect tones only. The held music notes were removed because they were a hum. |
 | Painted art | `public/assets/`, `art/paint/`, `art/ui/` | Friends, gloops, shots, scenery, and the title, map, and difficulty signs. |
 
 ## What is next
 
-The only open build step is **4.7**, bead `lg-gj5.24`: first-time help, version 0.1.0, and a full Easy game on James's iPad with Anakin. Do not tag `v0.1.0` until that playtest happens. Phases 5 through 10 stay deferred. Do not start them unless James says so.
+The only open build step is **4.7**, bead `lg-gj5.24`. The help hand, picture-first upgrade panel, version 0.1.0 on the Parent screen, and smaller menu art are done. What is left is a full Easy game on James's iPad with Anakin. Do not tag `v0.1.0` until that playtest happens. Phases 5 through 10 stay deferred. Do not start them unless James says so.
 
 `bd show lg-gj5` is the 0.1.0 release. `bd ready` is the next open step.
 

@@ -31,7 +31,7 @@ export class ParentScene extends Phaser.Scene {
       this.holdStart = 0;
     });
 
-    this.add.text(800, 560, 'Leafguard 0.0.0', {
+    this.add.text(800, 560, `Leafguard ${__APP_VERSION__}`, {
       fontFamily: 'Arial, sans-serif',
       fontSize: '36px',
       color: '#24501a',

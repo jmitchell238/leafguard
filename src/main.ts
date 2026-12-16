@@ -19,6 +19,7 @@ const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   parent: 'game',
   backgroundColor: '#CDE8B0',
+  banner: false,
   scale: fitScale(),
   scene: [
     PreloadScene,
