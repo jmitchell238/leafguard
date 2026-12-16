@@ -14,7 +14,7 @@ The public address is https://jmitchell238.github.io/leafguard/ once GitHub Page
 
 ## What is built
 
-Steps 0.1 through 4.6 are done, and the code half of 4.7 is in. Tests: 89 passing. The simulation does not import Phaser, the page, or the clock.
+Steps 0.1 through 4.6 are done, and the code half of 4.7 is in. Tests: 100 passing. The simulation does not import Phaser, the page, or the clock.
 
 | Piece | Where | What it does now |
 |---|---|---|
@@ -38,11 +38,11 @@ The only open build step is **4.7**, bead `lg-gj5.24`. The help hand, picture-fi
 
 ## What is still rough
 
-- Pause, victory, defeat, and the in-game shop cards are still flat plates and simple shapes.
-- Friends and gloops have one painted frame each. No idle loop, no attack frames, no upgrade looks.
-- There is no music loop.
-- The iPad playtest in step 4.6 (60 fps through round 39) has not been done.
-- GitHub Pages is not turned on.
+- Every look is painted now: the meadow is dressed from a generated kit (`src/render/map/`, ADR 0017), the HUD, shop, upgrade panel, pause, victory, and defeat use painted wood and parchment, and the 8 gloops have 4 painted looks each. Painted art may be generated (ADR 0018); sources are in `art/gen/`.
+- Friends still have one picture each. Upgrades do not change how a friend looks yet.
+- The gloop story (runaway fruit jellies after the treehouse pantry's honey and jam) is agreed but not yet written into `docs/GAME_SPEC.md`.
+- James chose short levels across several maps (option B): 4 maps of 10 rounds each, unlocked in order, with per-map starting seeds he approves first. Not started.
+- There is no music loop. The iPad playtest has not been done. GitHub Pages is not turned on.
 
 ## How a change moves
 

@@ -4,6 +4,7 @@ import {
   PANEL_HEADER,
   PAUSE_BOX,
   PLAY_BOX,
+  ROUND_BOX,
   SELL_BOX,
   TARGET_BOX,
   interactiveBoxes,
@@ -41,4 +42,9 @@ test('shop cards sit in the right strip and do not overlap each other', () => {
     const next = cards[i + 1]!;
     expect(here.y + here.h).toBeLessThanOrEqual(next.y);
   }
+});
+
+test('the round tag sits left of the pause button and inside the shop strip', () => {
+  expect(ROUND_BOX.x).toBeGreaterThanOrEqual(1360 - 8);
+  expect(ROUND_BOX.x + ROUND_BOX.w).toBeLessThanOrEqual(PAUSE_BOX.x);
 });

@@ -2,6 +2,10 @@ import Phaser from 'phaser';
 import { audioBus } from '../../audio/audio';
 import type { Settings } from '../../save/types';
 import { friendFrame } from '../art';
+import { SEED_KEY, glyphKey } from '../ui/icons';
+import type { Glyph } from '../ui/icons';
+import { contentOf, inkText, roundButton, slice, woodText } from '../ui/menu';
+import { centerGroup, centerOf, insetRect, opticalY, stackTops } from '../ui/place';
 import { MOD_SNEAKY } from '../../sim/pools';
 import { canPlace } from '../../sim/systems/commands';
 import { priceOf } from '../../sim/systems/economy';
@@ -22,17 +26,24 @@ import { helpStartStep } from '../ui/helpSteps';
 import type { SaveData } from '../../save/types';
 
 const DRAG_START = 36;
-const CREAM = 0xfff8e8;
-const GREEN = 0x2e7d32;
-const GOLD = 0xf4c430;
+/** Counter planks across the top-left: icon and number sit on the middle of the plank's wooden body. */
+const PLANK = { y: 6, w: 300, h: 92 };
+const PLANK_X = [14, 324] as const;
+const COUNTER_ICON = 54;
+const COUNTER_TEXT = 54;
 
 interface Card {
   id: string;
   root: Phaser.GameObjects.Container;
-  plate: Phaser.GameObjects.Graphics;
+  frame: Phaser.GameObjects.NineSlice;
+  face: Phaser.GameObjects.Image;
+  glow: Phaser.GameObjects.NineSlice;
   price: Phaser.GameObjects.Text;
+  acorn: Phaser.GameObjects.Image;
+  shownPrice: string;
   baseX: number;
   shake: number;
+  poor: boolean | null;
 }
 
 interface Ghost {
@@ -49,8 +60,10 @@ export class HudScene extends Phaser.Scene {
   private heartsText!: Phaser.GameObjects.Text;
   private heartsRoot!: Phaser.GameObjects.Container;
   private roundText!: Phaser.GameObjects.Text;
-  private playPlate!: Phaser.GameObjects.Graphics;
-  private playMark!: Phaser.GameObjects.Graphics;
+  private playDisc!: Phaser.GameObjects.Image;
+  private playMark!: Phaser.GameObjects.Image;
+  private playLook = '';
+  private hintBox = { x: 20, y: 112 };
   private pickedId: string | null = null;
   private pressed: { id: string; x: number; y: number } | null = null;
   private ghostPoint: Ghost | null = null;
@@ -65,7 +78,7 @@ export class HudScene extends Phaser.Scene {
   private playRoot!: Phaser.GameObjects.Container;
   private pauseRoot!: Phaser.GameObjects.Container;
   private backRoot!: Phaser.GameObjects.Container;
-  private hintPlate!: Phaser.GameObjects.Graphics;
+  private hintPlate!: Phaser.GameObjects.NineSlice;
   private hintText!: Phaser.GameObjects.Text;
   private help: HelpHand | null = null;
 
@@ -132,22 +145,15 @@ export class HudScene extends Phaser.Scene {
   }
 
   private drawBanner(): void {
-    const banner = this.add.graphics();
-    banner.fillStyle(CREAM, 0.92);
-    banner.fillRoundedRect(12, 8, 700, 94, 24);
-    banner.lineStyle(6, GREEN, 1);
-    banner.strokeRoundedRect(12, 8, 700, 94, 24);
-    banner.setDepth(12);
+    for (const x of PLANK_X) slice(this, 'plank', x, PLANK.y, PLANK.w, PLANK.h).setDepth(12);
   }
 
   private drawHint(): void {
-    this.hintPlate = this.add.graphics().setDepth(15);
-    this.hintText = this.add.text(40, 128, '', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '28px',
-      color: '#24501a',
-      wordWrap: { width: 1000 },
-    }).setDepth(16);
+    this.hintPlate = slice(this, 'parchment', this.hintBox.x, this.hintBox.y, 400, 72).setDepth(15).setVisible(false);
+    this.hintText = this.add
+      .text(0, 0, '', inkText(26, { wordWrap: { width: 1000 }, align: 'center' }))
+      .setOrigin(0.5)
+      .setDepth(16);
   }
 
   private refreshHint(): void {
@@ -164,94 +170,94 @@ export class HudScene extends Phaser.Scene {
       }
     }
     this.hintText.setText(line);
-    this.hintPlate.clear();
+    this.hintPlate.setVisible(line !== '');
     if (!line) return;
-    this.hintPlate.fillStyle(CREAM, 0.95);
-    this.hintPlate.fillRoundedRect(20, 112, 1080, 88, 18);
-    this.hintPlate.lineStyle(4, GREEN, 1);
-    this.hintPlate.strokeRoundedRect(20, 112, 1080, 88, 18);
+    const w = Math.max(200, this.hintText.width + 64);
+    const h = Math.max(72, this.hintText.height + 44);
+    this.hintPlate.setSize(w, h);
+    const body = contentOf('parchment', w, h);
+    const c = centerOf(body);
+    this.hintText.setPosition(this.hintBox.x + c.x, this.hintBox.y + c.y + opticalY(26));
   }
 
   private drawShopFrame(): void {
-    const frame = this.add.graphics();
-    frame.fillStyle(0xf3ead2, 0.96);
-    frame.fillRect(1360, 0, 240, 1200);
-    frame.lineStyle(8, 0x6b4428, 1);
-    frame.lineBetween(1360, 0, 1360, 1200);
-    frame.setDepth(12);
+    // Wider than the strip and pushed off the right, top and bottom so only the left rim shows.
+    slice(this, 'board', 1346, -60, 300, 1320).setDepth(12);
   }
 
   private drawCounters(): void {
-    const seedsIcon = this.add.graphics().setDepth(14);
-    seedsIcon.fillStyle(0x8d6e63, 1);
-    seedsIcon.fillEllipse(SEEDS_BOX.x + 36, SEEDS_BOX.y + 40, 44, 36);
-    seedsIcon.fillStyle(0x6d4c41, 1);
-    seedsIcon.fillEllipse(SEEDS_BOX.x + 36, SEEDS_BOX.y + 28, 28, 16);
-    this.seedsText = this.add.text(SEEDS_BOX.x + 70, SEEDS_BOX.y + 40, '', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '48px',
-      color: '#24501a',
-    }).setOrigin(0, 0.5).setDepth(15);
+    const body = contentOf('plank', PLANK.w, PLANK.h);
+    const cy = PLANK.y + centerOf(body).y;
+    const pad = 26;
+    const iconX = (plank: number): number => plank + body.x + pad + COUNTER_ICON / 2;
+    const textX = (plank: number): number => iconX(plank) + COUNTER_ICON / 2 + 14;
+    const textY = cy + opticalY(COUNTER_TEXT);
 
-    this.heartsRoot = this.add.container(HEARTS_BOX.x, HEARTS_BOX.y).setDepth(14);
-    const heart = this.add.graphics();
-    heart.fillStyle(0xe53935, 1);
-    heart.fillCircle(28, 28, 16);
-    heart.fillCircle(52, 28, 16);
-    heart.fillTriangle(14, 34, 66, 34, 40, 68);
-    this.heartsRoot.add(heart);
-    this.heartsText = this.add.text(78, 40, '', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '48px',
-      color: '#24501a',
-    }).setOrigin(0, 0.5);
+    this.add.image(iconX(PLANK_X[0]), cy, SEED_KEY).setDisplaySize(COUNTER_ICON, COUNTER_ICON).setDepth(14);
+    this.seedsText = this.add.text(textX(PLANK_X[0]), textY, '', woodText(COUNTER_TEXT)).setOrigin(0, 0.5).setDepth(15);
+
+    // The hearts group shakes as one when a heart is lost; it is placed from its own left edge.
+    this.heartsRoot = this.add.container(HEARTS_BOX.x, 0).setDepth(14);
+    const left = PLANK_X[1];
+    const dx = HEARTS_BOX.x;
+    this.heartsRoot.add(this.add.image(iconX(left) - dx, cy, glyphKey('heart')).setDisplaySize(COUNTER_ICON, COUNTER_ICON));
+    this.heartsText = this.add.text(textX(left) - dx, textY, '', woodText(COUNTER_TEXT)).setOrigin(0, 0.5);
     this.heartsRoot.add(this.heartsText);
 
-    this.roundText = this.add.text(ROUND_BOX.x + 8, ROUND_BOX.y + 45, '', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '32px',
-      color: '#3e2723',
-    }).setOrigin(0, 0.5).setDepth(15);
+    slice(this, 'parchment', ROUND_BOX.x, ROUND_BOX.y, ROUND_BOX.w, ROUND_BOX.h).setDepth(14);
+    const tag = centerOf(insetRect(ROUND_BOX.w, ROUND_BOX.h, { l: 6, t: 10, r: 10, b: 7 }));
+    const cx = ROUND_BOX.x + tag.x;
+    const top = ROUND_BOX.y + 10;
+    const rows = stackTops(top, ROUND_BOX.h - 17, [18, 30], 0);
+    this.add.text(cx, rows[0]! + 9 + opticalY(15), 'ROUND', inkText(15, { color: '#8a5a2b' })).setOrigin(0.5).setDepth(15);
+    this.roundText = this.add.text(cx, rows[1]! + 15 + opticalY(26), '', inkText(26)).setOrigin(0.5).setDepth(15);
   }
 
   private drawPause(): void {
-    const plate = this.add.graphics();
-    plate.fillStyle(GREEN, 1);
-    plate.fillRoundedRect(0, 0, PAUSE_BOX.w, PAUSE_BOX.h, 26);
-    plate.fillStyle(CREAM, 1);
-    plate.fillRoundedRect(32, 28, 14, 54, 4);
-    plate.fillRoundedRect(64, 28, 14, 54, 4);
-    const root = this.add.container(PAUSE_BOX.x, PAUSE_BOX.y, plate).setDepth(16);
-    this.pauseRoot = root;
-    const hit = this.add.rectangle(PAUSE_BOX.w / 2, PAUSE_BOX.h / 2, PAUSE_BOX.w, PAUSE_BOX.h, 0xffffff, 0.001);
-    hit.setInteractive({ useHandCursor: false });
-    root.add(hit);
-    hit.on('pointerdown', () => this.pause());
+    const button = roundButton(
+      this,
+      PAUSE_BOX.x + PAUSE_BOX.w / 2,
+      PAUSE_BOX.y + PAUSE_BOX.h / 2,
+      100,
+      'pause',
+      () => this.pause(),
+    );
+    this.pauseRoot = button.root.setDepth(16);
   }
 
   private drawPlay(): void {
-    this.playPlate = this.add.graphics();
-    this.playMark = this.add.graphics();
-    const root = this.add.container(PLAY_BOX.x, PLAY_BOX.y, [this.playPlate, this.playMark]).setDepth(16);
-    this.playRoot = root;
-    const hit = this.add.rectangle(PLAY_BOX.w / 2, PLAY_BOX.h / 2, PLAY_BOX.w, PLAY_BOX.h, 0xffffff, 0.001);
-    hit.setInteractive({ useHandCursor: false });
-    root.add(hit);
-    hit.on('pointerdown', () => this.onPlay());
+    const button = roundButton(
+      this,
+      PLAY_BOX.x + PLAY_BOX.w / 2,
+      PLAY_BOX.y + PLAY_BOX.h / 2,
+      184,
+      'play',
+      () => this.onPlay(),
+    );
+    this.playRoot = button.root.setDepth(16);
+    this.playDisc = button.disc;
+    this.playMark = button.mark;
+  }
+
+  /** Swap the icon and disc tint on the Play button. Only touches the pictures when the look changes. */
+  private lookPlay(glyph: Glyph, discTint: number): void {
+    const look = `${glyph}/${discTint}`;
+    if (look === this.playLook) return;
+    this.playLook = look;
+    this.playMark.setTexture(glyphKey(glyph));
+    this.playDisc.setTint(discTint);
   }
 
   private drawBack(): void {
-    const plate = this.add.graphics();
-    plate.fillStyle(CREAM, 1);
-    plate.fillRoundedRect(4, 4, BACK_BOX.w - 8, BACK_BOX.h - 8, 22);
-    plate.lineStyle(6, GREEN, 1);
-    plate.strokeRoundedRect(4, 4, BACK_BOX.w - 8, BACK_BOX.h - 8, 22);
-    const leaf = this.add.image(52, BACK_BOX.h / 2, 'ui/btn_back').setDisplaySize(84, 84).setFlipX(true);
-    const label = this.add.text(100, BACK_BOX.h / 2, 'Back', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '40px',
-      color: '#6b3e1f',
-    }).setOrigin(0, 0.5);
+    const plate = slice(this, 'plank', 2, 2, BACK_BOX.w - 4, BACK_BOX.h - 4);
+    const body = contentOf('plank', BACK_BOX.w - 4, BACK_BOX.h - 4);
+    const c = centerOf(body);
+    const cy = 2 + c.y;
+    const label = this.add.text(0, cy + opticalY(40), 'Back', woodText(40)).setOrigin(0, 0.5);
+    const disc = 76;
+    const [discX, labelX] = centerGroup([disc, label.width], 14, 2 + c.x);
+    const leaf = this.add.image(discX! + disc / 2, cy, 'ui/btn_back').setDisplaySize(disc, disc).setFlipX(true);
+    label.setX(labelX!);
     const hit = this.add.rectangle(BACK_BOX.w / 2, BACK_BOX.h / 2, BACK_BOX.w, BACK_BOX.h, 0xffffff, 0.001);
     hit.setInteractive({ useHandCursor: false });
     hit.on('pointerdown', () => {
@@ -265,58 +271,42 @@ export class HudScene extends Phaser.Scene {
     const towers = this.world.source.towers.slice(0, 5);
     towers.forEach((tower, index) => {
       const box = shopCardBox(index);
-      const plate = this.add.graphics();
-      const face = this.add.image(72, box.h / 2, friendFrame(tower.id, 'base', 'idle', 0));
-      face.setDisplaySize(118, 118);
-      const price = this.add.text(128, box.h / 2, '', {
-        fontFamily: 'Arial, sans-serif',
-        fontSize: '40px',
-        color: '#24501a',
-      }).setOrigin(0, 0.5);
+      // A tinted copy of the frame, a little bigger, behind the card: the gold "picked" glow.
+      const glow = slice(this, 'frame', -10, -10, box.w + 20, box.h + 20).setTint(0xffd24a).setVisible(false);
+      const frame = slice(this, 'frame', 0, 0, box.w, box.h);
+      const open = contentOf('frame', box.w, box.h);
+      const faceSize = 80;
+      const rowH = 26;
+      const [faceTop, rowTop] = stackTops(open.y, open.h, [faceSize, rowH], 2);
+      const cx = open.x + open.w / 2;
+      const face = this.add.image(cx, faceTop! + faceSize / 2, friendFrame(tower.id, 'base', 'idle', 0));
+      face.setDisplaySize(faceSize, faceSize);
+      const acorn = this.add.image(0, rowTop! + rowH / 2, SEED_KEY).setDisplaySize(28, 28);
+      const price = this.add.text(0, rowTop! + rowH / 2 + opticalY(30), '', inkText(30)).setOrigin(0, 0.5);
       const hit = this.add.rectangle(box.w / 2, box.h / 2, box.w, box.h, 0xffffff, 0.001);
       hit.setInteractive({ useHandCursor: false });
-      const root = this.add.container(box.x, box.y, [plate, face, price, hit]).setDepth(16);
+      const root = this.add.container(box.x, box.y, [glow, frame, face, acorn, price, hit]).setDepth(16);
       hit.on('pointerdown', (pointer: Phaser.Input.Pointer) => this.pressCard(tower.id, pointer));
-      this.cards.push({ id: tower.id, root, plate, price, baseX: box.x, shake: 0 });
+      this.cards.push({ id: tower.id, root, frame, face, glow, price, acorn, shownPrice: '', baseX: box.x, shake: 0, poor: null });
     });
   }
 
   private drawGhost(): void {
     this.ghostRange = this.add.graphics().setDepth(18);
     this.ghostImage = this.add.image(0, 0, friendFrame('acorn_squirrel', 'base', 'idle', 0)).setDepth(19).setVisible(false);
-    this.checkRoot = this.mark(0x43a047, true);
-    this.cancelRoot = this.mark(0xe53935, false);
+    this.checkRoot = this.mark(true);
+    this.cancelRoot = this.mark(false);
     this.checkRoot.setVisible(false);
     this.cancelRoot.setVisible(false);
   }
 
-  private mark(color: number, check: boolean): Phaser.GameObjects.Container {
-    const plate = this.add.graphics();
-    plate.fillStyle(color, 1);
-    plate.fillCircle(CONFIRM_SIZE / 2, CONFIRM_SIZE / 2, CONFIRM_SIZE / 2 - 4);
-    plate.lineStyle(8, 0xffffff, 1);
-    if (check) {
-      plate.beginPath();
-      plate.moveTo(28, 56);
-      plate.lineTo(48, 76);
-      plate.lineTo(84, 34);
-      plate.strokePath();
-    } else {
-      plate.beginPath();
-      plate.moveTo(32, 32);
-      plate.lineTo(78, 78);
-      plate.moveTo(78, 32);
-      plate.lineTo(32, 78);
-      plate.strokePath();
-    }
-    const hit = this.add.rectangle(CONFIRM_SIZE / 2, CONFIRM_SIZE / 2, CONFIRM_SIZE, CONFIRM_SIZE, 0xffffff, 0.001);
-    hit.setInteractive({ useHandCursor: false });
-    const root = this.add.container(0, 0, [plate, hit]).setDepth(22);
-    root.setSize(CONFIRM_SIZE, CONFIRM_SIZE);
-    hit.on('pointerdown', () => {
+  private mark(check: boolean): Phaser.GameObjects.Container {
+    const button = roundButton(this, CONFIRM_SIZE / 2, CONFIRM_SIZE / 2, CONFIRM_SIZE, check ? 'check' : 'cross', () => {
       if (check) this.confirmGhost();
       else this.clearPick();
     });
+    const root = button.root.setDepth(22);
+    root.setSize(CONFIRM_SIZE, CONFIRM_SIZE);
     return root;
   }
 
@@ -440,36 +430,35 @@ export class HudScene extends Phaser.Scene {
 
   private refreshCards(): void {
     for (const card of this.cards) {
-      const price = this.priceOf(card.id);
-      card.price.setText(String(price));
-      const poor = this.world.seeds < price;
-      card.root.setAlpha(poor ? 0.4 : 1);
-      card.plate.clear();
-      card.plate.fillStyle(CREAM, 1);
-      card.plate.fillRoundedRect(4, 4, 202, 142, 22);
-      const picked = card.id === this.pickedId;
-      card.plate.lineStyle(picked ? 10 : 6, picked ? GOLD : GREEN, 1);
-      card.plate.strokeRoundedRect(4, 4, 202, 142, 22);
+      const price = String(this.priceOf(card.id));
+      if (price !== card.shownPrice) {
+        card.shownPrice = price;
+        card.price.setText(price);
+        // Acorn and price are one group, centered in the card's parchment opening.
+        const open = contentOf('frame', card.frame.width, card.frame.height);
+        const [acornX, priceX] = centerGroup([28, card.price.width], 8, open.x + open.w / 2);
+        card.acorn.setX(acornX! + 14);
+        card.price.setX(priceX!);
+      }
+      const poor = this.world.seeds < this.priceOf(card.id);
+      if (poor !== card.poor) {
+        card.poor = poor;
+        card.root.setAlpha(poor ? 0.72 : 1);
+        card.frame.setTint(poor ? 0x9a9a9a : 0xffffff);
+        card.face.setTint(poor ? 0x777777 : 0xffffff);
+        card.acorn.setTint(poor ? 0x9a9a9a : 0xffffff);
+      }
+      card.glow.setVisible(card.id === this.pickedId);
     }
   }
 
   private refreshPlay(): void {
     const running = this.world.phase === 'running';
     const over = this.world.phase === 'victory' || this.world.phase === 'defeat';
-    this.playPlate.clear();
-    this.playPlate.fillStyle(over ? 0x9e9e9e : this.fast && running ? 0xef6c00 : 0x43a047, 1);
-    this.playPlate.fillRoundedRect(8, 8, PLAY_BOX.w - 16, PLAY_BOX.h - 16, 36);
-    this.playMark.clear();
-    this.playMark.fillStyle(0xffffff, 1);
-    if (running && this.fast) {
-      this.playMark.fillTriangle(48, 48, 48, 142, 100, 95);
-      this.playMark.fillTriangle(100, 48, 100, 142, 152, 95);
-    } else if (running) {
-      this.playMark.fillTriangle(58, 48, 58, 142, 118, 95);
-      this.playMark.fillTriangle(112, 48, 112, 142, 168, 95);
-    } else {
-      this.playMark.fillTriangle(70, 42, 70, 148, 150, 95);
-    }
+    if (over) this.lookPlay(running ? 'fastForward' : 'play', 0x9e9e9e);
+    else if (running && this.fast) this.lookPlay('fastForward', 0xffa24a);
+    else if (running) this.lookPlay('fastForward', 0xffffff);
+    else this.lookPlay('play', 0xffffff);
     this.seedsText.setText(String(this.world.seeds));
     this.heartsText.setText(String(this.world.hearts));
     this.roundText.setText(`${this.world.round} / ${this.world.lastRound}`);
@@ -550,11 +539,7 @@ export class HudScene extends Phaser.Scene {
   private floatPops(): void {
     for (const event of this.world.events) {
       if (event.type !== 'enemyPopped') continue;
-      const label = this.add.text(event.x, event.y, `+${event.seeds}`, {
-        fontFamily: 'Arial, sans-serif',
-        fontSize: '36px',
-        color: '#6d4c41',
-      }).setOrigin(0.5).setDepth(20);
+      const label = this.add.text(event.x, event.y, `+${event.seeds}`, woodText(34)).setOrigin(0.5).setDepth(20);
       this.tweens.add({
         targets: label,
         y: event.y - 50,

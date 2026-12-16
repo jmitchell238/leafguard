@@ -3,9 +3,10 @@ import { loadGameData } from '../../data/load';
 import { gameSave } from '../../save/device';
 import { defaultSave, type SaveData } from '../../save/types';
 import { generatePlaceholders } from '../placeholders';
+import { GLYPHS, HAND_KEY, HUD_ART, glyphKey } from '../ui/icons';
 
 /** Packed pictures. Each frame is copied onto its own key so the views can keep asking art.ts for a key. */
-const ATLASES = ['friends', 'gloops', 'fx', 'scenery'] as const;
+const ATLASES = ['friends', 'gloops', 'fx', 'scenery', 'kit'] as const;
 
 /** Loads the painted pictures, fills any missing keys, then opens the meadow. */
 export class PreloadScene extends Phaser.Scene {
@@ -41,6 +42,9 @@ export class PreloadScene extends Phaser.Scene {
     this.load.image('ui/btn_meadow', `${base}assets/ui/btn_meadow.png`);
     this.load.image('ui/star_on', `${base}assets/ui/star_on.png`);
     this.load.image('ui/star_off', `${base}assets/ui/star_off.png`);
+    this.load.image(HAND_KEY, `${base}assets/ui/icons/hand_point.png`);
+    for (const name of GLYPHS) this.load.image(glyphKey(name), `${base}assets/ui/icons/icon_${name}.png`);
+    for (const art of Object.values(HUD_ART)) this.load.image(art.key, `${base}assets/ui/hud/${art.file}`);
   }
 
   async create(): Promise<void> {

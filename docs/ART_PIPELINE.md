@@ -130,11 +130,12 @@ Always check the license on the page when you download. Record every asset in `C
 
 Do not use: anything ripped from games, AI-generated art or sound that imitates a specific game, or assets with unclear or non-commercial-only licenses.
 
-## 9. AI-assisted concepting (optional)
+## 9. AI-generated painted art (approved by James, 2026-12-15)
 
-- Use AI image tools only for **mood boards and rough character ideas**. James picks a direction, then the final art is modeled in Blender by hand (or by James's artist).
-- Prompts describe the original theme in plain words ("friendly storybook squirrel in a garden, warm colors, rounded shapes"). Never name another game, its characters, or an artist.
-- Do not ship raw AI output as final art. Note in `CREDITS.md` if a concept was AI-assisted.
+- James approved shipping AI-generated painted art in the established storybook style (the friends and title art were made this way). See ADR 0018.
+- It is generated with Figma's image generator. Prompts describe the original theme in plain words ("friendly storybook oak tree, warm colors, rounded shapes, transparent background"). Never name another game, its characters, or an artist.
+- Keep the raw generated sheets in `art/gen/` (source, not shipped). Cut them into sprites with a script in `tools/` (for the map kit: `tools/cut-gen-kit.py`), then pack.
+- Record each generated set in `CREDITS.md` as original, AI-generated.
 
 ## 10. Checklist when adding an art asset
 
@@ -153,7 +154,8 @@ James did not have Blender renders yet. The pictures already painted for the mea
 | `friends.png` | each friend's base idle frame 00 |
 | `gloops.png` | each gloop's idle frame 00 |
 | `fx.png` | acorn, quill, honey, snow, clap, and confetti 00–05 |
-| `scenery.png` | grass, dirt, road, tree, pond, rock, treehouse, plus derived bush, pebble_a, pebble_b, patch |
+| `scenery.png` | grass, dirt, road, tree, pond, rock, treehouse, plus derived bush, pebble_a, pebble_b, patch (the pond and treehouse are still used) |
+| `kit.png` | the generated map kit: lawn, footpath strip, 9 trees, 16 props (`kit/<name>`) |
 
 Pages are under 2048. Nothing is rotated. Preload copies each frame onto the same key the views already ask for, then `generatePlaceholders` fills only the keys that are still missing.
 
@@ -168,11 +170,11 @@ Still missing, and still placeholders or drawn shapes until James has the pictur
 
 Repack after changing a source PNG: `powershell.exe -NoProfile -File tools\pack-atlases.ps1`
 
-## 12. Map kit and dresser (ADR 0017)
+## 12. Map kit and dresser (ADR 0017, 0018)
 
-Maps are not single painted images. The board is dressed from the scenery kit:
+Maps are not single painted images. The board is dressed from the kit:
 
 - `src/render/map/dress.ts` is a pure, seeded function: map, baked path, theme, and a "can a friend stand here" check in, a list of placements out (frame, position, scale, flip, rotation, tint, alpha, depth).
-- `src/render/map/themes.ts` holds one theme per map (frames, tints, densities, seed). A new map is its JSON path plus a theme.
-- `src/render/view/board.ts` stamps grass, worn road edge, decor, road, and treehouse into one 2400 x 1800 texture and shows that.
-- `tools/make-kit.py` cuts the derived pieces (bush, pebbles, patch) from `art/paint/`. Run it, then `tools/pack-atlases.ps1`.
+- `src/render/map/themes.ts` holds one theme per map (tree mix, bushes, flowers, seed). A new map is its JSON path plus a theme.
+- `src/render/view/board.ts` tiles the lawn, bends the footpath strip along the baked path with a Rope (dirt band = `trackWidth`, grassy edges overhang), stamps the decor, and bakes everything into one 2400 x 1800 texture.
+- `tools/cut-gen-kit.py` cuts `art/gen/` into `art/paint/kit_*.png` (and makes the lawn and path seamless). Run it, then `tools/pack-atlases.ps1`. `tools/make-kit.py` makes the older derived pieces.

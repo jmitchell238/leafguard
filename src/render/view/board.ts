@@ -2,21 +2,23 @@ import type Phaser from 'phaser';
 import type { MapDef } from '../../data/schema';
 import type { World } from '../../sim/world';
 import { canPlace } from '../../sim/systems/commands';
-import { sceneryFrame } from '../art';
-import { DEPTH_STRIDE, LAYER, dressMap, kitSize, type Decor } from '../map/dress';
+import { kitFrame } from '../art';
+import { DEPTH_STRIDE, LAYER, dressMap, frameKey, kitSize, type Decor } from '../map/dress';
 import { MEADOW_THEME, type MapTheme } from '../map/themes';
 
 /** The board is baked at 1.5 pixels per world unit: crisp on an iPad, one picture to draw. */
 const BAKE = 1.5;
 const BOARD_KEY = 'board/baked';
 const SHADOW_KEY = 'decor/shadow';
+/** Pixels of dirt band in the road picture (the grassy edges are on top of that). */
+const ROAD_DIRT_PX = 128;
 
 /** Maps pick their look here. A new map adds its theme to this table. */
 const THEMES: Record<string, MapTheme> = { meadow: MEADOW_THEME };
 
 /**
  * The meadow, dressed once and baked into one picture.
- * Grass, road, trees, rocks, pebbles and the treehouse are stamped into a single texture,
+ * Grass, road, trees, rocks, flowers and the treehouse are stamped into a single texture,
  * so the iPad draws one image. Gloops and friends are sprites on top.
  */
 export function drawBoard(scene: Phaser.Scene, world: World, map: MapDef): void {
@@ -30,16 +32,13 @@ export function drawBoard(scene: Phaser.Scene, world: World, map: MapDef): void 
   const bake = scene.textures.addDynamicTexture(BOARD_KEY, Math.round(width * k), Math.round(height * k));
   if (!bake) throw new Error('board: could not make the baked board texture');
 
-  // Grass: mirrored copies of one tileable picture, so the repeat is hard to spot.
-  const grassSeed = theme.seed ^ 0x5bd1e995;
+  // Grass: one seamless lawn picture, repeated. Tiny overlap hides seams.
   const cell = theme.grassCell;
   for (let row = 0; row * cell < height; row++) {
     for (let col = 0; col * cell < width; col++) {
-      const bits = hash(col, row, grassSeed);
-      const scale = ((cell + 2) / 512) * k;
-      bake.stamp(sceneryFrame('grass'), undefined, (col + 0.5) * cell * k, (row + 0.5) * cell * k, {
-        scaleX: bits & 1 ? -scale : scale,
-        scaleY: bits & 2 ? -scale : scale,
+      const scale = ((cell + 1.5) / 1024) * k;
+      bake.stamp(kitFrame('grass'), undefined, (col + 0.5) * cell * k, (row + 0.5) * cell * k, {
+        scale,
         originX: 0.5,
         originY: 0.5,
       });
@@ -49,7 +48,7 @@ export function drawBoard(scene: Phaser.Scene, world: World, map: MapDef): void 
   const decor = dressMap({ map, path: world.path, theme, canStand: standCheck(world) });
   const roadDepth = LAYER.road * DEPTH_STRIDE;
   for (const d of decor) if (d.depth < roadDepth) stampDecor(bake, d, k);
-  stampRoad(bake, world, map.trackWidth, theme, k);
+  stampRoad(scene, bake, world, map.trackWidth, k);
   for (const d of decor) if (d.depth >= roadDepth) stampDecor(bake, d, k);
   bake.render();
 
@@ -62,12 +61,6 @@ export function drawBoard(scene: Phaser.Scene, world: World, map: MapDef): void 
   });
 }
 
-function hash(a: number, b: number, seed: number): number {
-  let h = (Math.imul(a + 1, 374761393) + Math.imul(b + 1, 668265263) + seed) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return (h ^ (h >>> 16)) >>> 0;
-}
-
 /** A spot where the smallest friend could stand, ignoring friends already placed. */
 function standCheck(world: World): (x: number, y: number) => boolean {
   const smallest = [...world.towersById.values()].reduce((a, b) => (b.footprint < a.footprint ? b : a));
@@ -76,10 +69,9 @@ function standCheck(world: World): (x: number, y: number) => boolean {
 }
 
 function stampDecor(bake: Phaser.Textures.DynamicTexture, d: Decor, k: number): void {
-  const key = d.frame === 'shadow' ? SHADOW_KEY : sceneryFrame(d.frame);
   const size = kitSize(d.frame);
   const sx = d.scale * k * (d.flipX ? -1 : 1);
-  bake.stamp(key, undefined, d.x * k, d.y * k, {
+  bake.stamp(frameKey(d.frame, SHADOW_KEY), undefined, d.x * k, d.y * k, {
     scaleX: sx,
     scaleY: d.scale * k * d.stretchY,
     rotation: d.rotation,
@@ -91,32 +83,43 @@ function stampDecor(bake: Phaser.Textures.DynamicTexture, d: Decor, k: number): 
   });
 }
 
-/** The road: textured strips laid end to end along the baked path. */
-function stampRoad(bake: Phaser.Textures.DynamicTexture, world: World, width: number, theme: MapTheme, k: number): void {
+/**
+ * The road: the footpath picture bent along the baked path with a Rope.
+ * The strip is cut into pieces as long as the picture, so it never stretches.
+ * The dirt band in the picture is DIRT_PX pixels tall and becomes trackWidth world units.
+ */
+function stampRoad(scene: Phaser.Scene, bake: Phaser.Textures.DynamicTexture, world: World, width: number, k: number): void {
+  const key = kitFrame('road');
+  const picture = scene.textures.getFrame(key);
+  const unit = width / ROAD_DIRT_PX;
+  const pieceLength = picture.width * unit;
   const length = world.path.length;
-  const step = 16;
-  const tile = 0.4;
-  for (let distance = 0; distance <= length; distance += step) {
-    const here = world.path.pointAt(distance);
-    const next = world.path.pointAt(Math.min(length, distance + step));
-    const span = Math.hypot(next[0] - here[0], next[1] - here[1]) + 8;
-    bake.repeat(
-      sceneryFrame('road'),
-      undefined,
-      ((here[0] + next[0]) / 2) * k,
-      ((here[1] + next[1]) / 2) * k,
-      Math.max(span, 8) * k,
-      width * k,
-      {
-        rotation: Math.atan2(next[1] - here[1], next[0] - here[0]),
-        originX: 0.5,
-        originY: 0.5,
-        tint: theme.roadTint,
-        tileScaleX: tile * k,
-        tileScaleY: tile * k,
-        tilePositionX: distance / tile,
-      },
-    );
+  const sampleStep = 6;
+  const tail = world.path.pointAt(length);
+  const before = world.path.pointAt(Math.max(0, length - 4));
+  const tx = tail[0] - before[0];
+  const ty = tail[1] - before[1];
+  const tl = Math.hypot(tx, ty) || 1;
+  const at = (distance: number): { x: number; y: number } => {
+    if (distance <= length) {
+      const p = world.path.pointAt(distance);
+      return { x: p[0], y: p[1] };
+    }
+    const extra = distance - length;
+    return { x: tail[0] + (tx / tl) * extra, y: tail[1] + (ty / tl) * extra };
+  };
+  for (let start = 0; start < length; start += pieceLength) {
+    const count = Math.max(2, Math.round(pieceLength / sampleStep) + 1);
+    const points: { x: number; y: number }[] = [];
+    for (let i = 0; i < count; i++) {
+      const p = at(start + (i / (count - 1)) * pieceLength);
+      points.push({ x: p.x / unit, y: p.y / unit });
+    }
+    const rope = scene.add.rope(0, 0, key, undefined, points);
+    rope.setScale(unit * k);
+    bake.draw(rope);
+    bake.render();
+    rope.destroy();
   }
 }
 

@@ -1,10 +1,11 @@
 import type Phaser from 'phaser';
 import type { TargetMode, UpgradeDef } from '../../data/schema';
+import { gloopFrame, projectileFrame } from '../art';
+import type { Margins } from './place';
 
 /** Pictures for the three upgrade paths. Chosen by what the upgrade changes. */
 export type UpgradeIconKind = 'power' | 'fast' | 'range' | 'more' | 'burst' | 'slow' | 'eye' | 'star';
 
-type Gfx = Phaser.GameObjects.Graphics;
 
 /**
  * Which picture an upgrade gets. Order matters: the first rule that matches wins,
@@ -21,205 +22,156 @@ export function upgradeIconKind(effects: readonly Pick<UpgradeDef['effects'][num
   return 'power';
 }
 
-const GOLD = 0xf4c430;
-const GREEN = 0x2e7d32;
-const BROWN = 0x8d6e63;
-const DARK_BROWN = 0x6d4c41;
 
-/** The same seed the top counter uses (HudScene draws it the same way), at (x, y). */
-export function drawSeedIcon(g: Gfx, x: number, y: number, scale = 1): void {
-  g.fillStyle(BROWN, 1);
-  g.fillEllipse(x, y, 44 * scale, 36 * scale);
-  g.fillStyle(DARK_BROWN, 1);
-  g.fillEllipse(x, y - 12 * scale, 28 * scale, 16 * scale);
+/** Painted icon keys (cream face, brown outline). Loaded by PreloadScene from public/assets/ui/icons/. */
+export const GLYPHS = [
+  'play',
+  'fastForward',
+  'pause',
+  'home',
+  'gear',
+  'restart',
+  'check',
+  'cross',
+  'lock',
+  'magnifier',
+  'target',
+  'arrowRight',
+  'arrowLeft',
+  'basket',
+  'heart',
+  'acorn',
+] as const;
+export type Glyph = (typeof GLYPHS)[number];
+
+export function glyphKey(name: Glyph): string {
+  return `ui/icon_${name}`;
 }
 
-function star(g: Gfx, cx: number, cy: number, outer: number, inner: number): void {
-  const points: { x: number; y: number }[] = [];
-  for (let n = 0; n < 10; n++) {
-    const r = n % 2 === 0 ? outer : inner;
-    const a = -Math.PI / 2 + (n * Math.PI) / 5;
-    points.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
-  }
-  for (let n = 0; n < 10; n++) {
-    const a = points[n]!;
-    const b = points[(n + 1) % 10]!;
-    g.fillTriangle(cx, cy, a.x, a.y, b.x, b.y);
-  }
+/** The seed picture used everywhere (counters, prices, sell): the painted acorn icon. */
+export const SEED_KEY = glyphKey('acorn');
+
+export const HAND_KEY = 'ui/hand_point';
+/** Pointing hand, 420 x 246 px. The fingertip is at this fraction of its width and height (read from the alpha mask). */
+export const HAND_TIP = { x: 0.998, y: 0.1721, ratio: 246 / 420 } as const;
+
+export interface HudPiece {
+  key: string;
+  file: string;
+  /** Nine-slice insets in picture pixels: left, right, top, bottom. Leafy corners sit inside them. 0 = not sliced. */
+  slice: readonly [number, number, number, number];
+  /** Margins of the part where text and pictures go. */
+  content: Margins;
 }
 
-function acorn(g: Gfx, cx: number, cy: number, r: number): void {
-  g.fillStyle(BROWN, 1);
-  g.fillEllipse(cx, cy + r * 0.2, r * 1.5, r * 1.7);
-  g.fillStyle(DARK_BROWN, 1);
-  g.fillEllipse(cx, cy - r * 0.45, r * 1.7, r * 0.9);
-  g.fillRect(cx - r * 0.1, cy - r * 1.05, r * 0.2, r * 0.35);
+const NONE = [0, 0, 0, 0] as const;
+const NO_MARGIN: Margins = { l: 0, t: 0, r: 0, b: 0 };
+
+/** Painted wood and parchment, cut from art/gen/ui_wood.png by tools/cut-hud-art.py (insets measured from the art). */
+export const HUD_ART = {
+  board: { key: 'ui/hud_board', file: 'board.png', slice: [48, 48, 48, 48], content: { l: 24, t: 24, r: 24, b: 24 } },
+  plank: { key: 'ui/hud_plank', file: 'plank.png', slice: [52, 52, 40, 46], content: { l: 5, t: 16, r: 6, b: 1 } },
+  parchment: { key: 'ui/hud_parchment', file: 'parchment.png', slice: [34, 36, 34, 36], content: { l: 6, t: 10, r: 10, b: 7 } },
+  frame: { key: 'ui/hud_frame', file: 'frame.png', slice: [38, 38, 38, 38], content: { l: 28, t: 30, r: 25, b: 23 } },
+  discBig: { key: 'ui/hud_disc_big', file: 'disc_big.png', slice: NONE, content: NO_MARGIN },
+  discSmall: { key: 'ui/hud_disc_small', file: 'disc_small.png', slice: NONE, content: NO_MARGIN },
+} as const satisfies Record<string, HudPiece>;
+export type HudArt = keyof typeof HUD_ART;
+
+/** One picture inside an icon. Positions and sizes are fractions of the icon's width, centred on (0, 0). */
+export interface IconPart {
+  key: string;
+  x: number;
+  y: number;
+  size: number;
 }
 
-/** Draw one upgrade picture centred on (cx, cy), about 2 * r wide. */
-export function drawUpgradeIcon(g: Gfx, kind: UpgradeIconKind, cx: number, cy: number, r: number): void {
+/** Which painted shot goes with the friend's slowing upgrades. */
+function slowShot(projectile: string): string {
+  return projectile === 'chill_ring' || projectile === 'honey' ? projectile : 'honey';
+}
+
+/** Painted shots only fill part of their frame; this scales each so it reads at icon size. */
+function shotSize(projectile: string, fill: number): number {
+  const share: Record<string, number> = { acorn: 0.48, quill: 0.68, clap: 0.56, honey: 0.53, chill_ring: 0.56 };
+  return fill / (share[projectile] ?? 0.55);
+}
+
+/** The pictures that make one upgrade icon. Pure, so it can be tested without Phaser. */
+export function upgradeIconParts(kind: UpgradeIconKind, projectile: string): IconPart[] {
+  const shot = projectileFrame(projectile, 0);
   switch (kind) {
     case 'power':
-      acorn(g, cx, cy + r * 0.1, r * 0.9);
-      g.fillStyle(GOLD, 1);
-      star(g, cx + r * 0.65, cy - r * 0.65, r * 0.4, r * 0.18);
-      break;
-    case 'fast':
-      g.fillStyle(GREEN, 1);
-      g.fillRoundedRect(cx - r, cy - r * 0.55, r * 1.1, r * 0.2, r * 0.1);
-      g.fillRoundedRect(cx - r * 0.7, cy - r * 0.1, r * 0.8, r * 0.2, r * 0.1);
-      g.fillRoundedRect(cx - r, cy + r * 0.35, r * 1.1, r * 0.2, r * 0.1);
-      acorn(g, cx + r * 0.55, cy, r * 0.5);
-      break;
-    case 'range':
-      g.lineStyle(5, GREEN, 1);
-      g.strokeCircle(cx, cy, r);
-      g.lineStyle(4, GREEN, 0.6);
-      g.strokeCircle(cx, cy, r * 0.6);
-      g.fillStyle(BROWN, 1);
-      g.fillCircle(cx, cy, r * 0.22);
-      g.fillStyle(GOLD, 1);
-      g.fillTriangle(cx + r * 0.75, cy - r * 0.75, cx + r * 0.35, cy - r * 0.7, cx + r * 0.7, cy - r * 0.35);
-      break;
-    case 'more': {
-      g.fillStyle(BROWN, 1);
-      const spots: [number, number][] = [
-        [-0.75, -0.2],
-        [-0.38, -0.62],
-        [0, -0.78],
-        [0.38, -0.62],
-        [0.75, -0.2],
+      return [{ key: shot, x: 0, y: 0, size: shotSize(projectile, 0.62) }];
+    case 'more':
+      return [
+        { key: shot, x: -0.2, y: 0.12, size: shotSize(projectile, 0.34) },
+        { key: shot, x: 0.2, y: 0.12, size: shotSize(projectile, 0.34) },
+        { key: shot, x: 0, y: -0.16, size: shotSize(projectile, 0.38) },
       ];
-      for (const [dx, dy] of spots) g.fillCircle(cx + dx * r, cy + dy * r + r * 0.15, r * 0.24);
-      g.fillStyle(GOLD, 1);
-      g.fillCircle(cx, cy + r * 0.6, r * 0.3);
-      break;
-    }
-    case 'burst': {
-      g.fillStyle(GOLD, 1);
-      for (let n = 0; n < 8; n++) {
-        const a = (n * Math.PI) / 4;
-        const left = a - 0.3;
-        const right = a + 0.3;
-        g.fillTriangle(
-          cx + Math.cos(left) * r * 0.6,
-          cy + Math.sin(left) * r * 0.6,
-          cx + Math.cos(right) * r * 0.6,
-          cy + Math.sin(right) * r * 0.6,
-          cx + Math.cos(a) * r,
-          cy + Math.sin(a) * r,
-        );
-      }
-      g.fillCircle(cx, cy, r * 0.65);
-      g.fillStyle(0xff9800, 1);
-      g.fillCircle(cx, cy, r * 0.35);
-      break;
-    }
-    case 'slow':
-      g.fillStyle(0xffb300, 1);
-      g.fillCircle(cx, cy + r * 0.25, r * 0.65);
-      g.fillTriangle(cx - r * 0.55, cy, cx + r * 0.55, cy, cx, cy - r);
-      g.lineStyle(4, 0xffffff, 1);
-      for (let n = 0; n < 3; n++) {
-        const a = (n * Math.PI) / 3;
-        g.lineBetween(
-          cx - Math.cos(a) * r * 0.4,
-          cy + r * 0.25 - Math.sin(a) * r * 0.4,
-          cx + Math.cos(a) * r * 0.4,
-          cy + r * 0.25 + Math.sin(a) * r * 0.4,
-        );
-      }
-      break;
+    case 'burst':
+      return [
+        { key: projectileFrame('clap', 0), x: 0, y: 0, size: shotSize('clap', 0.62) },
+      ];
+    case 'fast':
+      return [{ key: glyphKey('fastForward'), x: 0, y: 0, size: 0.82 }];
+    case 'range':
+      return [{ key: glyphKey('target'), x: 0, y: 0, size: 0.85 }];
     case 'eye':
-      g.fillStyle(0xffffff, 1);
-      g.fillEllipse(cx, cy, r * 2, r * 1.2);
-      g.lineStyle(5, GREEN, 1);
-      g.strokeEllipse(cx, cy, r * 2, r * 1.2);
-      g.fillStyle(GREEN, 1);
-      g.fillCircle(cx, cy, r * 0.42);
-      g.fillStyle(0x1b1b1b, 1);
-      g.fillCircle(cx, cy, r * 0.2);
-      break;
+      return [{ key: glyphKey('magnifier'), x: 0, y: 0, size: 0.85 }];
+    case 'slow':
+      return [{ key: projectileFrame(slowShot(projectile), 0), x: 0, y: 0, size: shotSize(slowShot(projectile), 0.62) }];
     case 'star':
-      g.fillStyle(GOLD, 1);
-      star(g, cx, cy, r, r * 0.45);
-      g.lineStyle(4, 0xb8860b, 1);
-      g.strokeCircle(cx, cy, r * 1.05);
-      break;
+      return [{ key: 'ui/star_on', x: 0, y: 0, size: 1.0 }];
   }
 }
 
-/** A padlock with its top at (x, y). */
-export function drawLockIcon(g: Gfx, x: number, y: number): void {
-  g.lineStyle(5, DARK_BROWN, 1);
-  g.strokeCircle(x + 14, y + 6, 9);
-  g.fillStyle(DARK_BROWN, 1);
-  g.fillRoundedRect(x, y + 6, 28, 24, 5);
-  g.fillStyle(GOLD, 1);
-  g.fillCircle(x + 14, y + 18, 4);
+/** A small pool of images that shows one upgrade icon at a time. */
+export class UpgradeIcon {
+  readonly root: Phaser.GameObjects.Container;
+  private readonly pool: Phaser.GameObjects.Image[] = [];
+  private readonly disc: Phaser.GameObjects.Image;
+
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    private readonly width: number,
+  ) {
+    // A small wood disc keeps pale painted shots (snow, quill, puff) readable on the parchment.
+    this.disc = scene.add.image(0, 0, HUD_ART.discSmall.key).setDisplaySize(width * 0.92, width * 0.92);
+    for (let n = 0; n < 3; n++) this.pool.push(scene.add.image(0, 0, '__DEFAULT').setVisible(false));
+    this.root = scene.add.container(x, y, [this.disc, ...this.pool]);
+  }
+
+  show(kind: UpgradeIconKind, projectile: string): void {
+    const parts = upgradeIconParts(kind, projectile);
+    this.disc.setVisible(parts.some((part) => part.key.startsWith('fx/')));
+    this.pool.forEach((image, n) => {
+      const part = parts[n];
+      if (!part) {
+        image.setVisible(false);
+        return;
+      }
+      image.setTexture(part.key);
+      image.setPosition(part.x * this.width, part.y * this.width);
+      image.setDisplaySize(part.size * this.width, part.size * this.width);
+      image.clearTint();
+      image.setVisible(true);
+    });
+  }
 }
 
-/** One target-mode picture centred on (cx, cy), about 70 wide. */
-export function drawTargetModeIcon(g: Gfx, mode: TargetMode, cx: number, cy: number): void {
-  const arrow = (dir: 1 | -1): void => {
-    g.fillStyle(DARK_BROWN, 1);
-    g.fillRoundedRect(cx - 32, cy - 5, 48, 10, 4);
-    g.fillTriangle(
-      cx + dir * 34,
-      cy,
-      cx + dir * 8,
-      cy - 22,
-      cx + dir * 8,
-      cy + 22,
-    );
-  };
+/** The picture for a target mode: a painted arrow or target, or a painted gloop for "strong". */
+export function targetModePart(mode: TargetMode): { key: string } {
   switch (mode) {
     case 'first':
-      arrow(1);
-      g.fillStyle(GOLD, 1);
-      g.fillCircle(cx + 18, cy, 8);
-      break;
+      return { key: glyphKey('arrowRight') };
     case 'last':
-      g.fillStyle(DARK_BROWN, 1);
-      g.fillRoundedRect(cx - 16, cy - 5, 48, 10, 4);
-      g.fillTriangle(cx - 34, cy, cx - 8, cy - 22, cx - 8, cy + 22);
-      g.fillStyle(GOLD, 1);
-      g.fillCircle(cx - 18, cy, 8);
-      break;
+      return { key: glyphKey('arrowLeft') };
     case 'close':
-      g.lineStyle(5, GREEN, 1);
-      g.strokeCircle(cx, cy, 26);
-      g.fillStyle(GOLD, 1);
-      g.fillCircle(cx, cy, 9);
-      g.fillStyle(BROWN, 1);
-      g.fillCircle(cx - 36, cy - 22, 5);
-      g.fillCircle(cx + 36, cy + 22, 5);
-      break;
+      return { key: glyphKey('target') };
     case 'strong':
-      g.fillStyle(BROWN, 1);
-      g.fillCircle(cx - 30, cy + 14, 5);
-      g.fillCircle(cx + 32, cy + 16, 5);
-      g.fillStyle(GOLD, 1);
-      g.fillCircle(cx, cy, 26);
-      g.lineStyle(5, 0xb8860b, 1);
-      g.strokeCircle(cx, cy, 26);
-      g.fillStyle(0xfff3b0, 1);
-      g.fillCircle(cx - 8, cy - 8, 7);
-      break;
+      return { key: gloopFrame('clay', 'idle', 0) };
   }
-}
-
-/** Seed sack with a curved arrow dropping into it: "give back". */
-export function drawSellIcon(g: Gfx, cx: number, cy: number): void {
-  g.fillStyle(0xc8a165, 1);
-  g.fillEllipse(cx, cy + 16, 46, 40);
-  g.fillStyle(DARK_BROWN, 1);
-  g.fillRoundedRect(cx - 10, cy - 6, 20, 8, 3);
-  drawSeedIcon(g, cx, cy + 22, 0.45);
-  g.lineStyle(6, GREEN, 1);
-  g.beginPath();
-  g.arc(cx + 2, cy - 14, 22, Math.PI * 1.05, Math.PI * 1.95, false);
-  g.strokePath();
-  g.fillStyle(GREEN, 1);
-  g.fillTriangle(cx + 25, cy - 10, cx + 13, cy - 10, cx + 22, cy + 2);
 }

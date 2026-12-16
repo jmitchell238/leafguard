@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { loadGameData } from '../../src/data/load';
-import { confettiFrame, friendFrame, gloopFrame, gloopModFrame, projectileFrame, sceneryFrame } from '../../src/render/art';
+import { GLOOP_LOOKS, confettiFrame, friendFrame, gloopFrame, gloopModFrame, projectileFrame, sceneryFrame } from '../../src/render/art';
 import friends from '../../public/assets/friends.json';
 import gloops from '../../public/assets/gloops.json';
 import fx from '../../public/assets/fx.json';
@@ -35,7 +35,7 @@ test('every picture the game asks for is in an atlas or the placeholder list', (
   const packed = packedFrames();
   const asked = [
     ...data.towers.map((tower) => friendFrame(tower.id, 'base', 'idle', 0)),
-    ...data.enemies.map((enemy) => gloopFrame(enemy.id, 'idle', 0)),
+    ...data.enemies.flatMap((enemy) => Array.from({ length: GLOOP_LOOKS }, (_, look) => gloopFrame(enemy.id, 'idle', look))),
     ...PLACEHOLDER_KEYS,
     projectileFrame('acorn', 0),
     projectileFrame('quill', 0),

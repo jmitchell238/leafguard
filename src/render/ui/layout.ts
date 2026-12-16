@@ -8,7 +8,7 @@ export interface HudBox {
 
 export const SEEDS_BOX: HudBox = { x: 20, y: 15, w: 290, h: 80 };
 export const HEARTS_BOX: HudBox = { x: 330, y: 15, w: 290, h: 80 };
-export const ROUND_BOX: HudBox = { x: 1370, y: 10, w: 150, h: 90 };
+export const ROUND_BOX: HudBox = { x: 1366, y: 10, w: 124, h: 90 };
 export const PAUSE_BOX: HudBox = { x: 1490, y: 0, w: 110, h: 110 };
 export const PLAY_BOX: HudBox = { x: 1380, y: 995, w: 200, h: 190 };
 export const CONFIRM_SIZE = 110;
@@ -22,7 +22,7 @@ export function upgradeBox(index: number): HudBox {
 }
 
 export function shopCardBox(index: number): HudBox {
-  return { x: 1375, y: 130 + 162 * index, w: 210, h: 150 };
+  return { x: 1378, y: 118 + 172 * index, w: 212, h: 164 };
 }
 
 /** Buttons a player can tap. Counters are not buttons. */

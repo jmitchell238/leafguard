@@ -1,9 +1,12 @@
 import type Phaser from 'phaser';
-import { confettiFrame, friendFrame, gloopFrame, gloopModFrame, projectileFrame } from '../art';
+import { GLOOP_LOOKS, confettiFrame, friendFrame, gloopBodyPx, gloopFrame, gloopModFrame, projectileFrame } from '../art';
 import { particleCount } from '../fx';
 import { MOD_BOUNCY, MOD_HELMET, MOD_SNEAKY } from '../../sim/pools';
 import type { SimEvent } from '../../sim/types';
 import type { World } from '../../sim/world';
+
+/** How much of a gloop's box the painted body fills, so small gloops stay about as wide as the road. */
+const GLOOP_BODY_SHARE = 0.6;
 
 interface Pop {
   image: Phaser.GameObjects.Image;
@@ -16,6 +19,8 @@ interface Pop {
 export class ActorView {
   private readonly gloops = new Map<number, Phaser.GameObjects.Image>();
   private readonly mods = new Map<number, Phaser.GameObjects.Image>();
+  /** Which way each gloop faces (true = left), kept so it does not flip back and forth on tiny moves. */
+  private readonly facing = new Map<number, { x: number; left: boolean }>();
   private readonly spareGloops: Phaser.GameObjects.Image[] = [];
   private readonly spareMods: Phaser.GameObjects.Image[] = [];
   private readonly friends = new Map<number, Phaser.GameObjects.Image>();
@@ -49,19 +54,32 @@ export class ActorView {
       const uid = pool.uid[index]!;
       live.add(uid);
       const def = world.enemyList[pool.type[index]!]!;
-      const sprite = this.take(this.gloops, this.spareGloops, uid, gloopFrame(def.id, 'idle', 0), 3);
+      const look = uid % GLOOP_LOOKS;
+      const sprite = this.take(this.gloops, this.spareGloops, uid, gloopFrame(def.id, 'idle', look), 3);
+      // Size by body, so every look of a kind is the same size. Hats and swooshes are extra.
       const size = def.isBlimp ? 220 : Math.max(84, def.radius * 3.6);
-      sprite.setPosition(pool.x[index]!, pool.y[index]!);
-      sprite.setDisplaySize(size, size);
+      const body = (size * GLOOP_BODY_SHARE) / gloopBodyPx(def.id);
+      const x = pool.x[index]!;
+      sprite.setPosition(x, pool.y[index]!);
+      const seen = this.facing.get(uid);
+      if (!seen) this.facing.set(uid, { x, left: false });
+      else if (Math.abs(x - seen.x) > 0.4) {
+        seen.left = x < seen.x;
+        seen.x = x;
+      }
+      const flip = this.facing.get(uid)?.left ? -1 : 1;
       const sneaky = (pool.mods[index]! & MOD_SNEAKY) !== 0;
       sprite.setAlpha(sneaky ? 0.4 : 1);
-      const wobble = 1 + Math.sin(world.time * 6 + uid) * 0.06;
-      sprite.setScale(sprite.scaleX * wobble, sprite.scaleY * wobble);
-      this.syncMod(world, index, uid, def.radius);
+      // Gentle squash and stretch, each gloop on its own beat. Off when effects are off.
+      const wobbleOn = Number(this.scene.registry.get('effectsScale') ?? 100) > 0;
+      const swing = wobbleOn ? Math.sin(world.time * 6 + uid * 1.7) * 0.05 : 0;
+      sprite.setScale(body * flip * (1 + swing), body * (1 - swing));
+      this.syncMod(world, index, uid, def.radius, (size * GLOOP_BODY_SHARE) / 2);
     }
     this.drawSparkles(world);
     this.drop(this.gloops, this.spareGloops, live);
     this.drop(this.mods, this.spareMods, live);
+    for (const id of this.facing.keys()) if (!live.has(id)) this.facing.delete(id);
   }
 
   private drawSparkles(world: World): void {
@@ -82,7 +100,7 @@ export class ActorView {
     }
   }
 
-  private syncMod(world: World, index: number, uid: number, radius: number): void {
+  private syncMod(world: World, index: number, uid: number, radius: number, half: number): void {
     const bits = world.enemies.mods[index]!;
     let key = '';
     if ((bits & MOD_HELMET) !== 0) {
@@ -100,8 +118,8 @@ export class ActorView {
     const badge = this.take(this.mods, this.spareMods, uid, key, 5);
     const x = world.enemies.x[index]!;
     const y = world.enemies.y[index]!;
-    badge.setPosition(x, (bits & MOD_BOUNCY) !== 0 ? y - radius - 8 : y - radius * 0.2);
-    badge.setDisplaySize((bits & MOD_HELMET) !== 0 ? radius * 1.6 : 22, (bits & MOD_HELMET) !== 0 ? 14 : 14);
+    badge.setPosition(x, (bits & MOD_BOUNCY) !== 0 ? y - half - 8 : (bits & MOD_HELMET) !== 0 ? y - half * 0.78 : y - radius * 0.2);
+    badge.setDisplaySize((bits & MOD_HELMET) !== 0 ? half * 1.1 : 22, (bits & MOD_HELMET) !== 0 ? 16 : 14);
   }
 
   private syncFriends(world: World, rangeUid: number): void {

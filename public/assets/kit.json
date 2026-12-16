@@ -1,0 +1,200 @@
+{
+  "frames": {
+    "kit/bush_round": {
+      "frame": { "x": 2, "y": 2, "w": 119, "h": 110 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 119, "h": 110 },
+      "sourceSize": { "w": 119, "h": 110 }
+    },
+    "kit/bush_flower": {
+      "frame": { "x": 123, "y": 2, "w": 129, "h": 115 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 129, "h": 115 },
+      "sourceSize": { "w": 129, "h": 115 }
+    },
+    "kit/grass_tuft": {
+      "frame": { "x": 254, "y": 2, "w": 116, "h": 119 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 116, "h": 119 },
+      "sourceSize": { "w": 116, "h": 119 }
+    },
+    "kit/mushrooms": {
+      "frame": { "x": 372, "y": 2, "w": 98, "h": 98 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 98, "h": 98 },
+      "sourceSize": { "w": 98, "h": 98 }
+    },
+    "kit/stump": {
+      "frame": { "x": 472, "y": 2, "w": 130, "h": 100 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 130, "h": 100 },
+      "sourceSize": { "w": 130, "h": 100 }
+    },
+    "kit/log": {
+      "frame": { "x": 604, "y": 2, "w": 127, "h": 106 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 127, "h": 106 },
+      "sourceSize": { "w": 127, "h": 106 }
+    },
+    "kit/daisies": {
+      "frame": { "x": 733, "y": 2, "w": 115, "h": 111 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 115, "h": 111 },
+      "sourceSize": { "w": 115, "h": 111 }
+    },
+    "kit/wildflowers": {
+      "frame": { "x": 850, "y": 2, "w": 121, "h": 121 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 121, "h": 121 },
+      "sourceSize": { "w": 121, "h": 121 }
+    },
+    "kit/fence": {
+      "frame": { "x": 973, "y": 2, "w": 128, "h": 104 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 128, "h": 104 },
+      "sourceSize": { "w": 128, "h": 104 }
+    },
+    "kit/stepping_stone": {
+      "frame": { "x": 1103, "y": 2, "w": 122, "h": 70 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 122, "h": 70 },
+      "sourceSize": { "w": 122, "h": 70 }
+    },
+    "kit/stones": {
+      "frame": { "x": 1227, "y": 2, "w": 115, "h": 89 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 115, "h": 89 },
+      "sourceSize": { "w": 115, "h": 89 }
+    },
+    "kit/clover": {
+      "frame": { "x": 1344, "y": 2, "w": 124, "h": 92 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 124, "h": 92 },
+      "sourceSize": { "w": 124, "h": 92 }
+    },
+    "kit/fern": {
+      "frame": { "x": 1470, "y": 2, "w": 134, "h": 118 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 134, "h": 118 },
+      "sourceSize": { "w": 134, "h": 118 }
+    },
+    "kit/sunflowers": {
+      "frame": { "x": 1606, "y": 2, "w": 100, "h": 127 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 100, "h": 127 },
+      "sourceSize": { "w": 100, "h": 127 }
+    },
+    "kit/lilypad": {
+      "frame": { "x": 1708, "y": 2, "w": 128, "h": 79 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 128, "h": 79 },
+      "sourceSize": { "w": 128, "h": 79 }
+    },
+    "kit/signpost": {
+      "frame": { "x": 1838, "y": 2, "w": 98, "h": 121 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 98, "h": 121 },
+      "sourceSize": { "w": 98, "h": 121 }
+    },
+    "kit/tree_oak": {
+      "frame": { "x": 2, "y": 131, "w": 313, "h": 308 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 313, "h": 308 },
+      "sourceSize": { "w": 313, "h": 308 }
+    },
+    "kit/tree_oak_small": {
+      "frame": { "x": 317, "y": 131, "w": 210, "h": 221 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 210, "h": 221 },
+      "sourceSize": { "w": 210, "h": 221 }
+    },
+    "kit/tree_poplar": {
+      "frame": { "x": 529, "y": 131, "w": 142, "h": 319 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 142, "h": 319 },
+      "sourceSize": { "w": 142, "h": 319 }
+    },
+    "kit/tree_cherry": {
+      "frame": { "x": 673, "y": 131, "w": 278, "h": 282 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 278, "h": 282 },
+      "sourceSize": { "w": 278, "h": 282 }
+    },
+    "kit/tree_fir": {
+      "frame": { "x": 953, "y": 131, "w": 217, "h": 301 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 217, "h": 301 },
+      "sourceSize": { "w": 217, "h": 301 }
+    },
+    "kit/tree_birch": {
+      "frame": { "x": 1172, "y": 131, "w": 243, "h": 315 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 243, "h": 315 },
+      "sourceSize": { "w": 243, "h": 315 }
+    },
+    "kit/tree_apple": {
+      "frame": { "x": 1417, "y": 131, "w": 268, "h": 288 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 288 },
+      "sourceSize": { "w": 268, "h": 288 }
+    },
+    "kit/tree_maple": {
+      "frame": { "x": 1687, "y": 131, "w": 266, "h": 285 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 266, "h": 285 },
+      "sourceSize": { "w": 266, "h": 285 }
+    },
+    "kit/sapling": {
+      "frame": { "x": 2, "y": 452, "w": 137, "h": 190 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 137, "h": 190 },
+      "sourceSize": { "w": 137, "h": 190 }
+    },
+    "kit/grass": {
+      "frame": { "x": 141, "y": 452, "w": 1024, "h": 1024 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 1024, "h": 1024 },
+      "sourceSize": { "w": 1024, "h": 1024 }
+    },
+    "kit/road": {
+      "frame": { "x": 2, "y": 1478, "w": 1024, "h": 245 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 1024, "h": 245 },
+      "sourceSize": { "w": 1024, "h": 245 }
+    }
+  },
+  "meta": {
+    "app": "leafguard",
+    "image": "kit.png",
+    "format": "RGBA8888",
+    "size": { "w": 1955, "h": 1725 },
+    "scale": "1"
+  }
+}

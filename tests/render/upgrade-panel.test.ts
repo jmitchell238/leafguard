@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { loadGameData } from '../../src/data/load';
 import { sellRefund } from '../../src/sim/stats';
 import { nextTarget, upgradeFace, upgradeIconFor } from '../../src/render/ui/UpgradePanel';
-import { upgradeIconKind } from '../../src/render/ui/icons';
+import { upgradeIconKind, upgradeIconParts } from '../../src/render/ui/icons';
 
 const squirrel = loadGameData().towers[0]!;
 const easy = 0.85;
@@ -75,4 +75,14 @@ test('icons follow the effect', () => {
   expect(upgradeIconKind(find('acorn_squirrel_c2').effects)).toBe('eye');
   expect(upgradeIconKind(find('thunderclap_bear_a1').effects)).toBe('burst');
   expect(upgradeIconKind(find('honey_bee_a1').effects)).toBe('slow');
+});
+
+test('upgrade icon parts use the friend shot and Kenney glyphs', () => {
+  expect(upgradeIconParts('power', 'quill')).toHaveLength(1);
+  expect(upgradeIconParts('power', 'quill')[0]!.key).toBe('fx/proj_quill_00');
+  expect(upgradeIconParts('more', 'acorn')).toHaveLength(3);
+  expect(upgradeIconParts('slow', 'acorn')[0]!.key).toBe('fx/proj_honey_00');
+  expect(upgradeIconParts('slow', 'chill_ring')[0]!.key).toBe('fx/proj_chill_ring_00');
+  expect(upgradeIconParts('fast', 'acorn')[0]!.key).toBe('ui/icon_fastForward');
+  expect(upgradeIconParts('star', 'acorn')[0]!.key).toBe('ui/star_on');
 });

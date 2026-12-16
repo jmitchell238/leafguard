@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { goTitle, releasePlayInput, startRun } from '../flow';
-import { menuButton } from '../ui/menu';
+import { contentOf, labeledHeight, labeledRound, roundButton, slice, woodText } from '../ui/menu';
+import { cellCenters, opticalY, stackTops } from '../ui/place';
 import type { RunRequest } from '../flow';
 import type { World } from '../../sim/world';
 
@@ -8,6 +9,7 @@ import type { World } from '../../sim/world';
 export class PauseScene extends Phaser.Scene {
   private asking: 'restart' | 'home' | null = null;
   private askRoot: Phaser.GameObjects.Container | null = null;
+  private cardMidY = 600;
 
   constructor() {
     super({ key: 'Pause', active: false });
@@ -18,21 +20,27 @@ export class PauseScene extends Phaser.Scene {
     const dim = this.add.rectangle(800, 600, 1600, 1200, 0x143018, 0.45);
     dim.setInteractive({ useHandCursor: false });
 
-    const resume = menuButton(this, 560, 220, 480, 180, 0x43a047, () => this.resume());
-    this.triangle(resume, 150, 90);
-    resume.add(this.word('Resume', 230, 90, '#ffffff'));
+    // Wood board, a parchment card inside it, and everything centered on the board's middle line.
+    // The board hugs its content and sits in the middle of the screen; the confirm card covers the buttons.
+    const board = { x: 400, y: 190, w: 800, h: 820 };
+    const inner = contentOf('board', board.w, board.h);
+    const midX = board.x + board.w / 2;
+    slice(this, 'board', board.x, board.y, board.w, board.h);
+    const card = { x: 440, y: board.y + 170, w: 720, h: 590 };
+    this.cardMidY = card.y + card.h / 2;
+    slice(this, 'parchment', card.x, card.y, card.w, card.h);
+    const title = (board.y + inner.y + card.y) / 2;
+    this.add.text(midX, title + opticalY(76), 'Paused', woodText(76)).setOrigin(0.5);
 
-    const restart = menuButton(this, 560, 430, 220, 160, 0xfff8e8, () => this.ask('restart'));
-    this.loopIcon(restart, 110, 52);
-    restart.add(this.word('Again', 110, 125, '#24501a'));
-
-    const settings = menuButton(this, 820, 430, 220, 160, 0xfff8e8, () => this.openSettings());
-    this.gearIcon(settings, 110, 52);
-    settings.add(this.word('Settings', 110, 125, '#24501a'));
-
-    const home = menuButton(this, 560, 620, 480, 150, 0x6d4c41, () => this.ask('home'));
-    this.houseIcon(home, 150, 55);
-    home.add(this.word('Home', 250, 75, '#ffffff'));
+    const area = contentOf('parchment', card.w, card.h);
+    const big = 230;
+    const small = 150;
+    const [bigTop, rowTop] = stackTops(card.y + area.y, area.h, [labeledHeight(big), labeledHeight(small)], 36);
+    labeledRound(this, midX, bigTop!, big, 'play', 'Resume', () => this.resume());
+    const xs = cellCenters(3, card.x + area.x, area.w);
+    labeledRound(this, xs[0]!, rowTop!, small, 'restart', 'Again', () => this.ask('restart'));
+    labeledRound(this, xs[1]!, rowTop!, small, 'gear', 'Settings', () => this.openSettings());
+    labeledRound(this, xs[2]!, rowTop!, small, 'home', 'Home', () => this.ask('home'));
 
     this.events.once('shutdown', () => releasePlayInput(this));
   }
@@ -54,15 +62,19 @@ export class PauseScene extends Phaser.Scene {
   private ask(kind: 'restart' | 'home'): void {
     if (this.asking) return;
     this.asking = kind;
-    const plate = this.add.graphics();
-    plate.fillStyle(0xfff8e8, 1);
-    plate.fillRoundedRect(0, 0, 520, 220, 28);
-    const root = this.add.container(540, 860, plate).setDepth(5);
-    const yes = menuButton(this, 40, 50, 200, 120, 0x43a047, () => this.answer(true));
-    const no = menuButton(this, 280, 50, 200, 120, 0xe53935, () => this.answer(false));
-    root.add([yes, no]);
-    this.mark(yes, true);
-    this.mark(no, false);
+    // A parchment card centered over the buttons; the two answers sit in equal halves.
+    const w = 520;
+    const h = 190;
+    const plate = slice(this, 'parchment', 0, 0, w, h);
+    const area = contentOf('parchment', w, h);
+    const shade = this.add.rectangle(w / 2, h / 2, 760, 640, 0x143018, 0.35);
+    shade.setInteractive({ useHandCursor: false }); // eats taps so the buttons under it stay quiet
+    const root = this.add.container(800 - w / 2, this.cardMidY - h / 2, [shade, plate]).setDepth(5);
+    const [yesX, noX] = cellCenters(2, area.x, area.w);
+    const y = area.y + area.h / 2;
+    const yes = roundButton(this, yesX!, y, 130, 'check', () => this.answer(true));
+    const no = roundButton(this, noX!, y, 130, 'cross', () => this.answer(false));
+    root.add([yes.root, no.root]);
     this.askRoot = root;
   }
 
@@ -83,66 +95,5 @@ export class PauseScene extends Phaser.Scene {
       autosave: null,
     };
     startRun(this, run);
-  }
-
-  private loopIcon(root: Phaser.GameObjects.Container, x: number, y: number): void {
-    const pen = this.add.graphics();
-    pen.lineStyle(8, 0x2e7d32, 1);
-    pen.strokeCircle(x, y, 28);
-    pen.fillStyle(0x2e7d32, 1);
-    pen.fillTriangle(x + 10, y - 36, x + 36, y - 20, x + 10, y - 4);
-    root.add(pen);
-  }
-
-  private gearIcon(root: Phaser.GameObjects.Container, x: number, y: number): void {
-    const pen = this.add.graphics();
-    pen.fillStyle(0x2e7d32, 1);
-    pen.fillCircle(x, y, 14);
-    for (let n = 0; n < 6; n++) {
-      const angle = (n / 6) * Math.PI * 2;
-      pen.fillCircle(x + Math.cos(angle) * 26, y + Math.sin(angle) * 26, 7);
-    }
-    root.add(pen);
-  }
-
-  private houseIcon(root: Phaser.GameObjects.Container, x: number, y: number): void {
-    const pen = this.add.graphics();
-    pen.fillStyle(0xfff8e8, 1);
-    pen.fillTriangle(x, y - 36, x - 40, y - 4, x + 40, y - 4);
-    pen.fillRect(x - 24, y - 4, 48, 32);
-    root.add(pen);
-  }
-
-  private word(label: string, x: number, y: number, color: string): Phaser.GameObjects.Text {
-    return this.add.text(x, y, label, {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '32px',
-      color,
-    }).setOrigin(0.5);
-  }
-
-  private triangle(root: Phaser.GameObjects.Container, x: number, y: number): void {
-    const pen = this.add.graphics();
-    pen.fillStyle(0xffffff, 1);
-    pen.fillTriangle(x - 28, y - 36, x - 28, y + 36, x + 36, y);
-    root.add(pen);
-  }
-
-  private mark(root: Phaser.GameObjects.Container, check: boolean): void {
-    const pen = this.add.graphics();
-    pen.lineStyle(10, 0xffffff, 1);
-    pen.beginPath();
-    if (check) {
-      pen.moveTo(70, 60);
-      pen.lineTo(92, 84);
-      pen.lineTo(136, 36);
-    } else {
-      pen.moveTo(70, 36);
-      pen.lineTo(130, 84);
-      pen.moveTo(130, 36);
-      pen.lineTo(70, 84);
-    }
-    pen.strokePath();
-    root.add(pen);
   }
 }

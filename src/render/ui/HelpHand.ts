@@ -2,8 +2,11 @@ import Phaser from 'phaser';
 import { gameSave } from '../../save/device';
 import type { SaveData } from '../../save/types';
 import { PLAY_BOX, shopCardBox } from './layout';
+import { roundButton } from './menu';
+import { HAND_KEY, HAND_TIP } from './icons';
 import { HELP_SPOT, helpNext, type HelpEvent, type HelpStep } from './helpSteps';
 
+const HAND_WIDTH = 240;
 export const SKIP_BOX = { x: 20, y: 215, w: 120, h: 120 };
 
 /** Remember in the save that the first-time help is over. */
@@ -93,41 +96,26 @@ export class HelpHand {
     });
   }
 
-  private drawHand(): Phaser.GameObjects.Graphics {
-    const pen = this.scene.add.graphics();
-    // Cuff and palm, then a rounded pointing finger. Tip at (0, 0), pointing right.
-    pen.fillStyle(0xffd9b0, 1);
-    pen.lineStyle(6, 0x8d5a2b, 1);
-    pen.fillRoundedRect(-200, -34, 140, 68, 22);
-    pen.strokeRoundedRect(-200, -34, 140, 68, 22);
-    pen.fillRoundedRect(-80, -22, 80, 44, 22);
-    pen.strokeRoundedRect(-80, -22, 80, 44, 22);
-    pen.fillStyle(0xffd9b0, 1);
-    pen.fillRoundedRect(-150, 20, 60, 30, 14);
-    pen.fillStyle(0x43a047, 1);
-    pen.fillRoundedRect(-230, -40, 36, 80, 10);
-    return pen;
+  private drawHand(): Phaser.GameObjects.Image {
+    // Painted hand pointing right. The fingertip (read from the picture's alpha) is the container origin.
+    return this.scene.add
+      .image(0, 0, HAND_KEY)
+      .setOrigin(HAND_TIP.x, HAND_TIP.y)
+      .setDisplaySize(HAND_WIDTH, HAND_WIDTH * HAND_TIP.ratio);
   }
 
   private drawSkip(): Phaser.GameObjects.Container {
-    const plate = this.scene.add.graphics();
-    plate.fillStyle(0xfff8e8, 1);
-    plate.fillRoundedRect(4, 4, SKIP_BOX.w - 8, SKIP_BOX.h - 8, 26);
-    plate.lineStyle(6, 0x2e7d32, 1);
-    plate.strokeRoundedRect(4, 4, SKIP_BOX.w - 8, SKIP_BOX.h - 8, 26);
-    plate.lineStyle(14, 0xe53935, 1);
-    plate.beginPath();
-    plate.moveTo(34, 34);
-    plate.lineTo(SKIP_BOX.w - 34, SKIP_BOX.h - 34);
-    plate.moveTo(SKIP_BOX.w - 34, 34);
-    plate.lineTo(34, SKIP_BOX.h - 34);
-    plate.strokePath();
-    const hit = this.scene.add.rectangle(SKIP_BOX.w / 2, SKIP_BOX.h / 2, SKIP_BOX.w, SKIP_BOX.h, 0xffffff, 0.001);
-    hit.setInteractive({ useHandCursor: false });
-    hit.on('pointerdown', () => {
-      this.send('skip');
-      this.onSkip();
-    });
-    return this.scene.add.container(SKIP_BOX.x, SKIP_BOX.y, [plate, hit]).setDepth(26);
+    const button = roundButton(
+      this.scene,
+      SKIP_BOX.x + SKIP_BOX.w / 2,
+      SKIP_BOX.y + SKIP_BOX.h / 2,
+      108,
+      'cross',
+      () => {
+        this.send('skip');
+        this.onSkip();
+      },
+    );
+    return button.root.setDepth(26);
   }
 }

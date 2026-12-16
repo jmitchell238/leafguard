@@ -6,11 +6,16 @@ import { priceOf } from '../../sim/systems/economy';
 import { canBuyUpgrade } from '../../sim/upgrades';
 import type { TowerState } from '../../sim/types';
 import type { World } from '../../sim/world';
-import { drawLockIcon, drawSeedIcon, drawSellIcon, drawTargetModeIcon, drawUpgradeIcon, upgradeIconKind } from './icons';
+import { SEED_KEY, UpgradeIcon, glyphKey, targetModePart, upgradeIconKind } from './icons';
 import type { UpgradeIconKind } from './icons';
+import { contentOf, inkText, slice } from './menu';
+import { centerGroup, opticalY, stackTops } from './place';
 import { PANEL_HEADER, SELL_BOX, TARGET_BOX, upgradeBox } from './layout';
 
 const HOLD_SECONDS = 0.6;
+/** Every plate shares two columns: a picture column on the left and a text column right of it. */
+const ICON_CX = 62;
+const TEXT_X = 108;
 const ORDER: readonly TargetMode[] = ['first', 'last', 'close', 'strong'];
 const LABEL: Record<TargetMode, string> = {
   first: 'First',
@@ -75,13 +80,13 @@ export function nextTarget(mode: TargetMode): TargetMode {
 interface PathButton {
   path: 0 | 1 | 2;
   root: Phaser.GameObjects.Container;
-  plate: Phaser.GameObjects.Graphics;
   title: Phaser.GameObjects.Text;
   price: Phaser.GameObjects.Text;
-  icon: Phaser.GameObjects.Graphics;
-  seed: Phaser.GameObjects.Graphics;
-  dots: Phaser.GameObjects.Graphics;
-  lock: Phaser.GameObjects.Graphics;
+  icon: UpgradeIcon;
+  seed: Phaser.GameObjects.Image;
+  pips: Phaser.GameObjects.Image[];
+  eye: Phaser.GameObjects.Image;
+  lock: Phaser.GameObjects.Image;
   baseX: number;
   shake: number;
 }
@@ -92,36 +97,30 @@ export class UpgradePanel {
   private readonly face: Phaser.GameObjects.Image;
   private readonly nameText: Phaser.GameObjects.Text;
   private readonly targetText: Phaser.GameObjects.Text;
-  private readonly targetIcon: Phaser.GameObjects.Graphics;
+  private readonly targetIcon: Phaser.GameObjects.Image;
   private readonly paths: PathButton[] = [];
   private readonly sellText: Phaser.GameObjects.Text;
+  private readonly sellAcorn: Phaser.GameObjects.Image;
   private readonly sellFill: Phaser.GameObjects.Graphics;
   private holding = false;
   private held = 0;
   private uid = 0;
 
   constructor(scene: Phaser.Scene) {
-    this.face = scene.add.image(56, 55, friendFrame('acorn_squirrel', 'base', 'idle', 0));
-    this.face.setDisplaySize(90, 90);
-    this.nameText = scene.add.text(108, 55, '', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '24px',
-      color: '#24501a',
-      wordWrap: { width: 110 },
-    }).setOrigin(0, 0.5);
+    const head = contentOf('parchment', PANEL_HEADER.w, PANEL_HEADER.h);
+    const headY = head.y + head.h / 2;
+    this.face = scene.add.image(ICON_CX, headY, friendFrame('acorn_squirrel', 'base', 'idle', 0));
+    this.face.setDisplaySize(80, 80);
+    this.nameText = scene.add.text(TEXT_X, headY, '', inkText(24, { wordWrap: { width: 108 } })).setOrigin(0, 0.5);
 
-    const headerPlate = scene.add.graphics();
-    this.paintPlate(headerPlate, PANEL_HEADER.w, PANEL_HEADER.h);
+    const headerPlate = this.plate(scene, PANEL_HEADER.w, PANEL_HEADER.h);
     const header = scene.add.container(PANEL_HEADER.x, PANEL_HEADER.y, [headerPlate, this.face, this.nameText]);
 
-    this.targetIcon = scene.add.graphics();
-    this.targetText = scene.add.text(104, TARGET_BOX.h / 2, 'First', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '26px',
-      color: '#24501a',
-    }).setOrigin(0, 0.5);
-    const targetPlate = scene.add.graphics();
-    this.paintPlate(targetPlate, TARGET_BOX.w, TARGET_BOX.h);
+    const tgt = contentOf('parchment', TARGET_BOX.w, TARGET_BOX.h);
+    const tgtY = tgt.y + tgt.h / 2;
+    this.targetIcon = scene.add.image(ICON_CX, tgtY, glyphKey('target')).setDisplaySize(56, 56);
+    this.targetText = scene.add.text(TEXT_X, tgtY + opticalY(28), 'First', inkText(28)).setOrigin(0, 0.5);
+    const targetPlate = this.plate(scene, TARGET_BOX.w, TARGET_BOX.h);
     const targetHit = this.hit(scene, TARGET_BOX.w, TARGET_BOX.h, () => this.cycleTarget());
     const target = scene.add.container(TARGET_BOX.x, TARGET_BOX.y, [
       targetPlate,
@@ -134,21 +133,17 @@ export class UpgradePanel {
       this.paths.push(this.makePath(scene, path));
     }
 
-    const sellPlate = scene.add.graphics();
-    this.paintPlate(sellPlate, SELL_BOX.w, SELL_BOX.h);
+    const sellBox = contentOf('parchment', SELL_BOX.w, SELL_BOX.h);
+    const sellY = sellBox.y + sellBox.h / 2;
+    const sellPlate = this.plate(scene, SELL_BOX.w, SELL_BOX.h);
     this.sellFill = scene.add.graphics();
-    this.sellText = scene.add.text(160, SELL_BOX.h / 2, '', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '32px',
-      color: '#24501a',
-    }).setOrigin(0, 0.5);
-    const sellIcons = scene.add.graphics();
-    drawSellIcon(sellIcons, 48, SELL_BOX.h / 2);
-    drawSeedIcon(sellIcons, 134, SELL_BOX.h / 2 + 4, 0.7);
+    this.sellText = scene.add.text(0, sellY + opticalY(34), '', inkText(34)).setOrigin(0, 0.5);
+    const sellBasket = scene.add.image(ICON_CX, sellY, glyphKey('basket')).setDisplaySize(56, 56);
+    this.sellAcorn = scene.add.image(0, sellY, SEED_KEY).setDisplaySize(34, 34);
     const sellHit = this.hit(scene, SELL_BOX.w, SELL_BOX.h, () => this.beginSell());
     sellHit.on('pointerup', () => this.endSell());
     sellHit.on('pointerout', () => this.endSell());
-    const sell = scene.add.container(SELL_BOX.x, SELL_BOX.y, [sellPlate, this.sellFill, sellIcons, this.sellText, sellHit]);
+    const sell = scene.add.container(SELL_BOX.x, SELL_BOX.y, [sellPlate, this.sellFill, sellBasket, this.sellAcorn, this.sellText, sellHit]);
 
     this.root = scene.add.container(0, 0, [header, target, sell, ...this.paths.map((row) => row.root)]);
     this.root.setDepth(17);
@@ -164,6 +159,12 @@ export class UpgradePanel {
     this.targetText.setText(LABEL[tower.targetMode]);
     this.drawTargetIcon(tower.targetMode);
     this.sellText.setText(String(sellRefund(tower.paid)));
+    // Acorn and amount are one group, centered in the space right of the basket.
+    const sellBox = contentOf('parchment', SELL_BOX.w, SELL_BOX.h);
+    const free = ICON_CX + 40;
+    const [acornX, textX] = centerGroup([34, this.sellText.width], 8, (free + sellBox.x + sellBox.w) / 2);
+    this.sellAcorn.setX(acornX! + 17);
+    this.sellText.setX(textX!);
     for (const row of this.paths) this.paintPath(world, def, tower, row);
   }
 
@@ -234,10 +235,9 @@ export class UpgradePanel {
     row.price.setText(face.maxed ? '' : face.price === null ? '' : String(face.price));
     row.root.setAlpha(face.buyable || face.maxed ? 1 : 0.45);
     row.lock.setVisible(face.locked);
-    row.icon.clear();
-    drawUpgradeIcon(row.icon, upgradeIconFor(tower.tiers, row.path, def.upgrades), 62, 50, 36);
+    row.icon.show(upgradeIconFor(tower.tiers, row.path, def.upgrades), def.baseAttack.projectile);
     row.seed.setVisible(!face.maxed && face.price !== null);
-    row.dots.clear();
+    row.price.setVisible(!face.maxed && face.price !== null);
     const nextTier = tower.tiers[row.path] + 1;
     const teachesSight = def.upgrades.some(
       (entry) =>
@@ -245,66 +245,51 @@ export class UpgradePanel {
         entry.tier >= nextTier &&
         entry.effects.some((effect) => effect.stat === 'seesSneaky' && effect.value === true),
     );
-    if (teachesSight) {
-      row.dots.fillStyle(0xf4c430, 1);
-      row.dots.fillCircle(212, 12, 8);
-      row.dots.fillStyle(0xffffff, 1);
-      row.dots.fillCircle(212, 12, 3);
-    }
-    for (let n = 0; n < 3; n++) {
-      const x = 128 + n * 24;
-      if (n < face.filled) {
-        row.dots.fillStyle(0x2e7d32, 1);
-        row.dots.fillCircle(x, 76, 8);
-      } else {
-        row.dots.lineStyle(3, 0x2e7d32, 1);
-        row.dots.strokeCircle(x, 76, 8);
-      }
-    }
+    row.eye.setVisible(teachesSight);
+    row.pips.forEach((pip, n) => pip.setTexture(n < face.filled ? 'ui/star_on' : 'ui/star_off'));
   }
 
   private makePath(scene: Phaser.Scene, path: 0 | 1 | 2): PathButton {
     const box = upgradeBox(path);
-    const plate = scene.add.graphics();
-    this.paintPlate(plate, box.w, box.h);
-    const icon = scene.add.graphics();
-    const title = scene.add.text(12, 100, '', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '15px',
-      color: '#24501a',
-    }).setOrigin(0, 0.5);
-    const seed = scene.add.graphics();
-    drawSeedIcon(seed, 134, 38, 0.7);
-    const price = scene.add.text(158, 36, '', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '30px',
-      color: '#24501a',
-    }).setOrigin(0, 0.5);
-    const dots = scene.add.graphics();
-    const lock = scene.add.graphics();
-    drawLockIcon(lock, 186, 58);
+    const plate = this.plate(scene, box.w, box.h);
+    const c = contentOf('parchment', box.w, box.h);
+    // Same rows on every path button: price, then stars, with the name along the bottom.
+    const bandH = 22;
+    const [priceTop, starTop] = stackTops(c.y, c.h - bandH, [30, 28], 6);
+    const priceY = priceTop! + 15;
+    const starY = starTop! + 14;
+    const iconY = (priceTop! + starTop! + 28) / 2;
+    const icon = new UpgradeIcon(scene, ICON_CX, iconY, 70);
+    const title = scene.add.text(c.x + c.w / 2, c.y + c.h - bandH / 2 + opticalY(16), '', inkText(16)).setOrigin(0.5);
+    const seed = scene.add.image(TEXT_X + 15, priceY, SEED_KEY).setDisplaySize(30, 30);
+    const price = scene.add.text(TEXT_X + 38, priceY + opticalY(30), '', inkText(30)).setOrigin(0, 0.5);
+    const pips = [0, 1, 2].map((n) =>
+      scene.add.image(TEXT_X + 14 + n * 30, starY, 'ui/star_off').setDisplaySize(28, 28),
+    );
+    const eye = scene.add.image(ICON_CX + 30, iconY - 28, glyphKey('magnifier')).setDisplaySize(30, 30);
+    const lock = scene.add.image(ICON_CX, iconY, glyphKey('lock')).setDisplaySize(44, 44);
     const hit = this.hit(scene, box.w, box.h, () => this.buy(path));
-    const root = scene.add.container(box.x, box.y, [plate, icon, seed, title, price, dots, lock, hit]);
-    return { path, root, plate, title, price, icon, seed, dots, lock, baseX: box.x, shake: 0 };
+    const root = scene.add.container(box.x, box.y, [plate, icon.root, seed, title, price, ...pips, eye, lock, hit]);
+    return { path, root, title, price, icon, seed, pips, eye, lock, baseX: box.x, shake: 0 };
   }
 
   private drawHold(): void {
-    const width = Math.min(1, this.held / HOLD_SECONDS) * (SELL_BOX.w - 16);
+    const width = Math.min(1, this.held / HOLD_SECONDS) * contentOf('parchment', SELL_BOX.w, SELL_BOX.h).w;
     this.sellFill.clear();
     this.sellFill.fillStyle(0x43a047, 0.45);
-    this.sellFill.fillRoundedRect(8, 8, width, SELL_BOX.h - 16, 16);
+    const c = contentOf('parchment', SELL_BOX.w, SELL_BOX.h);
+    this.sellFill.fillRoundedRect(c.x, c.y, width, c.h, 14);
   }
 
   private drawTargetIcon(mode: TargetMode): void {
-    this.targetIcon.clear();
-    drawTargetModeIcon(this.targetIcon, mode, 52, TARGET_BOX.h / 2);
+    const part = targetModePart(mode);
+    this.targetIcon.setTexture(part.key);
+    this.targetIcon.clearTint();
   }
 
-  private paintPlate(graphics: Phaser.GameObjects.Graphics, w: number, h: number): void {
-    graphics.fillStyle(0xfff8e8, 1);
-    graphics.fillRoundedRect(4, 4, w - 8, h - 8, 20);
-    graphics.lineStyle(6, 0x2e7d32, 1);
-    graphics.strokeRoundedRect(4, 4, w - 8, h - 8, 20);
+  /** A painted parchment card with leafy corners; the wood strip behind it is the frame. */
+  private plate(scene: Phaser.Scene, w: number, h: number): Phaser.GameObjects.NineSlice {
+    return slice(scene, 'parchment', 0, 0, w, h);
   }
 
   private hit(scene: Phaser.Scene, w: number, h: number, onPress: () => void): Phaser.GameObjects.Rectangle {
