@@ -34,6 +34,19 @@ export function mapFrame(key: string): string {
   return key;
 }
 
-export function sceneryFrame(name: 'grass' | 'dirt' | 'road' | 'tree' | 'pond' | 'rock' | 'treehouse'): string {
+export type SceneryName =
+  | 'grass'
+  | 'dirt'
+  | 'road'
+  | 'tree'
+  | 'pond'
+  | 'rock'
+  | 'treehouse'
+  | 'bush'
+  | 'pebble_a'
+  | 'pebble_b'
+  | 'patch';
+
+export function sceneryFrame(name: SceneryName): string {
   return `scenery/${name}`;
 }

@@ -59,6 +59,10 @@ public static class PackAtlases
             Item("scenery/pond", "pond.png"),
             Item("scenery/rock", "rock.png"),
             Item("scenery/treehouse", "treehouse.png"),
+            Item("scenery/bush", "bush.png"),
+            Item("scenery/pebble_a", "pebble_a.png"),
+            Item("scenery/pebble_b", "pebble_b.png"),
+            Item("scenery/patch", "patch.png"),
         });
     }
 

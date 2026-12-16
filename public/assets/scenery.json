@@ -48,13 +48,41 @@
       "trimmed": false,
       "spriteSourceSize": { "x": 0, "y": 0, "w": 512, "h": 512 },
       "sourceSize": { "w": 512, "h": 512 }
+    },
+    "scenery/bush": {
+      "frame": { "x": 2, "y": 1030, "w": 358, "h": 304 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 358, "h": 304 },
+      "sourceSize": { "w": 358, "h": 304 }
+    },
+    "scenery/pebble_a": {
+      "frame": { "x": 362, "y": 1030, "w": 179, "h": 134 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 179, "h": 134 },
+      "sourceSize": { "w": 179, "h": 134 }
+    },
+    "scenery/pebble_b": {
+      "frame": { "x": 543, "y": 1030, "w": 176, "h": 136 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 176, "h": 136 },
+      "sourceSize": { "w": 176, "h": 136 }
+    },
+    "scenery/patch": {
+      "frame": { "x": 721, "y": 1030, "w": 512, "h": 512 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 512, "h": 512 },
+      "sourceSize": { "w": 512, "h": 512 }
     }
   },
   "meta": {
     "app": "leafguard",
     "image": "scenery.png",
     "format": "RGBA8888",
-    "size": { "w": 1802, "h": 1030 },
+    "size": { "w": 1802, "h": 1544 },
     "scale": "1"
   }
 }

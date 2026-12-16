@@ -1,110 +1,136 @@
 import type Phaser from 'phaser';
 import type { MapDef } from '../../data/schema';
 import type { World } from '../../sim/world';
+import { canPlace } from '../../sim/systems/commands';
 import { sceneryFrame } from '../art';
+import { DEPTH_STRIDE, LAYER, dressMap, kitSize, type Decor } from '../map/dress';
+import { MEADOW_THEME, type MapTheme } from '../map/themes';
 
-/** The meadow, drawn once. Gloops and friends are sprites on top. */
+/** The board is baked at 1.5 pixels per world unit: crisp on an iPad, one picture to draw. */
+const BAKE = 1.5;
+const BOARD_KEY = 'board/baked';
+const SHADOW_KEY = 'decor/shadow';
+
+/** Maps pick their look here. A new map adds its theme to this table. */
+const THEMES: Record<string, MapTheme> = { meadow: MEADOW_THEME };
+
+/**
+ * The meadow, dressed once and baked into one picture.
+ * Grass, road, trees, rocks, pebbles and the treehouse are stamped into a single texture,
+ * so the iPad draws one image. Gloops and friends are sprites on top.
+ */
 export function drawBoard(scene: Phaser.Scene, world: World, map: MapDef): void {
-  const grass = scene.add.tileSprite(800, 600, 1600, 1200, sceneryFrame('grass'));
-  grass.setDepth(0);
-  drawRoad(scene, world, map.trackWidth);
-  drawBlockers(scene, map);
-  drawTreehouse(scene, map.treehouse.x, map.treehouse.y);
+  const theme = THEMES[map.id] ?? MEADOW_THEME;
+  ensureShadowTexture(scene);
+  const width = map.world.width;
+  const height = map.world.height;
+  const k = BAKE;
+
+  if (scene.textures.exists(BOARD_KEY)) scene.textures.remove(BOARD_KEY);
+  const bake = scene.textures.addDynamicTexture(BOARD_KEY, Math.round(width * k), Math.round(height * k));
+  if (!bake) throw new Error('board: could not make the baked board texture');
+
+  // Grass: mirrored copies of one tileable picture, so the repeat is hard to spot.
+  const grassSeed = theme.seed ^ 0x5bd1e995;
+  const cell = theme.grassCell;
+  for (let row = 0; row * cell < height; row++) {
+    for (let col = 0; col * cell < width; col++) {
+      const bits = hash(col, row, grassSeed);
+      const scale = ((cell + 2) / 512) * k;
+      bake.stamp(sceneryFrame('grass'), undefined, (col + 0.5) * cell * k, (row + 0.5) * cell * k, {
+        scaleX: bits & 1 ? -scale : scale,
+        scaleY: bits & 2 ? -scale : scale,
+        originX: 0.5,
+        originY: 0.5,
+      });
+    }
+  }
+
+  const decor = dressMap({ map, path: world.path, theme, canStand: standCheck(world) });
+  const roadDepth = LAYER.road * DEPTH_STRIDE;
+  for (const d of decor) if (d.depth < roadDepth) stampDecor(bake, d, k);
+  stampRoad(bake, world, map.trackWidth, theme, k);
+  for (const d of decor) if (d.depth >= roadDepth) stampDecor(bake, d, k);
+  bake.render();
+
+  const image = scene.add.image(0, 0, BOARD_KEY);
+  image.setOrigin(0, 0);
+  image.setScale(1 / k);
+  image.setDepth(0);
+  scene.events.once('shutdown', () => {
+    if (scene.textures.exists(BOARD_KEY)) scene.textures.remove(BOARD_KEY);
+  });
 }
 
-function drawRoad(scene: Phaser.Scene, world: World, width: number): void {
-  const border = scene.add.graphics();
-  border.lineStyle(width + 16, 0x6b4428, 1);
-  border.lineJoin('round');
-  tracePath(border, world);
-  border.setDepth(1);
+function hash(a: number, b: number, seed: number): number {
+  let h = (Math.imul(a + 1, 374761393) + Math.imul(b + 1, 668265263) + seed) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return (h ^ (h >>> 16)) >>> 0;
+}
 
+/** A spot where the smallest friend could stand, ignoring friends already placed. */
+function standCheck(world: World): (x: number, y: number) => boolean {
+  const smallest = [...world.towersById.values()].reduce((a, b) => (b.footprint < a.footprint ? b : a));
+  const bare = Object.create(world, { towers: { value: [] } }) as World;
+  return (x, y) => canPlace(bare, smallest, x, y);
+}
+
+function stampDecor(bake: Phaser.Textures.DynamicTexture, d: Decor, k: number): void {
+  const key = d.frame === 'shadow' ? SHADOW_KEY : sceneryFrame(d.frame);
+  const size = kitSize(d.frame);
+  const sx = d.scale * k * (d.flipX ? -1 : 1);
+  bake.stamp(key, undefined, d.x * k, d.y * k, {
+    scaleX: sx,
+    scaleY: d.scale * k * d.stretchY,
+    rotation: d.rotation,
+    tint: d.tint,
+    alpha: d.alpha,
+    originX: size.origin[0] / size.w,
+    originY: size.origin[1] / size.h,
+    blendMode: d.add ? 1 : 0,
+  });
+}
+
+/** The road: textured strips laid end to end along the baked path. */
+function stampRoad(bake: Phaser.Textures.DynamicTexture, world: World, width: number, theme: MapTheme, k: number): void {
   const length = world.path.length;
-  const step = 14;
+  const step = 16;
+  const tile = 0.4;
   for (let distance = 0; distance <= length; distance += step) {
     const here = world.path.pointAt(distance);
     const next = world.path.pointAt(Math.min(length, distance + step));
-    const span = Math.hypot(next[0] - here[0], next[1] - here[1]) + 6;
-    const piece = scene.add.tileSprite(
-      (here[0] + next[0]) / 2,
-      (here[1] + next[1]) / 2,
-      Math.max(span, 8),
-      width,
+    const span = Math.hypot(next[0] - here[0], next[1] - here[1]) + 8;
+    bake.repeat(
       sceneryFrame('road'),
+      undefined,
+      ((here[0] + next[0]) / 2) * k,
+      ((here[1] + next[1]) / 2) * k,
+      Math.max(span, 8) * k,
+      width * k,
+      {
+        rotation: Math.atan2(next[1] - here[1], next[0] - here[0]),
+        originX: 0.5,
+        originY: 0.5,
+        tint: theme.roadTint,
+        tileScaleX: tile * k,
+        tileScaleY: tile * k,
+        tilePositionX: distance / tile,
+      },
     );
-    piece.setRotation(Math.atan2(next[1] - here[1], next[0] - here[0]));
-    piece.setTileScale(0.4, 0.4);
-    piece.tilePositionX = distance;
-    piece.setDepth(1);
   }
 }
 
-function tracePath(graphics: Phaser.GameObjects.Graphics, world: World): void {
-  const start = world.path.pointAt(0);
-  graphics.beginPath();
-  graphics.moveTo(start[0], start[1]);
-  const length = world.path.length;
-  for (let distance = 10; distance <= length; distance += 10) {
-    const point = world.path.pointAt(distance);
-    graphics.lineTo(point[0], point[1]);
-  }
-  const end = world.path.pointAt(length);
-  graphics.lineTo(end[0], end[1]);
-  graphics.strokePath();
-}
-
-function drawBlockers(scene: Phaser.Scene, map: MapDef): void {
-  for (const blocker of map.blockers) {
-    const [cx, cy] = center(blocker.polygon);
-    const box = span(blocker.polygon);
-    if (blocker.kind === 'pond') {
-      const pond = scene.add.image(cx, cy, sceneryFrame('pond'));
-      pond.setDisplaySize(box.w + 80, box.h + 90);
-      pond.setDepth(1);
-    } else if (blocker.kind === 'rock') {
-      const rock = scene.add.image(cx, cy - 20, sceneryFrame('rock'));
-      rock.setDisplaySize(Math.max(box.w, 180), Math.max(box.h * 3, 120));
-      rock.setDepth(1);
-    } else {
-      // Square sprite with its trunk on the blocker's bottom edge, so it never stands on the path.
-      // The crown may tuck a little under the counter bar, which is drawn on top.
-      const bottom = Math.max(...blocker.polygon.map((point) => point[1]));
-      const size = Math.min(Math.max(box.w, box.h) * 1.5, bottom - 40);
-      const tree = scene.add.image(cx, bottom, sceneryFrame('tree'));
-      tree.setOrigin(0.5, 1);
-      tree.setDisplaySize(size, size);
-      tree.setDepth(1);
-    }
-  }
-}
-
-function drawTreehouse(scene: Phaser.Scene, x: number, y: number): void {
-  const house = scene.add.image(x + 70, y - 70, sceneryFrame('treehouse'));
-  house.setDisplaySize(230, 230);
-  house.setDepth(2);
-}
-
-function center(polygon: [number, number][]): [number, number] {
-  let x = 0;
-  let y = 0;
-  for (const point of polygon) {
-    x += point[0];
-    y += point[1];
-  }
-  const n = polygon.length || 1;
-  return [x / n, y / n];
-}
-
-function span(polygon: [number, number][]): { w: number; h: number } {
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  for (const [x, y] of polygon) {
-    minX = Math.min(minX, x);
-    minY = Math.min(minY, y);
-    maxX = Math.max(maxX, x);
-    maxY = Math.max(maxY, y);
-  }
-  return { w: maxX - minX, h: maxY - minY };
+/** The one generated texture: a soft round shadow, dark in the middle and clear at the rim. */
+function ensureShadowTexture(scene: Phaser.Scene): void {
+  if (scene.textures.exists(SHADOW_KEY)) return;
+  const texture = scene.textures.createCanvas(SHADOW_KEY, 128, 128);
+  if (!texture) return;
+  const ctx = texture.getContext();
+  const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gradient.addColorStop(0, 'rgba(24,40,12,1)');
+  gradient.addColorStop(0.45, 'rgba(24,40,12,0.7)');
+  gradient.addColorStop(1, 'rgba(24,40,12,0)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 128, 128);
+  texture.refresh();
 }

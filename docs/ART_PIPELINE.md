@@ -62,7 +62,7 @@ Each friend has a **base** look and, for each upgrade path, a look for tier 1, 2
 
 ### Atlas files (in `public/assets/`)
 
-`friends.png` + `friends.json`, `gloops.png` + `gloops.json`, `fx.png` + `fx.json`, `ui.png` + `ui.json`, `map_meadow.webp` and `map_meadow_overlay.webp` (maps are single images, not atlases). Atlas JSON uses Phaser's "JSON hash" format. Pages are at most 2048 x 2048.
+`friends.png` + `friends.json`, `gloops.png` + `gloops.json`, `fx.png` + `fx.json`, `ui.png` + `ui.json`, `scenery.png` (the map kit, see Section 11). Maps are dressed from that kit, not painted as single images. Atlas JSON uses Phaser's "JSON hash" format. Pages are at most 2048 x 2048.
 
 ### Frame keys (used in code)
 
@@ -153,7 +153,7 @@ James did not have Blender renders yet. The pictures already painted for the mea
 | `friends.png` | each friend's base idle frame 00 |
 | `gloops.png` | each gloop's idle frame 00 |
 | `fx.png` | acorn, quill, honey, snow, clap, and confetti 00–05 |
-| `scenery.png` | grass, dirt, road, tree, pond, rock, treehouse |
+| `scenery.png` | grass, dirt, road, tree, pond, rock, treehouse, plus derived bush, pebble_a, pebble_b, patch |
 
 Pages are under 2048. Nothing is rotated. Preload copies each frame onto the same key the views already ask for, then `generatePlaceholders` fills only the keys that are still missing.
 
@@ -164,7 +164,15 @@ Still missing, and still placeholders or drawn shapes until James has the pictur
 - Blender files, idle loops, attack frames, and pop frames
 - Upgrade looks (`p1t1` through `p3t3`)
 - UI icons (`ui/icon_seed` and the rest of the UI row in Section 5)
-- One `map_meadow.webp` background and a transparent overlay. The meadow is still the scenery pictures above, not one 2400 x 1800 plate
 - Sneaky, bouncy, and helmet badges
 
 Repack after changing a source PNG: `powershell.exe -NoProfile -File tools\pack-atlases.ps1`
+
+## 12. Map kit and dresser (ADR 0017)
+
+Maps are not single painted images. The board is dressed from the scenery kit:
+
+- `src/render/map/dress.ts` is a pure, seeded function: map, baked path, theme, and a "can a friend stand here" check in, a list of placements out (frame, position, scale, flip, rotation, tint, alpha, depth).
+- `src/render/map/themes.ts` holds one theme per map (frames, tints, densities, seed). A new map is its JSON path plus a theme.
+- `src/render/view/board.ts` stamps grass, worn road edge, decor, road, and treehouse into one 2400 x 1800 texture and shows that.
+- `tools/make-kit.py` cuts the derived pieces (bush, pebbles, patch) from `art/paint/`. Run it, then `tools/pack-atlases.ps1`.
