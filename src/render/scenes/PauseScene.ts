@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { bindView, overlayZoom, zoomedView } from '../view/viewport';
+import type { ViewContext } from '../view/viewport';
 import { goTitle, releasePlayInput, startRun } from '../flow';
 import { contentOf, labeledHeight, labeledRound, roundButton, slice, woodText } from '../ui/menu';
 import { cellCenters, opticalY, stackTops } from '../ui/place';
@@ -17,7 +19,19 @@ export class PauseScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
-    const dim = this.add.rectangle(800, 600, 1600, 1200, 0x143018, 0.45);
+    this.events.once('shutdown', () => releasePlayInput(this));
+    bindView(this, {
+      zoom: (ctx) => overlayZoom(ctx, 820),
+      rebuild: (ctx) => this.build(ctx),
+    });
+  }
+
+  private build(ctx: ViewContext): void {
+    // The dim covers the whole screen; the panel stays on the middle of the safe area.
+    const seen = zoomedView(ctx.view, overlayZoom(ctx, 820));
+    this.asking = null;
+    this.askRoot = null;
+    const dim = this.add.rectangle(800, 600, seen.width + 8, seen.height + 8, 0x143018, 0.45);
     dim.setInteractive({ useHandCursor: false });
 
     // Wood board, a parchment card inside it, and everything centered on the board's middle line.
@@ -42,7 +56,6 @@ export class PauseScene extends Phaser.Scene {
     labeledRound(this, xs[1]!, rowTop!, small, 'gear', 'Settings', () => this.openSettings());
     labeledRound(this, xs[2]!, rowTop!, small, 'home', 'Home', () => this.ask('home'));
 
-    this.events.once('shutdown', () => releasePlayInput(this));
   }
 
   private resume(): void {

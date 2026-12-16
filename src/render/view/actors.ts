@@ -8,6 +8,10 @@ import type { World } from '../../sim/world';
 /** How much of a gloop's box the painted body fills, so small gloops stay about as wide as the road. */
 const GLOOP_BODY_SHARE = 0.6;
 
+/** The path starts and ends at x = -80. Gloops fade over the 60 units nearest it. */
+const GLOOP_ENTRY_X = -80;
+const GLOOP_FADE_WIDTH = 60;
+
 interface Pop {
   image: Phaser.GameObjects.Image;
   vx: number;
@@ -69,7 +73,9 @@ export class ActorView {
       }
       const flip = this.facing.get(uid)?.left ? -1 : 1;
       const sneaky = (pool.mods[index]! & MOD_SNEAKY) !== 0;
-      sprite.setAlpha(sneaky ? 0.4 : 1);
+      // Gloops walk in from, and out to, the woods past the left edge: they fade in and out there.
+      const fade = Math.min(1, Math.max(0, (x - GLOOP_ENTRY_X) / GLOOP_FADE_WIDTH));
+      sprite.setAlpha((sneaky ? 0.4 : 1) * fade);
       // Gentle squash and stretch, each gloop on its own beat. Off when effects are off.
       const wobbleOn = Number(this.scene.registry.get('effectsScale') ?? 100) > 0;
       const swing = wobbleOn ? Math.sin(world.time * 6 + uid * 1.7) * 0.05 : 0;
@@ -118,6 +124,7 @@ export class ActorView {
     const badge = this.take(this.mods, this.spareMods, uid, key, 5);
     const x = world.enemies.x[index]!;
     const y = world.enemies.y[index]!;
+    badge.setAlpha(Math.min(1, Math.max(0, (x - GLOOP_ENTRY_X) / GLOOP_FADE_WIDTH)));
     badge.setPosition(x, (bits & MOD_BOUNCY) !== 0 ? y - half - 8 : (bits & MOD_HELMET) !== 0 ? y - half * 0.78 : y - radius * 0.2);
     badge.setDisplaySize((bits & MOD_HELMET) !== 0 ? half * 1.1 : 22, (bits & MOD_HELMET) !== 0 ? 16 : 14);
   }

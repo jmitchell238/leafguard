@@ -20,3 +20,4 @@ Each file is one decision that is already made. The build plan says how to carry
 | [0014](0014-pictures-buttons-and-sound.md) | Big buttons, gentle sound, real pictures when they are ready | Friends, gloops, and the front menus are painted. Pause and the shop cards are still flat. No music loop. Step 4.7 is open |
 | [0015](0015-home-goes-to-the-arcade-hub.md) | The only way out is Home, back to the Arcade Hub | Yes. Step 4.5 |
 | [0016](0016-one-step-then-push.md) | One build step, then push `main` | Yes |
+| [0019](0019-fill-the-screen-around-a-4-3-play-area.md) | The game fills any landscape screen around a fixed 4:3 play area | Yes. Bead lg-1dq |

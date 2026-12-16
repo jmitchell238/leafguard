@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { bindView, overlayZoom, zoomedView } from '../view/viewport';
+import type { ViewContext } from '../view/viewport';
 import { gameSave } from '../../save/device';
 import { defaultSave, type SaveData } from '../../save/types';
 import { menuButton } from '../ui/menu';
@@ -14,7 +16,24 @@ export class ParentScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
-    const dim = this.add.rectangle(800, 600, 1600, 1200, 0x143018, 0.72);
+    this.events.once('shutdown', () => {
+      if (this.scene.isActive('Title')) this.scene.get('Title').input.enabled = true;
+    });
+    // The button's hit object eats the event, so watch the scene pointer too.
+    this.input.on('pointerup', () => {
+      this.holdStart = 0;
+    });
+    bindView(this, {
+      zoom: (ctx) => overlayZoom(ctx, 900),
+      rebuild: (ctx) => this.build(ctx),
+    });
+  }
+
+  private build(ctx: ViewContext): void {
+    // The dim covers the whole screen; the panel stays on the middle of the safe area.
+    const seen = zoomedView(ctx.view, overlayZoom(ctx, 900));
+    this.holdStart = 0;
+    const dim = this.add.rectangle(800, 600, seen.width + 8, seen.height + 8, 0x143018, 0.72);
     dim.setInteractive({ useHandCursor: false });
     const panel = this.add.graphics();
     panel.fillStyle(0xfff8e8, 1);
@@ -24,10 +43,6 @@ export class ParentScene extends Phaser.Scene {
       this.holdStart = this.time.now;
     });
     reset.on('pointerup', () => {
-      this.holdStart = 0;
-    });
-    // The button's hit object eats the event, so watch the scene pointer too.
-    this.input.on('pointerup', () => {
       this.holdStart = 0;
     });
 
@@ -53,10 +68,6 @@ export class ParentScene extends Phaser.Scene {
     pen.lineTo(60, 84);
     pen.strokePath();
     back.add(pen);
-
-    this.events.once('shutdown', () => {
-      if (this.scene.isActive('Title')) this.scene.get('Title').input.enabled = true;
-    });
   }
 
   update(): void {

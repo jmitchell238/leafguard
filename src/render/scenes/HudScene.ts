@@ -12,17 +12,20 @@ import { priceOf } from '../../sim/systems/economy';
 import type { World } from '../../sim/world';
 import {
   BACK_BOX,
+  BOARD_TAP,
   CONFIRM_SIZE,
   HEARTS_BOX,
-  PAUSE_BOX,
-  PLAY_BOX,
   ROUND_BOX,
-  SEEDS_BOX,
+  hudLayout,
   shopCardBox,
 } from '../ui/layout';
+import type { HudLayout } from '../ui/layout';
+import { bindView } from '../view/viewport';
+import type { ViewContext } from '../view/viewport';
 import { UpgradePanel } from '../ui/UpgradePanel';
 import { HelpHand, markTutorialDone } from '../ui/HelpHand';
 import { helpStartStep } from '../ui/helpSteps';
+import type { HelpStep } from '../ui/helpSteps';
 import type { SaveData } from '../../save/types';
 
 const DRAG_START = 36;
@@ -81,6 +84,12 @@ export class HudScene extends Phaser.Scene {
   private hintPlate!: Phaser.GameObjects.NineSlice;
   private hintText!: Phaser.GameObjects.Text;
   private help: HelpHand | null = null;
+  private helpStep: HelpStep | null = null;
+  private lay!: HudLayout;
+  private ctx!: ViewContext;
+  private leftRoot!: Phaser.GameObjects.Container;
+  private strip!: Phaser.GameObjects.Container;
+  private markSize = CONFIRM_SIZE;
 
   constructor() {
     super({ key: 'Hud', active: false });
@@ -92,27 +101,43 @@ export class HudScene extends Phaser.Scene {
     this.world = world;
     this.seenHearts = world.hearts;
     this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
+    const save = this.registry.get('save') as SaveData | undefined;
+    this.helpStep = helpStartStep(save?.tutorialDone ?? true, world.round);
 
+    // Everything is drawn from the screen's edges, and drawn again whenever the screen changes shape.
+    bindView(this, { rebuild: (ctx) => this.build(ctx) });
+
+    this.input.on('pointerdown', () => audioBus.unlock());
+    this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => this.onMove(pointer));
+    this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => this.onUp(pointer));
+    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => this.onBoard(pointer));
+  }
+
+  /** Draw every piece for this screen. The play state (picked friend, help step, speed) is kept. */
+  private build(ctx: ViewContext): void {
+    this.ctx = ctx;
+    this.lay = hudLayout(ctx.view, ctx.uiScale);
+    this.cards = [];
+    this.markSize = CONFIRM_SIZE * ctx.uiScale;
+    this.playLook = '';
+    this.leftRoot = this.add.container(this.lay.left.x, this.lay.left.y).setScale(this.lay.left.s).setDepth(12);
+    this.strip = this.add.container(0, 0).setDepth(12);
+    this.drawShopFrame();
     this.drawBanner();
     this.drawHint();
-    this.drawShopFrame();
     this.drawCounters();
     this.drawPause();
     this.drawPlay();
     this.drawCards();
     this.drawBack();
     this.drawGhost();
-    this.panel = new UpgradePanel(this);
-    const save = this.registry.get('save') as SaveData | undefined;
-    const start = helpStartStep(save?.tutorialDone ?? true, world.round);
-    if (start !== 'done') {
-      this.help = new HelpHand(this, start, () => markTutorialDone(this.registry));
+    this.panel = new UpgradePanel(this, this.lay);
+    this.strip.add(this.panel.root);
+    this.strip.add(this.backRoot);
+    this.help = null;
+    if (this.helpStep && this.helpStep !== 'done') {
+      this.help = new HelpHand(this, this.helpStep, () => markTutorialDone(this.registry), this.lay);
     }
-
-    this.input.on('pointerdown', () => audioBus.unlock());
-    this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => this.onMove(pointer));
-    this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => this.onUp(pointer));
-    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => this.onBoard(pointer));
   }
 
   update(_time: number, delta: number): void {
@@ -137,23 +162,25 @@ export class HudScene extends Phaser.Scene {
     if (!help) return;
     if (!help.active) {
       this.help = null;
+      this.helpStep = 'done';
       return;
     }
     help.send(this.pickedId !== null ? 'selectCard' : 'clearPick');
     if (this.world.towers.length > 0) help.send('placed');
     if (this.world.phase === 'running') help.send('roundStarted');
+    this.helpStep = help.current;
   }
 
   private drawBanner(): void {
-    for (const x of PLANK_X) slice(this, 'plank', x, PLANK.y, PLANK.w, PLANK.h).setDepth(12);
+    for (const x of PLANK_X) this.leftRoot.add(slice(this, 'plank', x, PLANK.y, PLANK.w, PLANK.h));
   }
 
   private drawHint(): void {
-    this.hintPlate = slice(this, 'parchment', this.hintBox.x, this.hintBox.y, 400, 72).setDepth(15).setVisible(false);
+    this.hintPlate = slice(this, 'parchment', this.hintBox.x, this.hintBox.y, 400, 72).setVisible(false);
     this.hintText = this.add
       .text(0, 0, '', inkText(26, { wordWrap: { width: 1000 }, align: 'center' }))
-      .setOrigin(0.5)
-      .setDepth(16);
+      .setOrigin(0.5);
+    this.leftRoot.add([this.hintPlate, this.hintText]);
   }
 
   private refreshHint(): void {
@@ -182,7 +209,8 @@ export class HudScene extends Phaser.Scene {
 
   private drawShopFrame(): void {
     // Wider than the strip and pushed off the right, top and bottom so only the left rim shows.
-    slice(this, 'board', 1346, -60, 300, 1320).setDepth(12);
+    const f = this.lay.frame;
+    this.strip.add(slice(this, 'board', f.x, f.y, f.w, f.h));
   }
 
   private drawCounters(): void {
@@ -193,48 +221,42 @@ export class HudScene extends Phaser.Scene {
     const textX = (plank: number): number => iconX(plank) + COUNTER_ICON / 2 + 14;
     const textY = cy + opticalY(COUNTER_TEXT);
 
-    this.add.image(iconX(PLANK_X[0]), cy, SEED_KEY).setDisplaySize(COUNTER_ICON, COUNTER_ICON).setDepth(14);
-    this.seedsText = this.add.text(textX(PLANK_X[0]), textY, '', woodText(COUNTER_TEXT)).setOrigin(0, 0.5).setDepth(15);
+    const seedIcon = this.add.image(iconX(PLANK_X[0]), cy, SEED_KEY).setDisplaySize(COUNTER_ICON, COUNTER_ICON);
+    this.seedsText = this.add.text(textX(PLANK_X[0]), textY, '', woodText(COUNTER_TEXT)).setOrigin(0, 0.5);
+    this.leftRoot.add([seedIcon, this.seedsText]);
 
     // The hearts group shakes as one when a heart is lost; it is placed from its own left edge.
-    this.heartsRoot = this.add.container(HEARTS_BOX.x, 0).setDepth(14);
+    this.heartsRoot = this.add.container(HEARTS_BOX.x, 0);
+    this.leftRoot.add(this.heartsRoot);
     const left = PLANK_X[1];
     const dx = HEARTS_BOX.x;
     this.heartsRoot.add(this.add.image(iconX(left) - dx, cy, glyphKey('heart')).setDisplaySize(COUNTER_ICON, COUNTER_ICON));
     this.heartsText = this.add.text(textX(left) - dx, textY, '', woodText(COUNTER_TEXT)).setOrigin(0, 0.5);
     this.heartsRoot.add(this.heartsText);
 
-    slice(this, 'parchment', ROUND_BOX.x, ROUND_BOX.y, ROUND_BOX.w, ROUND_BOX.h).setDepth(14);
+    const tagPlate = slice(this, 'parchment', 0, 0, ROUND_BOX.w, ROUND_BOX.h);
     const tag = centerOf(insetRect(ROUND_BOX.w, ROUND_BOX.h, { l: 6, t: 10, r: 10, b: 7 }));
-    const cx = ROUND_BOX.x + tag.x;
-    const top = ROUND_BOX.y + 10;
+    const cx = tag.x;
+    const top = 10;
     const rows = stackTops(top, ROUND_BOX.h - 17, [18, 30], 0);
-    this.add.text(cx, rows[0]! + 9 + opticalY(15), 'ROUND', inkText(15, { color: '#8a5a2b' })).setOrigin(0.5).setDepth(15);
-    this.roundText = this.add.text(cx, rows[1]! + 15 + opticalY(26), '', inkText(26)).setOrigin(0.5).setDepth(15);
+    const roundLabel = this.add.text(cx, rows[0]! + 9 + opticalY(15), 'ROUND', inkText(15, { color: '#8a5a2b' })).setOrigin(0.5);
+    this.roundText = this.add.text(cx, rows[1]! + 15 + opticalY(26), '', inkText(26)).setOrigin(0.5);
+    const round = this.lay.round;
+    this.strip.add(this.add.container(round.x, round.y, [tagPlate, roundLabel, this.roundText]).setScale(round.s));
   }
 
   private drawPause(): void {
-    const button = roundButton(
-      this,
-      PAUSE_BOX.x + PAUSE_BOX.w / 2,
-      PAUSE_BOX.y + PAUSE_BOX.h / 2,
-      100,
-      'pause',
-      () => this.pause(),
-    );
-    this.pauseRoot = button.root.setDepth(16);
+    const at = this.lay.pause;
+    const button = roundButton(this, at.x + at.w / 2, at.y + at.h / 2, 100 * at.s, 'pause', () => this.pause());
+    this.pauseRoot = button.root;
+    this.strip.add(this.pauseRoot);
   }
 
   private drawPlay(): void {
-    const button = roundButton(
-      this,
-      PLAY_BOX.x + PLAY_BOX.w / 2,
-      PLAY_BOX.y + PLAY_BOX.h / 2,
-      184,
-      'play',
-      () => this.onPlay(),
-    );
-    this.playRoot = button.root.setDepth(16);
+    const at = this.lay.play;
+    const button = roundButton(this, at.x + at.w / 2, at.y + at.h / 2, 184 * at.s, 'play', () => this.onPlay());
+    this.playRoot = button.root;
+    this.strip.add(this.playRoot);
     this.playDisc = button.disc;
     this.playMark = button.mark;
   }
@@ -263,7 +285,7 @@ export class HudScene extends Phaser.Scene {
     hit.on('pointerdown', () => {
       this.registry.set('rangeUid', 0);
     });
-    this.backRoot = this.add.container(BACK_BOX.x, BACK_BOX.y, [plate, leaf, label, hit]).setDepth(18);
+    this.backRoot = this.add.container(this.lay.back.x, this.lay.back.y, [plate, leaf, label, hit]).setScale(this.lay.back.s);
     this.backRoot.setVisible(false);
   }
 
@@ -271,6 +293,7 @@ export class HudScene extends Phaser.Scene {
     const towers = this.world.source.towers.slice(0, 5);
     towers.forEach((tower, index) => {
       const box = shopCardBox(index);
+      const at = this.lay.cards[index]!;
       // A tinted copy of the frame, a little bigger, behind the card: the gold "picked" glow.
       const glow = slice(this, 'frame', -10, -10, box.w + 20, box.h + 20).setTint(0xffd24a).setVisible(false);
       const frame = slice(this, 'frame', 0, 0, box.w, box.h);
@@ -285,9 +308,10 @@ export class HudScene extends Phaser.Scene {
       const price = this.add.text(0, rowTop! + rowH / 2 + opticalY(30), '', inkText(30)).setOrigin(0, 0.5);
       const hit = this.add.rectangle(box.w / 2, box.h / 2, box.w, box.h, 0xffffff, 0.001);
       hit.setInteractive({ useHandCursor: false });
-      const root = this.add.container(box.x, box.y, [glow, frame, face, acorn, price, hit]).setDepth(16);
+      const root = this.add.container(at.x, at.y, [glow, frame, face, acorn, price, hit]).setScale(at.s);
+      this.strip.add(root);
       hit.on('pointerdown', (pointer: Phaser.Input.Pointer) => this.pressCard(tower.id, pointer));
-      this.cards.push({ id: tower.id, root, frame, face, glow, price, acorn, shownPrice: '', baseX: box.x, shake: 0, poor: null });
+      this.cards.push({ id: tower.id, root, frame, face, glow, price, acorn, shownPrice: '', baseX: at.x, shake: 0, poor: null });
     });
   }
 
@@ -301,12 +325,12 @@ export class HudScene extends Phaser.Scene {
   }
 
   private mark(check: boolean): Phaser.GameObjects.Container {
-    const button = roundButton(this, CONFIRM_SIZE / 2, CONFIRM_SIZE / 2, CONFIRM_SIZE, check ? 'check' : 'cross', () => {
+    const button = roundButton(this, this.markSize / 2, this.markSize / 2, this.markSize, check ? 'check' : 'cross', () => {
       if (check) this.confirmGhost();
       else this.clearPick();
     });
     const root = button.root.setDepth(22);
-    root.setSize(CONFIRM_SIZE, CONFIRM_SIZE);
+    root.setSize(this.markSize, this.markSize);
     return root;
   }
 
@@ -359,7 +383,7 @@ export class HudScene extends Phaser.Scene {
 
   private onBoard(pointer: Phaser.Input.Pointer): void {
     if (this.blocked() || this.pressed) return;
-    if (pointer.worldX >= 1360 || pointer.worldY < 100) return;
+    if (pointer.worldX >= BOARD_TAP.right || pointer.worldY < BOARD_TAP.top) return;
     if (this.overMark(pointer.worldX, pointer.worldY)) return;
     if (this.help?.overSkip(pointer.worldX, pointer.worldY)) return;
     if (this.pickedId) {
@@ -486,10 +510,11 @@ export class HudScene extends Phaser.Scene {
     this.ghostRange.lineStyle(6, ok ? (blind ? 0x00bcd4 : 0x2e7d32) : (blind ? 0xff9800 : 0xc62828), 0.9);
     this.ghostRange.strokeCircle(this.ghostPoint.x, this.ghostPoint.y, tower.baseAttack.range);
     const left = this.ghostPoint.x + 80 > 1240;
-    const x = left ? this.ghostPoint.x - 80 - CONFIRM_SIZE * 2 : this.ghostPoint.x + 80;
-    const y = Phaser.Math.Clamp(this.ghostPoint.y - CONFIRM_SIZE / 2, 110, 1080);
+    const m = this.markSize;
+    const x = left ? this.ghostPoint.x - 80 - m * 2 : this.ghostPoint.x + 80;
+    const y = Phaser.Math.Clamp(this.ghostPoint.y - m / 2, 110, 1190 - m);
     this.checkRoot.setPosition(x, y);
-    this.cancelRoot.setPosition(x + CONFIRM_SIZE + 8, y);
+    this.cancelRoot.setPosition(x + m + 8, y);
     this.checkRoot.setAlpha(ok ? 1 : 0.35);
   }
 
@@ -581,6 +606,6 @@ export class HudScene extends Phaser.Scene {
   }
 
   private inside(root: Phaser.GameObjects.Container, x: number, y: number): boolean {
-    return x >= root.x && x <= root.x + CONFIRM_SIZE && y >= root.y && y <= root.y + CONFIRM_SIZE;
+    return x >= root.x && x <= root.x + this.markSize && y >= root.y && y <= root.y + this.markSize;
   }
 }

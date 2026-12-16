@@ -3,6 +3,7 @@ import { loadGameData } from '../../data/load';
 import { gameSave } from '../../save/device';
 import { defaultSave, type SaveData } from '../../save/types';
 import { generatePlaceholders } from '../placeholders';
+import { bindView } from '../view/viewport';
 import { GLYPHS, HAND_KEY, HUD_ART, glyphKey } from '../ui/icons';
 
 /** Packed pictures. Each frame is copied onto its own key so the views can keep asking art.ts for a key. */
@@ -12,6 +13,10 @@ const ATLASES = ['friends', 'gloops', 'fx', 'scenery', 'kit'] as const;
 export class PreloadScene extends Phaser.Scene {
   constructor() {
     super('Preload');
+  }
+
+  init(): void {
+    bindView(this);
   }
 
   preload(): void {
@@ -31,7 +36,7 @@ export class PreloadScene extends Phaser.Scene {
     for (const name of ATLASES) {
       this.load.atlas(name, `${base}assets/${name}.png`, `${base}assets/${name}.json`);
     }
-    this.load.image('ui/title_meadow', `${base}assets/ui/title_meadow.jpg`);
+    this.load.image('ui/title_wide', `${base}assets/ui/title_wide.jpg`);
     this.load.image('ui/btn_play', `${base}assets/ui/btn_play.png`);
     this.load.image('ui/btn_continue', `${base}assets/ui/btn_continue.png`);
     this.load.image('ui/btn_home', `${base}assets/ui/btn_home.png`);
@@ -56,6 +61,8 @@ export class PreloadScene extends Phaser.Scene {
     this.registry.set('effectsScale', save.settings.effectsScale);
     this.registry.set('colorBlindRange', save.settings.colorBlindRange);
     this.scene.start('Title');
+    // After the title opens, so the rotate card only ever holds scenes that stay.
+    this.scene.launch('Rotate');
   }
 
   /**

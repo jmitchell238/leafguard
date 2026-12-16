@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 import { friendFrame } from '../art';
+import { drawBackdrop } from '../ui/backdrop';
 import { pictureSign } from '../ui/menu';
+import { bindView } from '../view/viewport';
+import type { ViewContext } from '../view/viewport';
 import { goHub } from '../../platform/hub';
 import type { SaveData } from '../../save/types';
 
@@ -14,19 +17,26 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor('#f3d7a4');
-    this.add.image(800, 600, 'ui/title_meadow').setDisplaySize(1600, 1200);
+    bindView(this, { rebuild: (ctx) => this.build(ctx) });
+  }
+
+  private build(ctx: ViewContext): void {
+    this.holdStart = 0;
+    const { view } = ctx;
+    const back = drawBackdrop(this, view);
+    const f = back.signScale;
 
     const friend = this.add.image(620, 980, friendFrame('acorn_squirrel', 'base', 'idle', 0)).setDisplaySize(250, 250);
     this.tweens.add({ targets: friend, y: 950, duration: 700, yoyo: true, repeat: -1 });
 
-    pictureSign(this, 1180, 520, 340, 'ui/btn_play', () => {
+    pictureSign(this, back.signX, 500, 340 * f, 'ui/btn_play', () => {
       this.scene.start('Map');
     });
-    this.drawContinue();
-    pictureSign(this, 140, 1040, 180, 'ui/btn_home', () => goHub());
-    pictureSign(this, 1460, 1040, 180, 'ui/btn_settings', () => this.openSettings());
+    this.drawContinue(back.signX, 800, 200 * f);
+    pictureSign(this, view.left + 140, view.bottom - 160, 180, 'ui/btn_home', () => goHub());
+    pictureSign(this, view.right - 140, view.bottom - 160, 180, 'ui/btn_settings', () => this.openSettings());
 
-    const corner = this.add.rectangle(1545, 55, 110, 110, 0xffffff, 0.001);
+    const corner = this.add.rectangle(view.right - 55, view.top + 55, 110, 110, 0xffffff, 0.001);
     corner.setInteractive({ useHandCursor: false });
     corner.on('pointerdown', () => {
       this.holdStart = this.time.now;
@@ -48,10 +58,10 @@ export class TitleScene extends Phaser.Scene {
     }
   }
 
-  private drawContinue(): void {
+  private drawContinue(x: number, y: number, height: number): void {
     const save = this.registry.get('save') as SaveData | undefined;
     if (!save?.autosave) return;
-    pictureSign(this, 1180, 820, 200, 'ui/btn_continue', () => {
+    pictureSign(this, x, y, height, 'ui/btn_continue', () => {
       const latest = this.registry.get('save') as SaveData | undefined;
       const autosave = latest?.autosave;
       if (!autosave) return;

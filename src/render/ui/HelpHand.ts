@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { gameSave } from '../../save/device';
 import type { SaveData } from '../../save/types';
-import { PLAY_BOX, shopCardBox } from './layout';
+import type { HudLayout } from './layout';
 import { roundButton } from './menu';
 import { HAND_KEY, HAND_TIP } from './icons';
 import { HELP_SPOT, helpNext, type HelpEvent, type HelpStep } from './helpSteps';
@@ -31,6 +31,7 @@ export class HelpHand {
     private readonly scene: Phaser.Scene,
     start: HelpStep,
     private readonly onSkip: () => void,
+    private readonly layout: HudLayout,
   ) {
     this.step = start;
     this.ring = scene.add.graphics().setDepth(24);
@@ -39,17 +40,28 @@ export class HelpHand {
     this.render();
   }
 
+  /** Where the help is now, so a rebuilt screen can pick up where it left off. */
+  get current(): HelpStep {
+    return this.step;
+  }
+
+  /** Throw away the pictures (the screen is being redrawn). */
+  destroy(): void {
+    this.tween?.stop();
+    this.tween = null;
+    this.ring.destroy();
+    this.hand.destroy();
+    this.skip.destroy();
+  }
+
   get active(): boolean {
     return this.step !== 'done';
   }
 
   /** True when a point is over the skip X (so board taps ignore it). */
   overSkip(x: number, y: number): boolean {
-    return (
-      this.active &&
-      x >= SKIP_BOX.x && x <= SKIP_BOX.x + SKIP_BOX.w &&
-      y >= SKIP_BOX.y && y <= SKIP_BOX.y + SKIP_BOX.h
-    );
+    const box = this.layout.skip;
+    return this.active && x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h;
   }
 
   send(event: HelpEvent): void {
@@ -73,7 +85,7 @@ export class HelpHand {
     let tipX: number;
     let tipY: number;
     if (this.step === 'card') {
-      const box = shopCardBox(0);
+      const box = this.layout.cards[0]!;
       tipX = box.x - 8;
       tipY = box.y + box.h / 2;
     } else if (this.step === 'spot') {
@@ -82,9 +94,11 @@ export class HelpHand {
       this.ring.lineStyle(8, 0xf4c430, 0.9);
       this.ring.strokeCircle(HELP_SPOT.x, HELP_SPOT.y, 56);
     } else {
-      tipX = PLAY_BOX.x - 8;
-      tipY = PLAY_BOX.y + PLAY_BOX.h / 2;
+      const play = this.layout.play;
+      tipX = play.x - 8;
+      tipY = play.y + play.h / 2;
     }
+    this.hand.setScale(this.layout.u);
     this.hand.setPosition(tipX - 24, tipY);
     this.tween = this.scene.tweens.add({
       targets: this.hand,
@@ -105,11 +119,12 @@ export class HelpHand {
   }
 
   private drawSkip(): Phaser.GameObjects.Container {
+    const box = this.layout.skip;
     const button = roundButton(
       this.scene,
-      SKIP_BOX.x + SKIP_BOX.w / 2,
-      SKIP_BOX.y + SKIP_BOX.h / 2,
-      108,
+      box.x + box.w / 2,
+      box.y + box.h / 2,
+      108 * box.s,
       'cross',
       () => {
         this.send('skip');

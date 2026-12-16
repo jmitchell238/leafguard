@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { bindView, overlayZoom, zoomedView } from '../view/viewport';
+import type { ViewContext } from '../view/viewport';
 import { goTitle, releasePlayInput, startRun } from '../flow';
 import { contentOf, labeledHeight, labeledRound, slice, woodText } from '../ui/menu';
 import { cellCenters, opticalY, stackTops } from '../ui/place';
@@ -12,7 +14,17 @@ export class DefeatScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
-    const dim = this.add.rectangle(800, 600, 1600, 1200, 0x143018, 0.45);
+    this.events.once('shutdown', () => releasePlayInput(this));
+    bindView(this, {
+      zoom: (ctx) => overlayZoom(ctx, 880),
+      rebuild: (ctx) => this.build(ctx),
+    });
+  }
+
+  private build(ctx: ViewContext): void {
+    // The dim covers the whole screen; the panel stays on the middle of the safe area.
+    const seen = zoomedView(ctx.view, overlayZoom(ctx, 880));
+    const dim = this.add.rectangle(800, 600, seen.width + 8, seen.height + 8, 0x143018, 0.45);
     dim.setInteractive({ useHandCursor: false });
     // Wood board; title, big button and the row of two are stacked with equal space, centered on the middle line.
     const board = { x: 360, y: 150, w: 880, h: 880 };
@@ -32,7 +44,6 @@ export class DefeatScene extends Phaser.Scene {
     const [startX, homeX] = cellCenters(2, midX - 360, 720);
     labeledRound(this, startX!, rowTop!, small, 'restart', 'Start over', () => this.startOver(), false);
     labeledRound(this, homeX!, rowTop!, small, 'home', 'Home', () => goTitle(this), false);
-    this.events.once('shutdown', () => releasePlayInput(this));
   }
 
   private tryAgain(): void {

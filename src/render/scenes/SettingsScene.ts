@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { bindView, overlayZoom, zoomedView } from '../view/viewport';
+import type { ViewContext } from '../view/viewport';
 import { audioBus } from '../../audio/audio';
 import { releasePlayInput } from '../flow';
 import { gameSave } from '../../save/device';
@@ -32,7 +34,22 @@ export class SettingsScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
-    const dim = this.add.rectangle(800, 600, 1600, 1200, 0x143018, 0.55);
+    this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => this.drag(pointer));
+    this.input.on('pointerup', () => {
+      this.dragging = null;
+    });
+    this.events.once('shutdown', () => releasePlayInput(this));
+    bindView(this, {
+      zoom: (ctx) => overlayZoom(ctx, 1160),
+      rebuild: (ctx) => this.build(ctx),
+    });
+  }
+
+  private build(ctx: ViewContext): void {
+    this.rows = [];
+    this.dragging = null;
+    const seen = zoomedView(ctx.view, overlayZoom(ctx, 1160));
+    const dim = this.add.rectangle(800, 600, seen.width + 8, seen.height + 8, 0x143018, 0.55);
     dim.setInteractive({ useHandCursor: false });
     const panel = this.add.graphics();
     panel.fillStyle(0xfff8e8, 1);
@@ -53,12 +70,6 @@ export class SettingsScene extends Phaser.Scene {
     specs.forEach((spec, index) => this.addRow(spec, 50 + index * 118));
     this.addBack();
     this.redraw();
-
-    this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => this.drag(pointer));
-    this.input.on('pointerup', () => {
-      this.dragging = null;
-    });
-    this.events.once('shutdown', () => releasePlayInput(this));
   }
 
   private addRow(

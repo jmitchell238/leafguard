@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 import { loadGameData } from '../../data/load';
+import { drawBackdrop } from '../ui/backdrop';
 import { pictureSign } from '../ui/menu';
+import { bindView } from '../view/viewport';
+import type { ViewContext } from '../view/viewport';
 import type { SaveData } from '../../save/types';
 
 /** Easy or Normal, then the meadow starts. */
@@ -11,11 +14,17 @@ export class DifficultyScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor('#f3d7a4');
-    this.add.image(800, 600, 'ui/title_meadow').setDisplaySize(1600, 1200);
+    bindView(this, { rebuild: (ctx) => this.build(ctx) });
+  }
+
+  private build(ctx: ViewContext): void {
+    const { view } = ctx;
+    const backdrop = drawBackdrop(this, view);
+    const f = backdrop.signScale;
     const data = loadGameData();
-    this.choice('easy', 990, 330, 300, 'ui/btn_easy', data.difficulties.find((entry) => entry.id === 'easy')?.lives ?? 200);
-    this.choice('normal', 990, 780, 200, 'ui/btn_normal', data.difficulties.find((entry) => entry.id === 'normal')?.lives ?? 150);
-    const back = pictureSign(this, 140, 1040, 180, 'ui/btn_back', () => this.scene.start('Map'));
+    this.choice('easy', backdrop.signX, 260, 300 * f, 'ui/btn_easy', data.difficulties.find((entry) => entry.id === 'easy')?.lives ?? 200);
+    this.choice('normal', backdrop.signX, 720, 200 * f, 'ui/btn_normal', data.difficulties.find((entry) => entry.id === 'normal')?.lives ?? 150);
+    const back = pictureSign(this, view.left + 140, view.bottom - 160, 180, 'ui/btn_back', () => this.scene.start('Map'));
     back.setFlipX(true);
   }
 
@@ -28,9 +37,9 @@ export class DifficultyScene extends Phaser.Scene {
     const save = this.registry.get('save') as SaveData | undefined;
     const flags = save?.stars.meadow;
     const earned = id === 'easy' ? Boolean(flags?.easy) : Boolean(flags?.normal);
-    // Hearts plate and star sit to the right of the sign, so nothing covers the treehouse.
-    const px = 1360;
-    const plateY = y - 115;
+    // Hearts plate and star sit under the sign, so nothing covers the treehouse.
+    const px = x - 70;
+    const plateY = y + height / 2 + 24;
     const plate = this.add.graphics();
     plate.fillStyle(0xfff8e8, 1);
     plate.fillRoundedRect(px - 110, plateY, 220, 90, 28);
@@ -48,6 +57,6 @@ export class DifficultyScene extends Phaser.Scene {
       fontSize: '48px',
       color: '#24501a',
     }).setOrigin(1, 0.5);
-    this.add.image(px, plateY + 90 + 75, earned ? 'ui/star_on' : 'ui/star_off').setDisplaySize(110, 110);
+    this.add.image(px + 190, plateY + 45, earned ? 'ui/star_on' : 'ui/star_off').setDisplaySize(110, 110);
   }
 }

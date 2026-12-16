@@ -6,21 +6,22 @@ import { GameScene } from './render/scenes/GameScene';
 import { HudScene } from './render/scenes/HudScene';
 import { MapSelectScene } from './render/scenes/MapSelectScene';
 import { ParentScene } from './render/scenes/ParentScene';
+import { RotateScene } from './render/scenes/RotateScene';
 import { PauseScene } from './render/scenes/PauseScene';
 import { PreloadScene } from './render/scenes/PreloadScene';
 import { SettingsScene } from './render/scenes/SettingsScene';
 import { TitleScene } from './render/scenes/TitleScene';
 import { VictoryScene } from './render/scenes/VictoryScene';
-import { fitScale } from './render/scale';
+import { fillScale } from './render/scale';
 
 registerSW({ immediate: true });
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   parent: 'game',
-  backgroundColor: '#CDE8B0',
+  backgroundColor: '#2f5d27',
   banner: false,
-  scale: fitScale(),
+  scale: fillScale(),
   scene: [
     PreloadScene,
     TitleScene,
@@ -33,7 +34,10 @@ const config: Phaser.Types.Core.GameConfig = {
     VictoryScene,
     DefeatScene,
     ParentScene,
+    RotateScene,
   ],
 };
 
-new Phaser.Game(config);
+const game = new Phaser.Game(config);
+// Dev server only: lets the browser checks find where things are on screen. Not in the build.
+if (import.meta.env.DEV) (window as unknown as { __leafguard: Phaser.Game }).__leafguard = game;

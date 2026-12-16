@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
+import { drawBackdrop } from '../ui/backdrop';
 import { pictureSign } from '../ui/menu';
+import { bindView } from '../view/viewport';
+import type { ViewContext } from '../view/viewport';
 import { starCount } from '../../platform/hub';
 import type { SaveData } from '../../save/types';
 
@@ -11,18 +14,24 @@ export class MapSelectScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor('#f3d7a4');
-    this.add.image(800, 600, 'ui/title_meadow').setDisplaySize(1600, 1200);
+    bindView(this, { rebuild: (ctx) => this.build(ctx) });
+  }
 
-    pictureSign(this, 1120, 460, 360, 'ui/btn_meadow', () => this.pick());
+  private build(ctx: ViewContext): void {
+    const { view } = ctx;
+    const backdrop = drawBackdrop(this, view);
+    const f = backdrop.signScale;
+
+    pictureSign(this, backdrop.signX, 460, 360 * f, 'ui/btn_meadow', () => this.pick());
 
     const save = this.registry.get('save') as SaveData | undefined;
     const earned = starCount(save?.stars.meadow);
     for (let n = 0; n < 2; n++) {
       const key = n < earned ? 'ui/star_on' : 'ui/star_off';
-      this.add.image(1040 + n * 150, 760, key).setDisplaySize(110, 110);
+      this.add.image(backdrop.signX - 75 + n * 150, 760, key).setDisplaySize(110, 110);
     }
 
-    const back = pictureSign(this, 140, 1040, 180, 'ui/btn_back', () => this.scene.start('Title'));
+    const back = pictureSign(this, view.left + 140, view.bottom - 160, 180, 'ui/btn_back', () => this.scene.start('Title'));
     back.setFlipX(true);
   }
 

@@ -64,7 +64,8 @@ leafguard/
       view/                     EnemyView, TowerView, ProjectileView, RangeCircle, PopEffects
       ui/                       Button, Panel, ShopCard, UpgradeButton, Slider (all >= 110 units)
       placeholders.ts           makes placeholder textures at runtime (docs/ART_PIPELINE.md)
-      scale.ts                  Scale FIT setup, world <-> screen conversion
+      scale.ts                  Scale EXPAND setup (fills the screen around a 1600 x 1200 safe area)
+      view/viewport.ts          Visible world rect, UI scale and portrait check (pure), camera centering
     audio/                      sound manager (Web Audio, unlock on first tap)
     save/
       saveStore.ts              load/save, migrations, fallback storage
@@ -391,9 +392,12 @@ All state changes happen inside the sim. The renderer only reads.
 | Logic (`src/sim`) | Rendering (`src/render`) |
 |---|---|
 | Positions in world units | Converts world units to screen with one scale factor |
+| Sim world is always 1600 x 1200 | Screen shows more of the world past that on wide or tall windows (below) |
 | Knows "an enemy of type clay at distance 812" | Draws a sprite for it at the cached x, y |
 | Emits `enemyPopped` | Plays confetti and a pop sound |
 | Has no idea what a texture is | Has no idea what damage is |
+
+Screen fitting (ADR 0019): the canvas uses Scale EXPAND with a 1600 x 1200 base, so it fills the window and the visible world grows past the 1600 x 1200 safe area in one direction. Every scene centers its main camera on (800, 600) with `bindView` and redraws on the scale manager's `resize` event; `viewport.ts` gives the visible rect. The board is baked once at the largest view (2800 x 1600 units) so resizing never re-bakes. Backgrounds and dims cover the visible rect; the shop strip hugs its right edge and the counters its left. On small screens a UI scale (at least 44 CSS px per 110 units, up to 1.8) makes the HUD bigger, and a held-upright screen shows a "turn me sideways" card and pauses the scenes underneath.
 
 Rendering rules:
 - Each Phaser scene's `update()` calls the stepper, then draws. Sprite objects are pooled and matched to enemies by `uid`.

@@ -48,7 +48,17 @@ export interface Decor {
   clear: Circle[];
 }
 
+/** The whole baked picture, in world units. Past the play area it is margin: the screen shows it on wide or tall windows. */
+export interface Extent {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
 export interface DressInput {
+  /** When given, the dresser also fills the margins out to this rectangle. Without it only the 1600 x 1200 board is dressed. */
+  extent?: Extent;
   map: MapDef;
   path: BakedPath;
   theme: MapTheme;
@@ -70,6 +80,10 @@ export const TOP_BAR = 100;
 export const SHOP_X = 1360;
 /** Crowns may tuck this far up under the counter bar. */
 const TOP_TUCK = 56;
+/** How far the road runs on past each end of the path, in world units, before the forest swallows it. */
+export const ROAD_EXTENSION = 170;
+/** Margin trees may reach this far over the edge of the play area. */
+const MARGIN_TUCK = 70;
 
 interface Info {
   w: number;
@@ -158,7 +172,7 @@ function bounds(polygon: Point[]): { minX: number; minY: number; maxX: number; m
 type Extra = Partial<Pick<Decor, 'flipX' | 'rotation' | 'tint' | 'alpha' | 'add' | 'stretchY' | 'big' | 'tall'>>;
 
 export function dressMap(input: DressInput): Decor[] {
-  const { map, path, theme, canStand } = input;
+  const { map, path, theme, canStand, extent } = input;
   const rng = mulberry32(theme.seed);
   const out: Decor[] = [];
   const half = map.trackWidth / 2;
@@ -221,7 +235,45 @@ export function dressMap(input: DressInput): Decor[] {
     };
   };
 
-  const accepts = (d: Decor): boolean => {
+  /** Distance from a point to the play area (0 inside). */
+  const playGap = (x: number, y: number): number =>
+    Math.hypot(Math.max(left - x, 0, x - (area.x + area.width)), Math.max(top - y, 0, y - bottom));
+  const inPlay = (x: number, y: number): boolean => playGap(x, y) === 0;
+  /** The road past each end of the path, as points, so trees keep off it while it is drawn. */
+  const roadTails: Point[] = [];
+  if (extent) {
+    for (const [from, toward] of [
+      [0, 6],
+      [path.length, path.length - 6],
+    ] as const) {
+      const a = path.pointAt(from);
+      const b = path.pointAt(toward);
+      const len = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+      for (let k = 0; k <= ROAD_EXTENSION; k += 8) {
+        roadTails.push([a[0] + ((a[0] - b[0]) / len) * k, a[1] + ((a[1] - b[1]) / len) * k]);
+      }
+    }
+  }
+  const roadDistance = (x: number, y: number): number => {
+    let best = pathDistance(x, y);
+    for (const p of roadTails) best = Math.min(best, Math.max(0, Math.hypot(p[0] - x, p[1] - y) - 2.5));
+    return best;
+  };
+
+  const acceptsMargin = (d: Decor): boolean => {
+    if (!extent || inPlay(d.x, d.y) || canStand(d.x, d.y)) return false;
+    if (d.x < extent.left - 80 || d.x > extent.right + 80 || d.y > extent.bottom + 160 || d.y < extent.top - 40) return false;
+    for (const c of d.clear) {
+      const gap = playGap(c.x, c.y);
+      if (gap === 0 || c.r - gap > MARGIN_TUCK) return false;
+      if (roadDistance(c.x, c.y) < c.r + half + theme.pathMargin) return false;
+      if (Math.hypot(c.x - house.x, c.y - house.y) < c.r + 120) return false;
+    }
+    return true;
+  };
+
+  const accepts = (d: Decor, margin = false): boolean => {
+    if (margin) return acceptsMargin(d);
     if (canStand(d.x, d.y)) return false;
     if (d.x > SHOP_X || d.x < -120 || d.y > bottom + 140) return false;
     if (d.tall && d.y < TOP_BAR) return false;
@@ -265,6 +317,7 @@ export function dressMap(input: DressInput): Decor[] {
     flipX: boolean,
     tall: boolean,
     spread = 0,
+    margin = false,
   ): Decor | null => {
     const fh = info(frame).h;
     let h = height;
@@ -273,7 +326,7 @@ export function dressMap(input: DressInput): Decor[] {
       const crown = d.clear[0]!;
       const crowded =
         spread > 0 && bigCrowns.some((o) => Math.hypot(o.x - crown.x, o.y - crown.y) < spread * (o.r + crown.r));
-      if (accepts(d) && !crowded) {
+      if (accepts(d, margin) && !crowded) {
         out.push(d);
         bigCrowns.push(crown);
         shadowFor(d);
@@ -476,6 +529,86 @@ export function dressMap(input: DressInput): Decor[] {
 
   // 6. The treehouse stays where the map says.
   out.push(make('treehouse', 'treehouse', LAYER.object, house.x, house.y, 230 / 512, { big: true }, house.y + 80));
+
+  // 7. The margins: everything the screen shows past the board on wide or tall windows.
+  // Added last, from the same stream, so the board itself is dressed exactly as it was.
+  if (extent) {
+    // Where the road ends, big trees close in around it so it runs into the woods.
+    for (const [from, toward] of [
+      [0, 6],
+      [path.length, path.length - 6],
+    ] as const) {
+      const a = path.pointAt(from);
+      const b = path.pointAt(toward);
+      const len = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+      const ux = (a[0] - b[0]) / len;
+      const uy = (a[1] - b[1]) / len;
+      for (const side of [-1, 0, 1]) {
+        const along = ROAD_EXTENSION + 10 + (side === 0 ? 22 : 0);
+        const x = a[0] + ux * along - uy * side * 52;
+        const y = a[1] + uy * along + ux * side * 52 + 18;
+        const species = pick(rng, theme.bigTrees);
+        const d = make(species, 'tree', LAYER.object, x, y, between(rng, 250, 290) / info(species).h, { flipX: rng() < 0.5, big: true, tall: true });
+        out.push(d);
+        bigCrowns.push(d.clear[0]!);
+        shadowFor(d);
+      }
+    }
+
+    // Soft blotches past the ones the board already has.
+    for (let gy = extent.top - bc; gy < extent.bottom + bc; gy += bc) {
+      for (let gx = extent.left - bc; gx < extent.right + bc; gx += bc) {
+        const x = gx + rng() * bc;
+        const y = gy + rng() * bc;
+        const size = between(rng, 320, 560);
+        const dark = rng() < 0.55;
+        const alpha = between(rng, 0.7, 1.3);
+        const squash = between(rng, 0.6, 1);
+        const covered = x >= left - 100 && x <= SHOP_X && y >= top - 100 && y <= bottom + 100;
+        if (covered) continue;
+        out.push(
+          make('shadow', 'patch', LAYER.patch, x, y, size / 128,
+            dark
+              ? { tint: theme.blotch.dark, alpha: theme.blotch.darkAlpha * alpha, stretchY: squash }
+              : { tint: theme.blotch.light, alpha: theme.blotch.lightAlpha * alpha, add: true, stretchY: squash }),
+        );
+      }
+    }
+
+    // A denser forest: a jittered grid of trees, then bushes in the gaps.
+    const cell = 96;
+    for (let gy = extent.top - 40; gy < extent.bottom + 120; gy += cell) {
+      for (let gx = extent.left - 60; gx < extent.right + 60; gx += cell) {
+        const x = gx + between(rng, -cell * 0.45, cell * 0.45);
+        const y = gy + between(rng, -cell * 0.45, cell * 0.45);
+        if (inPlay(x, y) || playGap(x, y) > 1400) continue;
+        placeBig(tree(), 'tree', x, y, between(rng, 170, 290), 80, rng() < 0.5, true, 0.5, true);
+      }
+    }
+    for (let gy = extent.top; gy < extent.bottom + 120; gy += 64) {
+      for (let gx = extent.left - 40; gx < extent.right + 40; gx += 64) {
+        if (rng() < 0.45) continue;
+        const x = gx + between(rng, -26, 26);
+        const y = gy + between(rng, -26, 26);
+        if (inPlay(x, y)) continue;
+        placeBig(pick(rng, theme.bushes), 'bush', x, y, between(rng, 46, 84), 28, rng() < 0.5, true, 0.45, true);
+      }
+    }
+
+    // Small things at the feet of the trees: ferns, mushrooms, tufts and the odd flower.
+    const lowFrames: KitName[] = ['fern', 'mushrooms', 'grass_tuft', 'daisies', 'wildflowers', 'clover'];
+    for (const crown of [...bigCrowns]) {
+      if (rng() < 0.55 || inPlay(crown.x, crown.y)) continue;
+      const frame = pick(rng, lowFrames);
+      const i = info(frame);
+      const h = between(rng, 26, 44);
+      const x = crown.x + between(rng, -crown.r, crown.r);
+      const y = crown.y + crown.r * between(rng, 1.1, 1.9);
+      if (inPlay(x, y) || roadDistance(x, y) < half + h + 8 || Math.hypot(x - house.x, y - house.y) < 140) continue;
+      if (bigCrowns.some((o) => Math.hypot(o.x - x, o.y - y) < o.r * 0.7)) continue;
+      out.push(make(frame, 'flower', LAYER.ground, x, y, h / i.h, { flipX: rng() < 0.5 }));
+    }
+  }
 
   return out
     .map((decor, index) => ({ decor, index }))

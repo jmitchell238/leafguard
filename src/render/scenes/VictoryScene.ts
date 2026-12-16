@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { bindView, overlayZoom, zoomedView } from '../view/viewport';
+import type { ViewContext } from '../view/viewport';
 import { goTitle, startRun } from '../flow';
 import { contentOf, labeledHeight, labeledRound, slice, woodText } from '../ui/menu';
 import { cellCenters, opticalY, stackTops } from '../ui/place';
@@ -14,7 +16,16 @@ export class VictoryScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
-    const dim = this.add.rectangle(800, 600, 1600, 1200, 0x143018, 0.45);
+    bindView(this, {
+      zoom: (ctx) => overlayZoom(ctx, 900),
+      rebuild: (ctx) => this.build(ctx),
+    });
+  }
+
+  private build(ctx: ViewContext): void {
+    // The dim covers the whole screen; the panel stays on the middle of the safe area.
+    const seen = zoomedView(ctx.view, overlayZoom(ctx, 900));
+    const dim = this.add.rectangle(800, 600, seen.width + 8, seen.height + 8, 0x143018, 0.45);
     dim.setInteractive({ useHandCursor: false });
     // Wood board; title, star card and buttons are stacked with equal space and centered on its middle line.
     const board = { x: 360, y: 110, w: 880, h: 900 };

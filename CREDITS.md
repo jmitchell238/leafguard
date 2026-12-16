@@ -5,9 +5,9 @@ Leafguard's pictures and sounds are original to this game.
 | Asset | Author | Source | License | Date |
 |---|---|---|---|---|
 | Meadow, friends, gloops, and shots in `public/assets/` | Leafguard | Painted for this game | Original | 2026-12-14 |
-| Title meadow, wooden menu signs, and stars in `public/assets/ui/` | Leafguard | Painted for this game | Original | 2026-12-14 |
+| Wooden menu signs and stars in `public/assets/ui/` | Leafguard | Painted for this game | Original | 2026-12-14 |
 | Effect tones (pop, place, upgrade, leak, win, lose) | Leafguard | Short notes made in the browser with Web Audio in `src/audio/audio.ts` | Original | 2026-12-14 |
-| Map kit: lawn, footpath strip, trees, bushes, flowers and props (`public/assets/kit.png`, sources in `art/gen/`) | Leafguard | Generated with an AI image model (Figma image generator), original, cut and packed by `tools/cut-gen-kit.py` | Original | 2026-12-15 |
+| Map kit: lawn, footpath strip, trees, bushes, flowers and props (`public/assets/kit.png`) and the panoramic title painting (`public/assets/ui/title_wide.jpg`), sources in `art/gen/` | Leafguard | Generated with an AI image model (Figma image generator), original, cut and packed by `tools/cut-gen-kit.py` | Original | 2026-12-15 |
 | Painted UI kit (wood board, plank, parchment, frame, round buttons, icons) and pointing hand in `public/assets/ui/hud/` and `public/assets/ui/icons/`, sources in `art/gen/` | Leafguard | Generated with an AI image model, original, cut by `tools/cut-hud-art.py` | Original | 2026-12-15 |
 
 No third-party sound files are shipped. The tones stay quiet, and nothing plays until the first tap.

@@ -9,6 +9,7 @@ import { World } from '../../sim/world';
 import type { RunRequest } from '../flow';
 import { ActorView } from '../view/actors';
 import { drawBoard } from '../view/board';
+import { bindView } from '../view/viewport';
 
 /** The meadow and the round. The shop lives in HudScene. */
 export class GameScene extends Phaser.Scene {
@@ -35,6 +36,8 @@ export class GameScene extends Phaser.Scene {
     const settings = this.registry.get('settings') as Settings | undefined;
     if (settings) this.world.autoStart = settings.autoStart;
     this.stepper.speed = 1;
+    // The camera stays on the 1600 x 1200 safe area; the board is already baked out past it.
+    bindView(this);
     drawBoard(this, this.world, map);
     this.actors = new ActorView(this);
     this.registry.set('world', this.world);

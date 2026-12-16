@@ -1,3 +1,6 @@
+import type { ViewRect } from '../view/viewport';
+import { SAFE_HEIGHT } from '../view/viewport';
+
 /** Boxes from GAME_SPEC.md section 4.3, in world units. */
 export interface HudBox {
   x: number;
@@ -15,6 +18,7 @@ export const CONFIRM_SIZE = 110;
 export const BACK_BOX: HudBox = { x: 1365, y: 125, w: 230, h: 110 };
 export const PANEL_HEADER: HudBox = { x: 1365, y: 240, w: 230, h: 110 };
 export const TARGET_BOX: HudBox = { x: 1365, y: 355, w: 230, h: 110 };
+const SKIP_DESIGN = { x: 20, y: 215, w: 120, h: 120 };
 export const SELL_BOX: HudBox = { x: 1365, y: 845, w: 230, h: 110 };
 
 export function upgradeBox(index: number): HudBox {
@@ -43,4 +47,114 @@ export function interactiveBoxes(): HudBox[] {
     upgradeBox(1),
     upgradeBox(2),
   ];
+}
+
+/** A HUD box on screen, in world units. `s` is how much bigger than the 4:3 design it is drawn. */
+export interface HudSlot extends HudBox {
+  s: number;
+}
+
+/** Where every HUD piece sits for this screen. On a 4:3 screen it is exactly the boxes above. */
+export interface HudLayout {
+  /** UI scale asked for by the screen (1 unless the screen is small). */
+  u: number;
+  /** Scale actually used (u, held back when the strip would not fit). */
+  s: number;
+  columns: 1 | 2;
+  /** The wooden strip on the right edge. */
+  frame: HudBox;
+  /** Left edge of the strip's tappable parts. The board needs nothing past this. */
+  stripLeft: number;
+  round: HudSlot;
+  pause: HudSlot;
+  play: HudSlot;
+  back: HudSlot;
+  header: HudSlot;
+  target: HudSlot;
+  sell: HudSlot;
+  cards: HudSlot[];
+  upgrades: HudSlot[];
+  /** The counters and hint hang from the top-left corner: origin and scale of that group. */
+  left: { x: number; y: number; s: number };
+  /** The help hand's skip X. */
+  skip: HudSlot;
+}
+
+/** The board's own tap area: the sim's play area. Taps outside it cannot place a friend. */
+export const BOARD_TAP = { right: 1360, top: 100 } as const;
+
+const DESIGN_STRIP_X = 1360;
+const COL_W = 230;
+const COL_GAP = 8;
+const STRIP_PAD = 12;
+const CARD_ROW = 172;
+const PANEL_ROW = 125;
+const TWO_COL_WIDTH = STRIP_PAD * 2 + COL_W * 2 + COL_GAP;
+const FIRST_ROW_Y = 118;
+const PLAY_RESERVE = 205;
+
+function slot(box: HudBox, dx: number, dy: number): HudSlot {
+  return { x: box.x + dx, y: box.y + dy, w: box.w, h: box.h, s: 1 };
+}
+
+/**
+ * Pin the shop strip to the right edge, the counters to the top-left and Play to the bottom-right.
+ * `u` is the screen's UI scale: above 1 the strip becomes two columns of bigger buttons, when the screen is wide enough.
+ */
+export function hudLayout(view: ViewRect, u = 1): HudLayout {
+  const height = Math.min(view.height, SAFE_HEIGHT);
+  const fit = (height - 5) / (FIRST_ROW_Y + 3 * CARD_ROW + PLAY_RESERVE);
+  const s = Math.min(u, fit);
+  const left = { x: view.left, y: view.top, s: u };
+  const skip: HudSlot = { x: view.left + SKIP_DESIGN.x * u, y: view.top + SKIP_DESIGN.y * u, w: SKIP_DESIGN.w * u, h: SKIP_DESIGN.h * u, s: u };
+  const wide = view.right - TWO_COL_WIDTH * s >= DESIGN_STRIP_X + 10;
+  if (s <= 1.001 || !wide) {
+    const dx = view.right - 1600;
+    const dy = view.top;
+    const play = slot(PLAY_BOX, dx, view.bottom - 1200);
+    return {
+      u,
+      s: 1,
+      columns: 1,
+      frame: { x: 1346 + dx, y: view.top - 60, w: 300, h: view.height + 120 },
+      stripLeft: DESIGN_STRIP_X + dx,
+      round: slot(ROUND_BOX, dx, dy),
+      pause: slot(PAUSE_BOX, dx, dy),
+      play,
+      back: slot(BACK_BOX, dx, dy),
+      header: slot(PANEL_HEADER, dx, dy),
+      target: slot(TARGET_BOX, dx, dy),
+      sell: slot(SELL_BOX, dx, dy),
+      cards: [0, 1, 2, 3, 4].map((n) => slot(shopCardBox(n), dx, dy)),
+      upgrades: [0, 1, 2].map((n) => slot(upgradeBox(n), dx, dy)),
+      left: { ...left, s: 1 },
+      skip: { ...skip, x: view.left + SKIP_DESIGN.x, y: view.top + SKIP_DESIGN.y, w: SKIP_DESIGN.w, h: SKIP_DESIGN.h, s: 1 },
+    };
+  }
+  const stripLeft = view.right - TWO_COL_WIDTH * s;
+  const c0 = stripLeft + STRIP_PAD * s;
+  const c1 = c0 + (COL_W + COL_GAP) * s;
+  const top = view.top;
+  const y0 = top + FIRST_ROW_Y * s;
+  const box = (x: number, y: number, w: number, h: number): HudSlot => ({ x, y, w: w * s, h: h * s, s });
+  return {
+    u,
+    s,
+    columns: 2,
+    frame: { x: stripLeft - 14 * s, y: view.top - 60, w: TWO_COL_WIDTH * s + 14 * s + 60, h: view.height + 120 },
+    stripLeft,
+    round: box(view.right - (110 + 124) * s, top + 10 * s, 124, 90),
+    pause: box(view.right - 110 * s, top, 110, 110),
+    play: box(view.right - 220 * s, view.bottom - (PLAY_RESERVE - 10) * s, 200, 190),
+    back: box(c0, y0, COL_W, 110),
+    header: box(c0, y0 + PANEL_ROW * s, COL_W, 110),
+    target: box(c0, y0 + 2 * PANEL_ROW * s, COL_W, 110),
+    sell: box(c0, y0 + 3 * PANEL_ROW * s, COL_W, 110),
+    cards: [0, 1, 2, 3, 4].map((n) =>
+      box((n % 2 === 0 ? c0 : c1) + 9 * s, y0 + Math.floor(n / 2) * CARD_ROW * s, 212, 164),
+    ),
+    upgrades: [0, 1, 2].map((n) => box(c1, y0 + n * PANEL_ROW * s, COL_W, 120)),
+    left,
+    skip,
+  };
 }

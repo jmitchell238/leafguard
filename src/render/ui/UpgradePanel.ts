@@ -11,6 +11,7 @@ import type { UpgradeIconKind } from './icons';
 import { contentOf, inkText, slice } from './menu';
 import { centerGroup, opticalY, stackTops } from './place';
 import { PANEL_HEADER, SELL_BOX, TARGET_BOX, upgradeBox } from './layout';
+import type { HudLayout, HudSlot } from './layout';
 
 const HOLD_SECONDS = 0.6;
 /** Every plate shares two columns: a picture column on the left and a text column right of it. */
@@ -106,7 +107,11 @@ export class UpgradePanel {
   private held = 0;
   private uid = 0;
 
-  constructor(scene: Phaser.Scene) {
+  private readonly header: Phaser.GameObjects.Container;
+  private readonly target: Phaser.GameObjects.Container;
+  private readonly sell_: Phaser.GameObjects.Container;
+
+  constructor(scene: Phaser.Scene, layout: HudLayout) {
     const head = contentOf('parchment', PANEL_HEADER.w, PANEL_HEADER.h);
     const headY = head.y + head.h / 2;
     this.face = scene.add.image(ICON_CX, headY, friendFrame('acorn_squirrel', 'base', 'idle', 0));
@@ -114,7 +119,7 @@ export class UpgradePanel {
     this.nameText = scene.add.text(TEXT_X, headY, '', inkText(24, { wordWrap: { width: 108 } })).setOrigin(0, 0.5);
 
     const headerPlate = this.plate(scene, PANEL_HEADER.w, PANEL_HEADER.h);
-    const header = scene.add.container(PANEL_HEADER.x, PANEL_HEADER.y, [headerPlate, this.face, this.nameText]);
+    const header = scene.add.container(0, 0, [headerPlate, this.face, this.nameText]);
 
     const tgt = contentOf('parchment', TARGET_BOX.w, TARGET_BOX.h);
     const tgtY = tgt.y + tgt.h / 2;
@@ -122,7 +127,7 @@ export class UpgradePanel {
     this.targetText = scene.add.text(TEXT_X, tgtY + opticalY(28), 'First', inkText(28)).setOrigin(0, 0.5);
     const targetPlate = this.plate(scene, TARGET_BOX.w, TARGET_BOX.h);
     const targetHit = this.hit(scene, TARGET_BOX.w, TARGET_BOX.h, () => this.cycleTarget());
-    const target = scene.add.container(TARGET_BOX.x, TARGET_BOX.y, [
+    const target = scene.add.container(0, 0, [
       targetPlate,
       this.targetIcon,
       this.targetText,
@@ -143,11 +148,32 @@ export class UpgradePanel {
     const sellHit = this.hit(scene, SELL_BOX.w, SELL_BOX.h, () => this.beginSell());
     sellHit.on('pointerup', () => this.endSell());
     sellHit.on('pointerout', () => this.endSell());
-    const sell = scene.add.container(SELL_BOX.x, SELL_BOX.y, [sellPlate, this.sellFill, sellBasket, this.sellAcorn, this.sellText, sellHit]);
+    const sell = scene.add.container(0, 0, [sellPlate, this.sellFill, sellBasket, this.sellAcorn, this.sellText, sellHit]);
 
     this.root = scene.add.container(0, 0, [header, target, sell, ...this.paths.map((row) => row.root)]);
     this.root.setDepth(17);
     this.root.setVisible(false);
+    this.header = header;
+    this.target = target;
+    this.sell_ = sell;
+    this.place(layout);
+  }
+
+  /** Put every part of the panel in its slot for this screen. */
+  private place(layout: HudLayout): void {
+    const put = (root: Phaser.GameObjects.Container, at: HudSlot): void => {
+      root.setPosition(at.x, at.y);
+      root.setScale(at.s);
+    };
+    put(this.header, layout.header);
+    put(this.target, layout.target);
+    put(this.sell_, layout.sell);
+    this.paths.forEach((row, n) => {
+      const at = layout.upgrades[n]!;
+      put(row.root, at);
+      row.baseX = at.x;
+      row.shake = 0;
+    });
   }
 
   sync(world: World, tower: TowerState): void {
@@ -269,8 +295,8 @@ export class UpgradePanel {
     const eye = scene.add.image(ICON_CX + 30, iconY - 28, glyphKey('magnifier')).setDisplaySize(30, 30);
     const lock = scene.add.image(ICON_CX, iconY, glyphKey('lock')).setDisplaySize(44, 44);
     const hit = this.hit(scene, box.w, box.h, () => this.buy(path));
-    const root = scene.add.container(box.x, box.y, [plate, icon.root, seed, title, price, ...pips, eye, lock, hit]);
-    return { path, root, title, price, icon, seed, pips, eye, lock, baseX: box.x, shake: 0 };
+    const root = scene.add.container(0, 0, [plate, icon.root, seed, title, price, ...pips, eye, lock, hit]);
+    return { path, root, title, price, icon, seed, pips, eye, lock, baseX: 0, shake: 0 };
   }
 
   private drawHold(): void {
