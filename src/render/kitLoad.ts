@@ -30,7 +30,13 @@ export function promoteAtlas(scene: Phaser.Scene, atlasKey: string): void {
   for (const name of atlas.getFrameNames()) {
     if (name === '__BASE' || scene.textures.exists(name)) continue;
     const frame = atlas.get(name);
-    const texture = scene.textures.create(name, source);
+    // Hand over the atlas's own GPU texture, so every frame shares one upload. Giving the image instead
+    // uploaded the whole atlas again for each frame: hundreds of MB, which made iPhone Safari kill the page.
+    // These frame textures are never removed: removing one would delete the shared GPU texture.
+    const gl = atlas.source[0]?.glTexture;
+    const texture = scene.textures.create(name, gl ?? source, source.width, source.height);
+    // Keep the atlas image too, for code that copies pixels on the CPU (for example the board's plaza patch).
+    if (gl && texture?.source[0]) texture.source[0].image = source;
     texture?.add('__BASE', 0, frame.cutX, frame.cutY, frame.cutWidth, frame.cutHeight);
   }
 }
