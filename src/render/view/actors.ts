@@ -10,9 +10,13 @@ import type { World } from '../../sim/world';
 /** How much of a gloop's box the painted body fills, so small gloops stay about as wide as the road. */
 const GLOOP_BODY_SHARE = 0.6;
 
-/** The path starts and ends at x = -80. Gloops fade over the 60 units nearest it. */
-const GLOOP_ENTRY_X = -80;
+/** Every road starts 80 units past a board edge (left, top, right or bottom). Gloops fade in over their first 60 units of road. */
 const GLOOP_FADE_WIDTH = 60;
+
+/** How much of a gloop shows: it fades in as it walks in from the woods, whichever edge its road comes from. */
+export function entryFade(distance: number): number {
+  return Math.min(1, Math.max(0, distance / GLOOP_FADE_WIDTH));
+}
 
 interface Pop {
   image: Phaser.GameObjects.Image;
@@ -83,8 +87,8 @@ export class ActorView {
       }
       const flip = this.facing.get(uid)?.left ? -1 : 1;
       const sneaky = (pool.mods[index]! & MOD_SNEAKY) !== 0;
-      // Gloops walk in from, and out to, the woods past the left edge: they fade in and out there.
-      const fade = Math.min(1, Math.max(0, (x - GLOOP_ENTRY_X) / GLOOP_FADE_WIDTH));
+      // Gloops walk in from the woods past an edge of the board: they fade in over their first stretch of road.
+      const fade = entryFade(pool.distance[index]!);
       sprite.setAlpha((sneaky ? 0.4 : 1) * fade);
       // Gentle squash and stretch, each gloop on its own beat. Off when effects are off.
       const wobbleOn = Number(this.scene.registry.get('effectsScale') ?? 100) > 0;
@@ -134,7 +138,7 @@ export class ActorView {
     const badge = this.take(this.mods, this.spareMods, uid, key, 5);
     const x = world.enemies.x[index]!;
     const y = world.enemies.y[index]!;
-    badge.setAlpha(Math.min(1, Math.max(0, (x - GLOOP_ENTRY_X) / GLOOP_FADE_WIDTH)));
+    badge.setAlpha(entryFade(world.enemies.distance[index]!));
     badge.setPosition(x, (bits & MOD_BOUNCY) !== 0 ? y - half - 8 : (bits & MOD_HELMET) !== 0 ? y - half * 0.78 : y - radius * 0.2);
     badge.setDisplaySize((bits & MOD_HELMET) !== 0 ? half * 1.1 : 22, (bits & MOD_HELMET) !== 0 ? 16 : 14);
   }

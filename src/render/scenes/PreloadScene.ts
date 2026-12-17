@@ -3,11 +3,12 @@ import { loadGameData } from '../../data/load';
 import { gameSave } from '../../save/device';
 import { fitSaveToLevels } from '../../save/migrate';
 import { defaultSave, type SaveData } from '../../save/types';
+import { promoteAtlas } from '../kitLoad';
 import { generatePlaceholders } from '../placeholders';
 import { bindView } from '../view/viewport';
 import { GLYPHS, HAND_KEY, HUD_ART, glyphKey } from '../ui/icons';
 
-/** Packed pictures. Each frame is copied onto its own key so the views can keep asking art.ts for a key. */
+/** Packed pictures that load with the game. Each frame gets its own key so the views can keep asking art.ts for a key. The later themes' kits load with their map (kitLoad.ts). */
 const ATLASES = ['friends', 'gloops', 'fx', 'scenery', 'kit', 'kit_autumn', 'kit_pond', 'kit_snow'] as const;
 
 /** Loads the painted pictures, fills any missing keys, then opens the meadow. */
@@ -57,7 +58,7 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   async create(): Promise<void> {
-    for (const name of ATLASES) this.promote(name);
+    for (const name of ATLASES) promoteAtlas(this, name);
     generatePlaceholders(this, loadGameData());
     const save = await this.readSave();
     this.registry.set('save', save);
@@ -67,23 +68,6 @@ export class PreloadScene extends Phaser.Scene {
     this.scene.start('Title');
     // After the title opens, so the rotate card only ever holds scenes that stay.
     this.scene.launch('Rotate');
-  }
-
-  /**
-   * One texture per frame name, sharing the atlas image.
-   * Copying each picture onto its own canvas was large enough to stall startup.
-   */
-  private promote(atlasKey: string): void {
-    if (!this.textures.exists(atlasKey)) return;
-    const atlas = this.textures.get(atlasKey);
-    const source = atlas.getSourceImage();
-    if (!(source instanceof HTMLImageElement) && !(source instanceof HTMLCanvasElement)) return;
-    for (const name of atlas.getFrameNames()) {
-      if (name === '__BASE' || this.textures.exists(name)) continue;
-      const frame = atlas.get(name);
-      const texture = this.textures.create(name, source);
-      texture?.add('__BASE', 0, frame.cutX, frame.cutY, frame.cutWidth, frame.cutHeight);
-    }
   }
 
   private async readSave(): Promise<SaveData> {

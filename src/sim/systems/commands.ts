@@ -17,6 +17,10 @@ export function canPlace(world: World, tower: TowerDef, x: number, y: number): b
   for (const blocker of world.map.blockers) {
     if (circleTouchesPolygon(x, y, radius, blocker.polygon)) return false;
   }
+  // Open water (the sea): only a friend that may stand on water can go there.
+  if (tower.placement === 'land') {
+    for (const water of world.map.water) if (circleTouchesPolygon(x, y, radius, water)) return false;
+  }
   for (const other of world.towers) {
     const otherDef = world.towersById.get(other.towerId);
     const reach = radius + (otherDef?.footprint ?? 0);

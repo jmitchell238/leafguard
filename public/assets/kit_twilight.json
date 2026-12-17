@@ -1,0 +1,137 @@
+{
+  "frames": {
+    "kit/twilight_pool": {
+      "frame": { "x": 2, "y": 2, "w": 341, "h": 259 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 341, "h": 259 },
+      "sourceSize": { "w": 341, "h": 259 }
+    },
+    "kit/twilight_fountain": {
+      "frame": { "x": 345, "y": 2, "w": 258, "h": 261 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 258, "h": 261 },
+      "sourceSize": { "w": 258, "h": 261 }
+    },
+    "kit/tree_twilight_topiary": {
+      "frame": { "x": 605, "y": 2, "w": 181, "h": 304 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 181, "h": 304 },
+      "sourceSize": { "w": 181, "h": 304 }
+    },
+    "kit/tree_twilight_glow": {
+      "frame": { "x": 788, "y": 2, "w": 295, "h": 321 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 295, "h": 321 },
+      "sourceSize": { "w": 295, "h": 321 }
+    },
+    "kit/twilight_lantern": {
+      "frame": { "x": 1085, "y": 2, "w": 137, "h": 207 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 137, "h": 207 },
+      "sourceSize": { "w": 137, "h": 207 }
+    },
+    "kit/twilight_paperlantern": {
+      "frame": { "x": 1224, "y": 2, "w": 136, "h": 213 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 136, "h": 213 },
+      "sourceSize": { "w": 136, "h": 213 }
+    },
+    "kit/twilight_hedge": {
+      "frame": { "x": 1362, "y": 2, "w": 178, "h": 181 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 178, "h": 181 },
+      "sourceSize": { "w": 178, "h": 181 }
+    },
+    "kit/twilight_roses": {
+      "frame": { "x": 1542, "y": 2, "w": 181, "h": 179 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 181, "h": 179 },
+      "sourceSize": { "w": 181, "h": 179 }
+    },
+    "kit/twilight_bench": {
+      "frame": { "x": 1725, "y": 2, "w": 217, "h": 174 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 217, "h": 174 },
+      "sourceSize": { "w": 217, "h": 174 }
+    },
+    "kit/twilight_birdbath": {
+      "frame": { "x": 2, "y": 325, "w": 138, "h": 175 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 138, "h": 175 },
+      "sourceSize": { "w": 138, "h": 175 }
+    },
+    "kit/twilight_moonflowers": {
+      "frame": { "x": 142, "y": 325, "w": 183, "h": 189 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 183, "h": 189 },
+      "sourceSize": { "w": 183, "h": 189 }
+    },
+    "kit/twilight_statue": {
+      "frame": { "x": 327, "y": 325, "w": 148, "h": 202 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 148, "h": 202 },
+      "sourceSize": { "w": 148, "h": 202 }
+    },
+    "kit/twilight_stones": {
+      "frame": { "x": 477, "y": 325, "w": 181, "h": 156 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 181, "h": 156 },
+      "sourceSize": { "w": 181, "h": 156 }
+    },
+    "kit/twilight_arch": {
+      "frame": { "x": 660, "y": 325, "w": 180, "h": 211 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 180, "h": 211 },
+      "sourceSize": { "w": 180, "h": 211 }
+    },
+    "kit/twilight_lavender": {
+      "frame": { "x": 842, "y": 325, "w": 185, "h": 190 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 185, "h": 190 },
+      "sourceSize": { "w": 185, "h": 190 }
+    },
+    "kit/twilight_wheelbarrow": {
+      "frame": { "x": 1029, "y": 325, "w": 216, "h": 155 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 216, "h": 155 },
+      "sourceSize": { "w": 216, "h": 155 }
+    },
+    "kit/twilight_ground": {
+      "frame": { "x": 2, "y": 538, "w": 1024, "h": 1024 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 1024, "h": 1024 },
+      "sourceSize": { "w": 1024, "h": 1024 }
+    },
+    "kit/twilight_road": {
+      "frame": { "x": 2, "y": 1564, "w": 1024, "h": 206 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 1024, "h": 206 },
+      "sourceSize": { "w": 1024, "h": 206 }
+    }
+  },
+  "meta": {
+    "app": "leafguard",
+    "image": "kit_twilight.png",
+    "format": "RGBA8888",
+    "size": { "w": 1944, "h": 1772 },
+    "scale": "1"
+  }
+}

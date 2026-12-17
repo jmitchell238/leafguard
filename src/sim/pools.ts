@@ -27,6 +27,8 @@ export class EnemyPool {
   readonly bossTimer = new Float32Array(ENEMY_CAPACITY);
   /** 1 = hiding under a leaf pile: nothing can target or hurt it. */
   readonly hidden = new Uint8Array(ENEMY_CAPACITY);
+  /** Boss only: 1 = in its shell (takes no damage) or dashing, depending on the boss's move. */
+  readonly bossActive = new Uint8Array(ENEMY_CAPACITY);
   readonly aliveIndices: number[] = [];
   count = 0;
   private nextUid = 1;
@@ -50,6 +52,7 @@ export class EnemyPool {
     this.regrowTimer[index] = -1;
     this.mods[index] = 0;
     this.hidden[index] = 0;
+    this.bossActive[index] = 0;
     this.bossTimer[index] = 0;
     this.hp[index] = 0;
     this.distance[index] = 0;

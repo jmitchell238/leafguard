@@ -1,0 +1,137 @@
+{
+  "frames": {
+    "kit/canyon_mesa": {
+      "frame": { "x": 2, "y": 2, "w": 298, "h": 332 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 298, "h": 332 },
+      "sourceSize": { "w": 298, "h": 332 }
+    },
+    "kit/canyon_boulder": {
+      "frame": { "x": 302, "y": 2, "w": 183, "h": 162 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 183, "h": 162 },
+      "sourceSize": { "w": 183, "h": 162 }
+    },
+    "kit/canyon_balanced": {
+      "frame": { "x": 487, "y": 2, "w": 167, "h": 220 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 167, "h": 220 },
+      "sourceSize": { "w": 167, "h": 220 }
+    },
+    "kit/canyon_saguaro": {
+      "frame": { "x": 656, "y": 2, "w": 125, "h": 238 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 125, "h": 238 },
+      "sourceSize": { "w": 125, "h": 238 }
+    },
+    "kit/canyon_cactus_round": {
+      "frame": { "x": 783, "y": 2, "w": 166, "h": 172 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 166, "h": 172 },
+      "sourceSize": { "w": 166, "h": 172 }
+    },
+    "kit/canyon_pricklypear": {
+      "frame": { "x": 951, "y": 2, "w": 184, "h": 208 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 184, "h": 208 },
+      "sourceSize": { "w": 184, "h": 208 }
+    },
+    "kit/canyon_sage": {
+      "frame": { "x": 1137, "y": 2, "w": 185, "h": 175 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 185, "h": 175 },
+      "sourceSize": { "w": 185, "h": 175 }
+    },
+    "kit/canyon_tumbleweed": {
+      "frame": { "x": 1324, "y": 2, "w": 156, "h": 166 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 156, "h": 166 },
+      "sourceSize": { "w": 156, "h": 166 }
+    },
+    "kit/canyon_oasis": {
+      "frame": { "x": 1482, "y": 2, "w": 299, "h": 292 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 299, "h": 292 },
+      "sourceSize": { "w": 299, "h": 292 }
+    },
+    "kit/tree_canyon_palm": {
+      "frame": { "x": 1783, "y": 2, "w": 226, "h": 308 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 226, "h": 308 },
+      "sourceSize": { "w": 226, "h": 308 }
+    },
+    "kit/canyon_arch": {
+      "frame": { "x": 2, "y": 336, "w": 324, "h": 264 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 324, "h": 264 },
+      "sourceSize": { "w": 324, "h": 264 }
+    },
+    "kit/canyon_pebbles": {
+      "frame": { "x": 328, "y": 336, "w": 166, "h": 110 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 166, "h": 110 },
+      "sourceSize": { "w": 166, "h": 110 }
+    },
+    "kit/canyon_minecart": {
+      "frame": { "x": 496, "y": 336, "w": 176, "h": 167 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 176, "h": 167 },
+      "sourceSize": { "w": 176, "h": 167 }
+    },
+    "kit/canyon_barrel": {
+      "frame": { "x": 674, "y": 336, "w": 160, "h": 168 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 160, "h": 168 },
+      "sourceSize": { "w": 160, "h": 168 }
+    },
+    "kit/canyon_flowers": {
+      "frame": { "x": 836, "y": 336, "w": 166, "h": 164 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 166, "h": 164 },
+      "sourceSize": { "w": 166, "h": 164 }
+    },
+    "kit/canyon_cave": {
+      "frame": { "x": 1004, "y": 336, "w": 316, "h": 254 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 316, "h": 254 },
+      "sourceSize": { "w": 316, "h": 254 }
+    },
+    "kit/canyon_ground": {
+      "frame": { "x": 2, "y": 602, "w": 1024, "h": 1024 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 1024, "h": 1024 },
+      "sourceSize": { "w": 1024, "h": 1024 }
+    },
+    "kit/canyon_road": {
+      "frame": { "x": 2, "y": 1628, "w": 1024, "h": 217 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 1024, "h": 217 },
+      "sourceSize": { "w": 1024, "h": 217 }
+    }
+  },
+  "meta": {
+    "app": "leafguard",
+    "image": "kit_canyon.png",
+    "format": "RGBA8888",
+    "size": { "w": 2011, "h": 1847 },
+    "scale": "1"
+  }
+}

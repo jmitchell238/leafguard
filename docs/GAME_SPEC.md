@@ -206,6 +206,25 @@ Each map is a level of ten rounds, played in order. Rounds are the real rows of 
 | 2 | Autumn Woods (`autumn_woods`) | autumn | 11-20 | 2400 | 2400 |
 | 3 | Lily Pond (`lily_pond`) | pond | 21-30 | 5300 | 6000 |
 | 4 | Snowy Hill (`snowy_hill`) | snow | 31-40 | 9700 | 11000 |
+| 5 | Twilight Garden (`twilight_garden`) | twilight | 41-50 | 17000 | 19500 |
+| 6 | Sandy Shore (`sandy_shore`) | beach | 51-60 | 29000 | 33000 |
+| 7 | Mushroom Hollow (`mushroom_hollow`) | mushroom | 61-70 | 41000 | 46000 |
+| 8 | Berry Orchard (`berry_orchard`) | orchard | 71-80 | 54000 | 61000 |
+| 9 | Rocky Canyon (`rocky_canyon`) | canyon | 81-90 | 69500 | 78500 |
+| 10 | Cloud Castle (`cloud_castle`) | cloud | 91-100 | 86000 | 97000 |
+
+Maps 5 to 10 each start with about 1.08 times (Easy) and 1.22 times (Normal) the seeds earned in all the rounds before them. They are starting values chosen with the test bot and are James's to change.
+
+### The six later maps
+
+| Map | How the road is built |
+|---|---|
+| Twilight Garden | One road spirals inward from the left edge. The treehouse is in the centre. Boss rush (Section 9.3). |
+| Sandy Shore | The road enters from the RIGHT edge and the treehouse is on the left. The sea runs along the bottom: friends cannot stand in the water, and tide-pool blockers add more. |
+| Mushroom Hollow | One road splits into three parallel lanes around two mushroom islands and they rejoin. Gloops take the lanes in turn. |
+| Berry Orchard | Two entrances, LEFT edge and RIGHT edge. The roads merge and run down to the treehouse at the bottom centre. |
+| Rocky Canyon | A narrow canyon: one long road from the top edge, mostly rock blockers, few places to build. The treehouse is bottom-right. |
+| Cloud Castle | Three entrances (left, top, bottom) that merge in two stages into one road to the treehouse on the right. The hardest map. |
 
 Hearts are full on every map (Easy 200, Normal 150). Seeds, hearts and friends do not carry over from one map to the next. The 40-round totals below describe the rounds table, not any one play.
 
@@ -237,7 +256,8 @@ Total RBE spawned over the 40 rounds: **13816**. Total seeds if every gloop is p
 - In the starter data the groups of a round come one after another with a 2 second gap. The spawner must also support groups that overlap in time.
 - `hint` is a short plain sentence shown at the start of that round if Game Hints is on.
 - A round may name a `boss` (an enemy id). The boss walks in after the round's last gloop has spawned, plus its `arrivalDelay`. The round ends only when every gloop and the boss are gone. Rounds 10, 20, 30 and 40 name one (Section 9.3). The no-tower check and the RBE totals in this section count the groups only.
-- The MVP has rounds 1..40. Easy and Normal both play rounds 1..40 in the MVP. Normal grows to 60 rounds in a later phase.
+- The game has rounds 1..100 (ten per map). A round may instead name `bosses`, a list of `{id, delay}`: each boss arrives `delay` seconds after the round's last gloop has spawned (this replaces that boss's own `arrivalDelay`). A round names `boss` or `bosses`, never both. The round ends only when every boss is gone. Rounds 41-100 grow the load by a growing factor over the last round of the map before (1.3 up to 6.0, a little more on map 10).
+- The first MVP had rounds 1..40. Easy and Normal both play rounds 1..40 in the MVP. Normal grows to 60 rounds in a later phase.
 
 ### 7.1 No-tower check (used by tests)
 
@@ -554,7 +574,17 @@ Each map ends with its own boss, a friendly giant fruit jelly. It arrives at the
 
 Health is Normal; Easy multiplies it by 0.7 and rounds. These numbers are starting values chosen with the test bot (`tests/sim/bot.ts`); they are James's to change. The boss health bar sits top-center on the HUD: a wooden plank with the boss's picture and a fill bar (King Jelly's bar covers both phases and has a notch where the helmet ends). It slides in when the boss arrives and shows only while a boss is alive. When a boss pops, a big burst of confetti plays (scaled by Effects).
 
-Later maps (a possible fifth) may be a special round that brings back bosses already beaten.
+Maps 5 to 10 add more bosses (ADR 0022). Hit points are Normal; Easy multiplies by 0.7. All arrive 2 seconds after the wave (`arrivalDelay`).
+
+| Id | Map (round) | Health | Speed | Radius | Leak | Move |
+|---|---|---|---|---|---|---|
+| `shell_shock` | Sandy Shore (60) | 800 | 44 | 84 | 110 | Every 7 s it pulls into its shell for 3 s: immune (shots do nothing) but still visible and targetable. |
+| `spore_splat` | Mushroom Hollow (70) | 950 | 44 | 86 | 115 | Sheds 3 or 4 lime gloops every 4 s (the `shed` move with its own numbers). |
+| `petal_puff` | Berry Orchard (80) | 800 | 42 | 88 | 120 | Every 4 s it heals 4 percent of its health, with a sparkle. |
+| `rocky_roll` | Rocky Canyon (90) | 1300 | 44 | 92 | 125 | Every 6 s it rolls at 3 times its speed for 2 s, with dust. |
+| `storm_squish` | Cloud Castle (100) | 350 (x 2 in phase one) | 40 | 100 | 130 | The `phases` move: when phase one breaks it splits and summons 2 Jelly Blimps. |
+
+Twilight Garden (rounds 41-50) is a boss rush: the earlier four bosses come back, one at a time in rounds 42, 44, 46 and 47, two at a time in rounds 48 and 49, and all four one after another on round 50 (delays 0, 8, 16 and 24 seconds).
 
 ### 9.4 Damage types and immunity
 
@@ -650,8 +680,8 @@ All buttons are at least 110 x 110 units. Words are short and always paired with
 - Animated treehouse scene with a friend waving.
 
 ### 12.3 Map select
-- Four cards in a row (two by two if the screen is too narrow): Sunny Meadow, Autumn Woods, Lily Pond, Snowy Hill.
-- Each card is a painted wood frame with the map picture (`ui/map_<id>`), the map name on a plank, and 0-2 painted stars (Easy, Normal).
+- Ten cards in two rows of five (the grid picks the biggest cards that fit one to three rows; a card is never under 110 units): Sunny Meadow, Autumn Woods, Lily Pond, Snowy Hill, Twilight Garden, Sandy Shore, Mushroom Hollow, Berry Orchard, Rocky Canyon, Cloud Castle.
+- Each card is a painted wood frame with the map picture (`ui/map_<id>`), the map name on a plank, and two painted stars (Easy, Normal; filled when won). A locked card shows the padlock and dimmed stars.
 - Maps open in order. A map is open when it is the first one, or when the map before it has any star (won on Easy or Normal). A locked map shows a greyed picture with a padlock; tapping it only shakes the card.
 - Tapping an open card goes to Difficulty with that map.
 - Back button.

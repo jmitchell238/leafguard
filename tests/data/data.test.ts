@@ -11,10 +11,10 @@ import meadowJson from '../../data/maps/meadow.json';
 test('real data loads with the expected counts', () => {
   const data = loadGameData();
   expect(data.towers).toHaveLength(5);
-  expect(data.enemies).toHaveLength(12);
-  expect(data.rounds).toHaveLength(40);
+  expect(data.enemies).toHaveLength(17);
+  expect(data.rounds).toHaveLength(100);
   expect(data.difficulties).toHaveLength(2);
-  expect(data.maps).toHaveLength(4);
+  expect(data.maps).toHaveLength(10);
   for (const tower of data.towers) {
     expect(tower.upgrades).toHaveLength(9);
   }
@@ -32,10 +32,15 @@ test('real data loads with the expected counts', () => {
     pumpkin_pudding: 180,
     grape_gulper: 210,
     king_jelly: 100,
+    shell_shock: 800,
+    spore_splat: 950,
+    petal_puff: 800,
+    rocky_roll: 1300,
+    storm_squish: 350,
   });
 });
 
-test('total spawned RBE across 40 rounds is 13816', () => {
+test('total spawned RBE across the first 40 rounds is 13816 (rounds 41 to 100 came later)', () => {
   const data = loadGameData();
   const byId = data.enemiesById;
   const rbeOf = (id: string, mods: EnemyMods): number => {
@@ -55,7 +60,7 @@ test('total spawned RBE across 40 rounds is 13816', () => {
     return total;
   };
   let total = 0;
-  for (const round of data.rounds) {
+  for (const round of data.rounds.filter((entry) => entry.round <= 40)) {
     for (const group of round.groups) {
       total += group.count * rbeOf(group.enemy, group.mods ?? {});
     }
@@ -121,8 +126,8 @@ test('a level that overlaps another map or runs past the rounds is rejected', ()
     /data\/maps\/twin\.json: twin: round 1 belongs to another map too/,
   );
   const long = structuredClone(meadow);
-  long.level = { ...long.level, lastRound: 41 };
-  expect(() => validateGameFiles({ ...files, maps: [{ file: 'data/maps/meadow.json', data: long }] })).toThrow(/past 40 rounds/);
+  long.level = { ...long.level, lastRound: 101 };
+  expect(() => validateGameFiles({ ...files, maps: [{ file: 'data/maps/meadow.json', data: long }] })).toThrow(/past 100 rounds/);
   const noTheme = structuredClone(meadow) as Record<string, unknown>;
   delete noTheme.theme;
   expect(() => validateGameFiles({ ...files, maps: [{ file: 'data/maps/meadow.json', data: noTheme }] })).toThrow(/meadow/);

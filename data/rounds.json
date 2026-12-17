@@ -833,5 +833,1688 @@
     ],
     "boss": "king_jelly",
     "hint": "King Jelly wears a snowy helmet. Pop it, then beat the King!"
+  },
+  {
+    "round": 41,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 52,
+        "start": 0.0,
+        "end": 21.8
+      },
+      {
+        "enemy": "clay",
+        "count": 36,
+        "start": 23.8,
+        "end": 53.7
+      },
+      {
+        "enemy": "shadow",
+        "count": 18,
+        "start": 55.7,
+        "end": 67.3
+      }
+    ],
+    "hint": "A moonlit garden! The road spirals in to the treehouse."
+  },
+  {
+    "round": 42,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 36,
+        "start": 0.0,
+        "end": 28.9
+      },
+      {
+        "enemy": "clay",
+        "count": 17,
+        "start": 30.9,
+        "end": 44.0,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 41,
+        "start": 46.0,
+        "end": 62.5
+      }
+    ],
+    "bosses": [
+      {
+        "id": "big_berry",
+        "delay": 0
+      }
+    ],
+    "hint": "Big Berry is back! Friends in the middle reach every lap."
+  },
+  {
+    "round": 43,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 29,
+        "start": 0.0,
+        "end": 17.9,
+        "mods": {
+          "sneaky": true
+        }
+      },
+      {
+        "enemy": "clay",
+        "count": 35,
+        "start": 19.9,
+        "end": 47.0
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 44,
+        "start": 49.0,
+        "end": 66.1,
+        "mods": {
+          "bouncy": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 44,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 108,
+        "start": 0.0,
+        "end": 41.3
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 38,
+        "start": 43.3,
+        "end": 57.6,
+        "mods": {
+          "sneaky": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 25,
+        "start": 59.6,
+        "end": 74.4
+      }
+    ],
+    "bosses": [
+      {
+        "id": "pumpkin_pudding",
+        "delay": 0
+      }
+    ]
+  },
+  {
+    "round": 45,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 36,
+        "start": 0.0,
+        "end": 26.2,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 26,
+        "start": 28.2,
+        "end": 43.2
+      },
+      {
+        "enemy": "clay",
+        "count": 23,
+        "start": 45.2,
+        "end": 61.7,
+        "mods": {
+          "sneaky": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 46,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 61,
+        "start": 0.0,
+        "end": 34.9
+      },
+      {
+        "enemy": "clay",
+        "count": 37,
+        "start": 36.9,
+        "end": 63.1,
+        "mods": {
+          "helmet": true
+        }
+      }
+    ],
+    "bosses": [
+      {
+        "id": "grape_gulper",
+        "delay": 0
+      }
+    ]
+  },
+  {
+    "round": 47,
+    "groups": [
+      {
+        "enemy": "lemon",
+        "count": 71,
+        "start": 0.0,
+        "end": 24.8,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 53,
+        "start": 26.8,
+        "end": 45.2,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "clay",
+        "count": 39,
+        "start": 47.2,
+        "end": 74.1
+      }
+    ],
+    "bosses": [
+      {
+        "id": "king_jelly",
+        "delay": 0
+      }
+    ]
+  },
+  {
+    "round": 48,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 48,
+        "start": 0.0,
+        "end": 32.4
+      },
+      {
+        "enemy": "clay",
+        "count": 22,
+        "start": 34.4,
+        "end": 48.9,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 56,
+        "start": 50.9,
+        "end": 69.9
+      }
+    ],
+    "bosses": [
+      {
+        "id": "big_berry",
+        "delay": 0
+      },
+      {
+        "id": "pumpkin_pudding",
+        "delay": 8
+      }
+    ],
+    "hint": "Two big jellies are back, one after the other."
+  },
+  {
+    "round": 49,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 77,
+        "start": 0.0,
+        "end": 51.1
+      },
+      {
+        "enemy": "clay",
+        "count": 35,
+        "start": 53.1,
+        "end": 76.0,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 27,
+        "start": 78.0,
+        "end": 92.0,
+        "mods": {
+          "sneaky": true
+        }
+      }
+    ],
+    "bosses": [
+      {
+        "id": "grape_gulper",
+        "delay": 0
+      },
+      {
+        "id": "king_jelly",
+        "delay": 10
+      }
+    ]
+  },
+  {
+    "round": 50,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 81,
+        "start": 0.0,
+        "end": 52.5
+      },
+      {
+        "enemy": "clay",
+        "count": 36,
+        "start": 54.5,
+        "end": 77.5,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 28,
+        "start": 79.5,
+        "end": 93.7,
+        "mods": {
+          "sneaky": true
+        }
+      }
+    ],
+    "bosses": [
+      {
+        "id": "big_berry",
+        "delay": 0
+      },
+      {
+        "id": "pumpkin_pudding",
+        "delay": 8
+      },
+      {
+        "id": "grape_gulper",
+        "delay": 16
+      },
+      {
+        "id": "king_jelly",
+        "delay": 24
+      }
+    ],
+    "hint": "All four big jellies are back! They come one after another."
+  },
+  {
+    "round": 51,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 84,
+        "start": 0.0,
+        "end": 26.6
+      },
+      {
+        "enemy": "clay",
+        "count": 59,
+        "start": 28.6,
+        "end": 65.8
+      },
+      {
+        "enemy": "shadow",
+        "count": 29,
+        "start": 67.8,
+        "end": 82.2
+      }
+    ],
+    "hint": "The road comes in from the right. Build on the land side."
+  },
+  {
+    "round": 52,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 44,
+        "start": 0.0,
+        "end": 21.6,
+        "mods": {
+          "sneaky": true
+        }
+      },
+      {
+        "enemy": "clay",
+        "count": 52,
+        "start": 23.6,
+        "end": 55.6
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 65,
+        "start": 57.6,
+        "end": 77.6,
+        "mods": {
+          "bouncy": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 53,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 59,
+        "start": 0.0,
+        "end": 35.6
+      },
+      {
+        "enemy": "clay",
+        "count": 27,
+        "start": 37.6,
+        "end": 53.6,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 68,
+        "start": 55.6,
+        "end": 76.1
+      }
+    ]
+  },
+  {
+    "round": 54,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 163,
+        "start": 0.0,
+        "end": 48.7
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 58,
+        "start": 50.7,
+        "end": 67.8,
+        "mods": {
+          "sneaky": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 37,
+        "start": 69.8,
+        "end": 87.1
+      }
+    ]
+  },
+  {
+    "round": 55,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 87,
+        "start": 0.0,
+        "end": 40.5
+      },
+      {
+        "enemy": "clay",
+        "count": 53,
+        "start": 42.5,
+        "end": 73.2,
+        "mods": {
+          "helmet": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 56,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 55,
+        "start": 0.0,
+        "end": 31.2,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 40,
+        "start": 33.2,
+        "end": 51.2
+      },
+      {
+        "enemy": "clay",
+        "count": 35,
+        "start": 53.2,
+        "end": 72.9,
+        "mods": {
+          "sneaky": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 57,
+    "groups": [
+      {
+        "enemy": "lemon",
+        "count": 103,
+        "start": 0.0,
+        "end": 28.9,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 77,
+        "start": 30.9,
+        "end": 52.5,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "clay",
+        "count": 57,
+        "start": 54.5,
+        "end": 86.2
+      }
+    ]
+  },
+  {
+    "round": 58,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 106,
+        "start": 0.0,
+        "end": 58.5
+      },
+      {
+        "enemy": "clay",
+        "count": 48,
+        "start": 60.5,
+        "end": 86.6,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 37,
+        "start": 88.6,
+        "end": 104.7,
+        "mods": {
+          "sneaky": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 59,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 66,
+        "start": 0.0,
+        "end": 35.6
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 66,
+        "start": 37.6,
+        "end": 55.3,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "jelly_blimp",
+        "count": 1,
+        "start": 57.3,
+        "end": 57.3
+      }
+    ]
+  },
+  {
+    "round": 60,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 73,
+        "start": 0.0,
+        "end": 38.7
+      },
+      {
+        "enemy": "clay",
+        "count": 34,
+        "start": 40.7,
+        "end": 58.4,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 84,
+        "start": 60.4,
+        "end": 82.8
+      }
+    ],
+    "boss": "shell_shock",
+    "hint": "Shell Shock hides in its shell. Wait until it comes out!"
+  },
+  {
+    "round": 61,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 58,
+        "start": 0.0,
+        "end": 24.1,
+        "mods": {
+          "sneaky": true
+        }
+      },
+      {
+        "enemy": "clay",
+        "count": 69,
+        "start": 26.1,
+        "end": 62.1
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 87,
+        "start": 64.1,
+        "end": 86.8,
+        "mods": {
+          "bouncy": true
+        }
+      }
+    ],
+    "hint": "Three paths! Put friends between them."
+  },
+  {
+    "round": 62,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 208,
+        "start": 0.0,
+        "end": 53.8
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 74,
+        "start": 55.8,
+        "end": 74.8,
+        "mods": {
+          "sneaky": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 48,
+        "start": 76.8,
+        "end": 96.4
+      }
+    ]
+  },
+  {
+    "round": 63,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 67,
+        "start": 0.0,
+        "end": 33.8,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 49,
+        "start": 35.8,
+        "end": 55.4
+      },
+      {
+        "enemy": "clay",
+        "count": 43,
+        "start": 57.4,
+        "end": 78.9,
+        "mods": {
+          "sneaky": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 64,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 125,
+        "start": 0.0,
+        "end": 31.3
+      },
+      {
+        "enemy": "clay",
+        "count": 88,
+        "start": 33.3,
+        "end": 77.1
+      },
+      {
+        "enemy": "shadow",
+        "count": 44,
+        "start": 79.1,
+        "end": 96.4
+      }
+    ]
+  },
+  {
+    "round": 65,
+    "groups": [
+      {
+        "enemy": "lemon",
+        "count": 128,
+        "start": 0.0,
+        "end": 31.5,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 96,
+        "start": 33.5,
+        "end": 57.1,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "clay",
+        "count": 71,
+        "start": 59.1,
+        "end": 93.9
+      }
+    ]
+  },
+  {
+    "round": 66,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 118,
+        "start": 0.0,
+        "end": 45.8
+      },
+      {
+        "enemy": "clay",
+        "count": 72,
+        "start": 47.8,
+        "end": 82.5,
+        "mods": {
+          "helmet": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 67,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 88,
+        "start": 0.0,
+        "end": 42.0
+      },
+      {
+        "enemy": "clay",
+        "count": 40,
+        "start": 44.0,
+        "end": 62.8,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 101,
+        "start": 64.8,
+        "end": 88.9
+      }
+    ]
+  },
+  {
+    "round": 68,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 83,
+        "start": 0.0,
+        "end": 39.0
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 83,
+        "start": 41.0,
+        "end": 60.5,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "jelly_blimp",
+        "count": 2,
+        "start": 62.5,
+        "end": 63.7
+      }
+    ]
+  },
+  {
+    "round": 69,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 141,
+        "start": 0.0,
+        "end": 65.7
+      },
+      {
+        "enemy": "clay",
+        "count": 64,
+        "start": 67.7,
+        "end": 97.2,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 49,
+        "start": 99.2,
+        "end": 117.2,
+        "mods": {
+          "sneaky": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 70,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 79,
+        "start": 0.0,
+        "end": 36.1,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 58,
+        "start": 38.1,
+        "end": 59.2
+      },
+      {
+        "enemy": "clay",
+        "count": 51,
+        "start": 61.2,
+        "end": 84.4,
+        "mods": {
+          "sneaky": true
+        }
+      }
+    ],
+    "boss": "spore_splat",
+    "hint": "Spore Splat sheds little limes. Pop it fast!"
+  },
+  {
+    "round": 71,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 148,
+        "start": 0.0,
+        "end": 33.6
+      },
+      {
+        "enemy": "clay",
+        "count": 103,
+        "start": 35.6,
+        "end": 82.2
+      },
+      {
+        "enemy": "shadow",
+        "count": 52,
+        "start": 84.2,
+        "end": 102.8
+      }
+    ],
+    "hint": "Gloops come in from both sides and meet in the middle."
+  },
+  {
+    "round": 72,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 75,
+        "start": 0.0,
+        "end": 26.7,
+        "mods": {
+          "sneaky": true
+        }
+      },
+      {
+        "enemy": "clay",
+        "count": 90,
+        "start": 28.7,
+        "end": 68.8
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 113,
+        "start": 70.8,
+        "end": 96.1,
+        "mods": {
+          "bouncy": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 73,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 139,
+        "start": 0.0,
+        "end": 49.2
+      },
+      {
+        "enemy": "clay",
+        "count": 85,
+        "start": 51.2,
+        "end": 88.6,
+        "mods": {
+          "helmet": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 74,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 275,
+        "start": 0.0,
+        "end": 60.3
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 98,
+        "start": 62.3,
+        "end": 83.6,
+        "mods": {
+          "sneaky": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 63,
+        "start": 85.6,
+        "end": 107.4
+      }
+    ]
+  },
+  {
+    "round": 75,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 104,
+        "start": 0.0,
+        "end": 44.8
+      },
+      {
+        "enemy": "clay",
+        "count": 48,
+        "start": 46.8,
+        "end": 67.2,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 120,
+        "start": 69.2,
+        "end": 95.1
+      }
+    ]
+  },
+  {
+    "round": 76,
+    "groups": [
+      {
+        "enemy": "lemon",
+        "count": 164,
+        "start": 0.0,
+        "end": 35.0,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 123,
+        "start": 37.0,
+        "end": 63.2,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "clay",
+        "count": 90,
+        "start": 65.2,
+        "end": 103.5
+      }
+    ]
+  },
+  {
+    "round": 77,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 92,
+        "start": 0.0,
+        "end": 38.6,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 67,
+        "start": 40.6,
+        "end": 63.1
+      },
+      {
+        "enemy": "clay",
+        "count": 58,
+        "start": 65.1,
+        "end": 89.3,
+        "mods": {
+          "sneaky": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 78,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 102,
+        "start": 0.0,
+        "end": 42.4
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 102,
+        "start": 44.4,
+        "end": 65.6,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "jelly_blimp",
+        "count": 3,
+        "start": 67.6,
+        "end": 69.7
+      }
+    ]
+  },
+  {
+    "round": 79,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 173,
+        "start": 0.0,
+        "end": 71.4
+      },
+      {
+        "enemy": "clay",
+        "count": 78,
+        "start": 73.4,
+        "end": 105.4,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 61,
+        "start": 107.4,
+        "end": 127.3,
+        "mods": {
+          "sneaky": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 80,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 115,
+        "start": 0.0,
+        "end": 46.8
+      },
+      {
+        "enemy": "clay",
+        "count": 53,
+        "start": 48.8,
+        "end": 70.2,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 132,
+        "start": 72.2,
+        "end": 99.1
+      }
+    ],
+    "boss": "petal_puff",
+    "hint": "Petal Puff heals itself. Pop it fast!"
+  },
+  {
+    "round": 81,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 90,
+        "start": 0.0,
+        "end": 28.9,
+        "mods": {
+          "sneaky": true
+        }
+      },
+      {
+        "enemy": "clay",
+        "count": 108,
+        "start": 30.9,
+        "end": 74.4
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 135,
+        "start": 76.4,
+        "end": 103.6,
+        "mods": {
+          "bouncy": true
+        }
+      }
+    ],
+    "hint": "A narrow canyon. Use the ledges beside the road."
+  },
+  {
+    "round": 82,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 183,
+        "start": 0.0,
+        "end": 36.6
+      },
+      {
+        "enemy": "clay",
+        "count": 128,
+        "start": 38.6,
+        "end": 89.6
+      },
+      {
+        "enemy": "shadow",
+        "count": 64,
+        "start": 91.6,
+        "end": 111.9
+      }
+    ]
+  },
+  {
+    "round": 83,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 102,
+        "start": 0.0,
+        "end": 40.2,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 74,
+        "start": 42.2,
+        "end": 65.4
+      },
+      {
+        "enemy": "clay",
+        "count": 65,
+        "start": 67.4,
+        "end": 92.9,
+        "mods": {
+          "sneaky": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 84,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 113,
+        "start": 0.0,
+        "end": 44.1
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 113,
+        "start": 46.1,
+        "end": 68.2,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "jelly_blimp",
+        "count": 3,
+        "start": 70.2,
+        "end": 72.1
+      }
+    ]
+  },
+  {
+    "round": 85,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 173,
+        "start": 0.0,
+        "end": 53.7
+      },
+      {
+        "enemy": "clay",
+        "count": 106,
+        "start": 55.7,
+        "end": 96.6,
+        "mods": {
+          "helmet": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 86,
+    "groups": [
+      {
+        "enemy": "lemon",
+        "count": 195,
+        "start": 0.0,
+        "end": 37.5,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 147,
+        "start": 39.5,
+        "end": 67.6,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "clay",
+        "count": 107,
+        "start": 69.6,
+        "end": 110.6
+      }
+    ]
+  },
+  {
+    "round": 87,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 129,
+        "start": 0.0,
+        "end": 48.9
+      },
+      {
+        "enemy": "clay",
+        "count": 60,
+        "start": 50.9,
+        "end": 73.5,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 149,
+        "start": 75.5,
+        "end": 103.8
+      }
+    ]
+  },
+  {
+    "round": 88,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 202,
+        "start": 0.0,
+        "end": 76.1
+      },
+      {
+        "enemy": "clay",
+        "count": 91,
+        "start": 78.1,
+        "end": 112.2,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 71,
+        "start": 114.2,
+        "end": 135.4,
+        "mods": {
+          "sneaky": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 89,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 123,
+        "start": 0.0,
+        "end": 45.8
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 123,
+        "start": 47.8,
+        "end": 70.7,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "jelly_blimp",
+        "count": 4,
+        "start": 72.7,
+        "end": 75.5
+      }
+    ]
+  },
+  {
+    "round": 90,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 114,
+        "start": 0.0,
+        "end": 42.0,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 83,
+        "start": 44.0,
+        "end": 68.4
+      },
+      {
+        "enemy": "clay",
+        "count": 73,
+        "start": 70.4,
+        "end": 97.2,
+        "mods": {
+          "sneaky": true
+        }
+      }
+    ],
+    "boss": "rocky_roll",
+    "hint": "Rocky Roll rolls fast now and then. Be ready!"
+  },
+  {
+    "round": 91,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 243,
+        "start": 0.0,
+        "end": 41.0
+      },
+      {
+        "enemy": "clay",
+        "count": 170,
+        "start": 43.0,
+        "end": 100.2
+      },
+      {
+        "enemy": "shadow",
+        "count": 85,
+        "start": 102.2,
+        "end": 125.0
+      }
+    ],
+    "hint": "Three roads meet. Guard the middle!"
+  },
+  {
+    "round": 92,
+    "groups": [
+      {
+        "enemy": "bubblegum",
+        "count": 432,
+        "start": 0.0,
+        "end": 72.3
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 154,
+        "start": 74.3,
+        "end": 100.0,
+        "mods": {
+          "sneaky": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 99,
+        "start": 102.0,
+        "end": 128.3
+      }
+    ]
+  },
+  {
+    "round": 93,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 125,
+        "start": 0.0,
+        "end": 33.0,
+        "mods": {
+          "sneaky": true
+        }
+      },
+      {
+        "enemy": "clay",
+        "count": 150,
+        "start": 35.0,
+        "end": 84.6
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 188,
+        "start": 86.6,
+        "end": 117.7,
+        "mods": {
+          "bouncy": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 94,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 140,
+        "start": 0.0,
+        "end": 45.8,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 102,
+        "start": 47.8,
+        "end": 74.5
+      },
+      {
+        "enemy": "clay",
+        "count": 89,
+        "start": 76.5,
+        "end": 105.5,
+        "mods": {
+          "sneaky": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 95,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 155,
+        "start": 0.0,
+        "end": 50.4
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 155,
+        "start": 52.4,
+        "end": 77.5,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "jelly_blimp",
+        "count": 5,
+        "start": 79.5,
+        "end": 82.8
+      }
+    ]
+  },
+  {
+    "round": 96,
+    "groups": [
+      {
+        "enemy": "shadow",
+        "count": 235,
+        "start": 0.0,
+        "end": 60.7
+      },
+      {
+        "enemy": "clay",
+        "count": 144,
+        "start": 62.7,
+        "end": 109.1,
+        "mods": {
+          "helmet": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 97,
+    "groups": [
+      {
+        "enemy": "lemon",
+        "count": 265,
+        "start": 0.0,
+        "end": 42.4,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 199,
+        "start": 44.4,
+        "end": 76.3,
+        "mods": {
+          "bouncy": true
+        }
+      },
+      {
+        "enemy": "clay",
+        "count": 146,
+        "start": 78.3,
+        "end": 124.9
+      }
+    ]
+  },
+  {
+    "round": 98,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 269,
+        "start": 0.0,
+        "end": 85.5
+      },
+      {
+        "enemy": "clay",
+        "count": 121,
+        "start": 87.5,
+        "end": 125.7,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 94,
+        "start": 127.7,
+        "end": 151.5,
+        "mods": {
+          "sneaky": true
+        }
+      }
+    ]
+  },
+  {
+    "round": 99,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 177,
+        "start": 0.0,
+        "end": 55.7
+      },
+      {
+        "enemy": "clay",
+        "count": 82,
+        "start": 57.7,
+        "end": 83.3,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "bubblegum",
+        "count": 204,
+        "start": 85.3,
+        "end": 117.4
+      },
+      {
+        "enemy": "jelly_blimp",
+        "count": 6,
+        "start": 119.4,
+        "end": 123.4
+      }
+    ]
+  },
+  {
+    "round": 100,
+    "groups": [
+      {
+        "enemy": "clay",
+        "count": 276,
+        "start": 0.0,
+        "end": 86.3
+      },
+      {
+        "enemy": "clay",
+        "count": 124,
+        "start": 88.3,
+        "end": 126.9,
+        "mods": {
+          "helmet": true
+        }
+      },
+      {
+        "enemy": "shadow",
+        "count": 97,
+        "start": 128.9,
+        "end": 153.0,
+        "mods": {
+          "sneaky": true
+        }
+      },
+      {
+        "enemy": "jelly_blimp",
+        "count": 6,
+        "start": 155.0,
+        "end": 158.9
+      }
+    ],
+    "boss": "storm_squish",
+    "hint": "Storm Squish! Break its cloud, then beat the squish."
   }
 ]

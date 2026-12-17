@@ -4,10 +4,11 @@ props_a.png  (4x4 props on transparent), trees_a.png (3x3 trees), grass.png (law
 Sprites are found by connected alpha blobs (nearby bits are merged), then named by grid order.
 Grass and road are made seamless. Then run tools/pack-atlases.ps1 (frames kit/<name>).
 Run: python tools/cut-gen-kit.py          (everything)
-     python tools/cut-gen-kit.py themes   (only the autumn, pond and snow kits)
+     python tools/cut-gen-kit.py themes   (only the theme kits: autumn, pond, snow, twilight, beach, mushroom, orchard, canyon, cloud)
 
 The theme kits (autumn_props / pond_props / snow_props 4x4 sheets, autumn and snow ground and road) are cut by grid cell,
-so a sprite made of several pieces (three lily pads, a fence) stays whole. Pack them with tools/pack-atlases.ps1 kit_autumn kit_pond kit_snow.
+so a sprite made of several pieces (three lily pads, a fence) stays whole. Pack them with
+tools/pack-atlases.ps1 kit_autumn kit_pond kit_snow kit_twilight kit_beach kit_mushroom kit_orchard kit_canyon kit_cloud.
 """
 import os
 from collections import deque
@@ -136,13 +137,56 @@ SNOW = ['tree_snow_fir', 'tree_snow_fir_small', 'tree_snow_birch', 'snow_bush',
         'snow_snowman', 'snow_rock', 'snow_balls', 'snow_pond',
         'snow_stump', 'snow_sled', 'snow_fence', 'snow_cabin',
         'snow_holly', 'snow_firewood', 'snow_cones', 'snow_sign']
+TWILIGHT = ['twilight_pool', 'twilight_fountain', 'tree_twilight_topiary', 'tree_twilight_glow',
+            'twilight_lantern', 'twilight_paperlantern', 'twilight_hedge', 'twilight_roses',
+            'twilight_bench', 'twilight_birdbath', 'twilight_moonflowers', 'twilight_statue',
+            'twilight_stones', 'twilight_arch', 'twilight_lavender', 'twilight_wheelbarrow']
+BEACH = ['beach_pool_big', 'beach_pool_small', 'tree_beach_palm', 'tree_beach_palm_short',
+         'beach_umbrella', 'beach_sandcastle', 'beach_spiral', 'beach_scallop',
+         'beach_pebbles', 'beach_rock', 'beach_grass', 'beach_driftwood',
+         'beach_bucket', 'beach_ball', 'beach_starfish', 'beach_rowboat']
+MUSHROOM = ['mushroom_red', 'mushroom_blue', 'mushroom_purple', 'mushroom_orange',
+            'tree_mushroom_fairy', 'tree_mushroom_mossy', 'mushroom_log', 'mushroom_boulder',
+            'mushroom_ring', 'mushroom_glowflower', 'mushroom_fern', 'mushroom_house',
+            'mushroom_stump', 'mushroom_acorns', 'mushroom_lantern', 'mushroom_grass']
+ORCHARD = ['tree_orchard_cherry', 'tree_orchard_apple', 'tree_orchard_white', 'orchard_strawberry',
+           'orchard_blueberry', 'orchard_raspberry', 'orchard_crate', 'orchard_basket',
+           'orchard_hive', 'orchard_pond', 'orchard_tulips', 'orchard_sunflowers',
+           'orchard_wheelbarrow', 'orchard_windmill', 'orchard_fence', 'orchard_bush']
+CANYON = ['canyon_mesa', 'canyon_boulder', 'canyon_balanced', 'canyon_saguaro',
+          'canyon_cactus_round', 'canyon_pricklypear', 'canyon_sage', 'canyon_tumbleweed',
+          'canyon_oasis', 'tree_canyon_palm', 'canyon_arch', 'canyon_pebbles',
+          'canyon_minecart', 'canyon_barrel', 'canyon_flowers', 'canyon_cave']
+CLOUD = ['cloud_tower', 'cloud_bush', 'cloud_mound', 'cloud_rainbow',
+         'cloud_starflower', 'cloud_balloon', 'tree_cloud_candy', 'tree_cloud_lavender',
+         'cloud_column', 'cloud_gate', 'cloud_pool', 'cloud_crystals',
+         'cloud_kite', 'cloud_gifts', 'cloud_windmill', 'cloud_flowers']
+THEME_PREFIXES = ('autumn_', 'pond_', 'snow_', 'twilight_', 'beach_', 'mushroom_', 'orchard_', 'canyon_', 'cloud_')
 # Trees are cut at 1.25x: they are drawn large on the board.
-BIG = {'tree_autumn_maple', 'tree_autumn_oak', 'tree_autumn_birch', 'tree_autumn_pine', 'tree_autumn_sapling',
+BIG = {'tree_twilight_topiary', 'tree_twilight_glow', 'twilight_pool', 'twilight_fountain',
+       'tree_beach_palm', 'tree_beach_palm_short', 'beach_pool_big', 'beach_pool_small',
+       'tree_mushroom_fairy', 'tree_mushroom_mossy', 'mushroom_house',
+       'tree_orchard_cherry', 'tree_orchard_apple', 'tree_orchard_white', 'orchard_pond', 'orchard_windmill',
+       'canyon_mesa', 'canyon_arch', 'canyon_oasis', 'tree_canyon_palm', 'canyon_cave',
+       'tree_cloud_candy', 'tree_cloud_lavender', 'cloud_pool', 'cloud_tower', 'cloud_windmill',
+'tree_autumn_maple', 'tree_autumn_oak', 'tree_autumn_birch', 'tree_autumn_pine', 'tree_autumn_sapling',
        'tree_pond_willow', 'tree_pond_round', 'pond_big', 'pond_small',
        'tree_snow_fir', 'tree_snow_fir_small', 'tree_snow_birch', 'snow_pond', 'snow_cabin'}
 
 
-def cut_cells(sheet, names, cols):
+def _dilate(mask, r):
+    out = mask.copy()
+    for _ in range(r):
+        g = out.copy()
+        g[1:, :] |= out[:-1, :]
+        g[:-1, :] |= out[1:, :]
+        g[:, 1:] |= out[:, :-1]
+        g[:, :-1] |= out[:, 1:]
+        out = g
+    return out
+
+
+def cut_cells(sheet, names, cols, tidy=False):
     """Cut a 4x4 sheet: every blob belongs to the cell its center is in; all blobs of one cell make one sprite."""
     im = Image.open(os.path.join(GEN, sheet)).convert('RGBA')
     arr = np.array(im)
@@ -156,19 +200,58 @@ def cut_cells(sheet, names, cols):
         ys, xs = np.where((labels == i) & (alpha > 40))
         if len(ys) < 60:
             continue
-        key = (int(ys.mean() // ch), int(xs.mean() // cw))
-        cells.setdefault(key, []).append(i)
+        keys = (ys // ch).astype(int) * 100 + (xs // cw).astype(int)
+        counts = np.bincount(keys)
+        main = int(counts.argmax())
+        region = labels == i
+        if counts[main] >= 0.65 * len(ys):
+            cells.setdefault((main // 100, main % 100), np.zeros(alpha.shape, dtype=bool))
+            cells[(main // 100, main % 100)] |= region
+        else:
+            # Two sprites joined by their sand or cloud base: each pixel goes to the sprite whose solid core is nearest.
+            used = [int(k) for k in np.unique(keys) if counts[k] >= 0.15 * len(ys)]
+            cores = {}
+            for k in used:
+                sel = (keys == k) & (alpha[ys, xs] > 200)
+                cores[k] = np.stack([ys[sel][::6], xs[sel][::6]], axis=1).astype(np.float32)
+            pts = np.stack([ys, xs], axis=1).astype(np.float32)
+            best = np.full(len(ys), np.inf, dtype=np.float32)
+            owner = np.zeros(len(ys), dtype=np.int64)
+            for k in used:
+                core = cores[k]
+                if len(core) == 0:
+                    continue
+                for start in range(0, len(pts), 4000):
+                    chunk = pts[start:start + 4000]
+                    d = ((chunk[:, None, :] - core[None, :, :]) ** 2).sum(axis=2).min(axis=1)
+                    better = d < best[start:start + 4000]
+                    best[start:start + 4000][better] = d[better]
+                    owner[start:start + 4000][better] = k
+            for k in used:
+                cell = np.zeros(alpha.shape, dtype=bool)
+                cell[ys[owner == k], xs[owner == k]] = True
+                # the soft rim (alpha below 40) rides along with the nearest sprite
+                cell = cell | (region & ~(alpha > 40) & _dilate(cell, 6))
+                cells.setdefault((k // 100, k % 100), np.zeros(alpha.shape, dtype=bool))
+                cells[(k // 100, k % 100)] |= cell
     for idx, name in enumerate(names):
         key = (idx // cols, idx % cols)
         if key not in cells:
             raise SystemExit(f'{sheet}: nothing in cell {key} for {name}')
-        mask = np.isin(labels, cells[key])
+        mask = cells[key]
+        if tidy:
+            # Drop stray slivers of a neighbour's base: keep only pieces near the biggest one.
+            lab, count = blobs(np.where(mask, alpha, 0).astype(np.uint8), merge=18)
+            sizes = [int(((lab == j) & mask & (alpha > 40)).sum()) for j in range(1, count + 1)]
+            if sizes:
+                keep = [j + 1 for j, size in enumerate(sizes) if size >= 0.15 * max(sizes)]
+                mask = mask & np.isin(lab, keep)
         piece = arr.copy()
         piece[~mask, 3] = 0
         piece[:, :, 3] = np.where(piece[:, :, 3] < 12, 0, piece[:, :, 3])
         img = Image.fromarray(piece)
         img = img.crop(img.getchannel('A').getbbox())
-        scale = 1.25 if name in BIG else (0.9 if name.startswith(('autumn_', 'pond_', 'snow_')) else 1)
+        scale = 1.25 if name in BIG else (0.9 if name.startswith(THEME_PREFIXES) else 1)
         if scale != 1:
             img = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
         img.save(os.path.join(OUT, f'kit_{name}.png'), optimize=True)
@@ -204,6 +287,11 @@ def themes():
     ground('snow_ground.png', 'snow_ground', 0.88)
     strip('autumn_road.png', 'autumn_road')
     strip('snow_road.png', 'snow_road')
+    for sheet, names in (('twilight', TWILIGHT), ('beach', BEACH), ('mushroom', MUSHROOM),
+                         ('orchard', ORCHARD), ('canyon', CANYON), ('cloud', CLOUD)):
+        cut_cells(f'{sheet}_props.png', names, 4, tidy=True)
+        ground(f'{sheet}_ground.png', f'{sheet}_ground')
+        strip(f'{sheet}_road.png', f'{sheet}_road')
 
 
 if __name__ == '__main__':

@@ -251,6 +251,41 @@
       "trimmed": false,
       "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
       "sourceSize": { "w": 320, "h": 320 }
+    },
+    "boss/shell_shock": {
+      "frame": { "x": 646, "y": 1052, "w": 276, "h": 320 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 276, "h": 320 },
+      "sourceSize": { "w": 276, "h": 320 }
+    },
+    "boss/spore_splat": {
+      "frame": { "x": 924, "y": 1052, "w": 264, "h": 320 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 264, "h": 320 },
+      "sourceSize": { "w": 264, "h": 320 }
+    },
+    "boss/petal_puff": {
+      "frame": { "x": 1190, "y": 1052, "w": 249, "h": 320 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 249, "h": 320 },
+      "sourceSize": { "w": 249, "h": 320 }
+    },
+    "boss/rocky_roll": {
+      "frame": { "x": 1441, "y": 1052, "w": 287, "h": 320 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 287, "h": 320 },
+      "sourceSize": { "w": 287, "h": 320 }
+    },
+    "boss/storm_squish": {
+      "frame": { "x": 1730, "y": 1052, "w": 252, "h": 320 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 252, "h": 320 },
+      "sourceSize": { "w": 252, "h": 320 }
     }
   },
   "meta": {

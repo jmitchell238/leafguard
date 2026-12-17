@@ -10,9 +10,9 @@ const tableRbe = [
 
 test('the round report matches the spawned RBE table', () => {
   const report = buildRoundReport();
-  expect(report.rows.map((row) => row.rbe)).toEqual(tableRbe);
-  expect(report.rbeTotal).toBe(13816);
-  expect(report.seedsIfCleared).toBe(16192);
+  // Rounds 1 to 40 are exactly the table; rounds 41 to 100 follow and only ever grow the totals.
+  expect(report.rows.slice(0, 40).map((row) => row.rbe)).toEqual(tableRbe);
+  expect(report.rows).toHaveLength(100);
 
   const cumulative = (through: number) =>
     report.rows.filter((row) => row.round <= through).reduce((sum, row) => sum + row.rbe, 0);

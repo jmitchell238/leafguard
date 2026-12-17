@@ -6,7 +6,7 @@ A map of the game as it stands. The rules of play are in `docs/GAME_SPEC.md`. Ho
 
 Open http://localhost:5173/leafguard/ and reload the tab after a code change. A tab that was already open keeps the old screens.
 
-The title is a painted meadow. Play, Continue, home, and settings are wooden signs. Play opens a map select with four painted cards (Sunny Meadow, Autumn Woods, Lily Pond, Snowy Hill). Each map is a level of ten rounds, and the next map opens when the one before it has a star. Easy and Normal are wooden signs. Then the round starts: five friends, gloops on the path, seeds, hearts, and a shop. Tap a friend already on the grass and a Back button at the top of the panel returns to the shop. Clear the ten rounds of a map to win it; the Victory screen then offers Next. Lose all hearts and the round can be tried again.
+The title is a painted meadow. Play, Continue, home, and settings are wooden signs. Play opens a map select with ten painted cards (Sunny Meadow, Autumn Woods, Lily Pond, Snowy Hill, Twilight Garden, Sandy Shore, Mushroom Hollow, Berry Orchard, Rocky Canyon, Cloud Castle). Each map is a level of ten rounds, and the next map opens when the one before it has a star. Easy and Normal are wooden signs. Then the round starts: five friends, gloops on the path, seeds, hearts, and a shop. Tap a friend already on the grass and a Back button at the top of the panel returns to the shop. Clear the ten rounds of a map to win it; the Victory screen then offers Next. Lose all hearts and the round can be tried again.
 
 There is no music. Short sounds play for a pop, a placement, an upgrade, a leak, a win, and a loss, and only after the first tap.
 
@@ -14,15 +14,15 @@ The public address is https://jmitchell238.github.io/leafguard/ once GitHub Page
 
 ## What is built
 
-Steps 0.1 through 4.6 are done, and the code half of 4.7 is in. Tests: 100 passing. The simulation does not import Phaser, the page, or the clock.
+Steps 0.1 through 4.6 are done, and the code half of 4.7 is in. Tests: 260 passing (the bot plays all ten maps on Easy and Normal). The simulation does not import Phaser, the page, or the clock.
 
 | Piece | Where | What it does now |
 |---|---|---|
 | Page and canvas | `index.html`, `src/main.ts`, `src/render/scale.ts` | A 1600 by 1200 board that fits the screen. |
 | Installable app | `vite.config.ts`, `public/icons/` | Home-screen install, fullscreen landscape, offline after one load. Icons are still placeholder leaves. |
 | Publish | `.github/workflows/deploy.yml` | On a push to `main`: install, test, build, and publish `dist`. Pages itself is not switched on. |
-| Bosses | `src/sim/systems/boss.ts`, `src/render/view/bossFx.ts`, HUD boss bar | Each map ends with a boss after round 10, 20, 30, 40 (ADR 0021). Four extra enemy entries; leak costs 40, 60, 80, 100. |
-| Game data | `data/`, `src/data/` | Five friends, eight gloops (plus four bosses), 40 rounds, Easy and Normal, four maps (the 40 rounds split ten per map; ADR 0020). |
+| Bosses | `src/sim/systems/boss.ts`, `src/render/view/bossFx.ts`, HUD boss bar | Each map ends with a boss after round 10, 20, ... 100 (ADR 0021, 0022). Nine boss entries; leak costs 40 to 130. Round 41-50 is a boss rush with several bosses a round. |
+| Game data | `data/`, `src/data/` | Five friends, eight gloops (plus nine bosses), 100 rounds, Easy and Normal, ten maps (the rounds split ten per map; ADR 0020, 0022). |
 | Simulation | `src/sim/` | Path, rounds, leaks, layers, placement, targeting, shots, upgrades, sell, economy, win and lose. |
 | Shop and play | `src/render/scenes/HudScene.ts` | Buy and place friends. One button is Play, then Fast. |
 | Selected friend | `src/render/ui/UpgradePanel.ts`, `src/render/ui/icons.ts` | Range, target, three upgrade paths, sell, each with a picture and a seed price. Back returns to the shop. |

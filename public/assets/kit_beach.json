@@ -1,0 +1,137 @@
+{
+  "frames": {
+    "kit/beach_pool_big": {
+      "frame": { "x": 2, "y": 2, "w": 345, "h": 310 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 345, "h": 310 },
+      "sourceSize": { "w": 345, "h": 310 }
+    },
+    "kit/beach_pool_small": {
+      "frame": { "x": 349, "y": 2, "w": 265, "h": 230 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 265, "h": 230 },
+      "sourceSize": { "w": 265, "h": 230 }
+    },
+    "kit/tree_beach_palm": {
+      "frame": { "x": 616, "y": 2, "w": 260, "h": 380 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 260, "h": 380 },
+      "sourceSize": { "w": 260, "h": 380 }
+    },
+    "kit/tree_beach_palm_short": {
+      "frame": { "x": 878, "y": 2, "w": 280, "h": 280 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 280, "h": 280 },
+      "sourceSize": { "w": 280, "h": 280 }
+    },
+    "kit/beach_umbrella": {
+      "frame": { "x": 1160, "y": 2, "w": 203, "h": 216 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 203, "h": 216 },
+      "sourceSize": { "w": 203, "h": 216 }
+    },
+    "kit/beach_sandcastle": {
+      "frame": { "x": 1365, "y": 2, "w": 242, "h": 216 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 242, "h": 216 },
+      "sourceSize": { "w": 242, "h": 216 }
+    },
+    "kit/beach_spiral": {
+      "frame": { "x": 1609, "y": 2, "w": 140, "h": 133 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 140, "h": 133 },
+      "sourceSize": { "w": 140, "h": 133 }
+    },
+    "kit/beach_scallop": {
+      "frame": { "x": 1751, "y": 2, "w": 162, "h": 144 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 162, "h": 144 },
+      "sourceSize": { "w": 162, "h": 144 }
+    },
+    "kit/beach_pebbles": {
+      "frame": { "x": 2, "y": 384, "w": 212, "h": 133 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 212, "h": 133 },
+      "sourceSize": { "w": 212, "h": 133 }
+    },
+    "kit/beach_rock": {
+      "frame": { "x": 216, "y": 384, "w": 220, "h": 173 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 220, "h": 173 },
+      "sourceSize": { "w": 220, "h": 173 }
+    },
+    "kit/beach_grass": {
+      "frame": { "x": 438, "y": 384, "w": 184, "h": 205 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 184, "h": 205 },
+      "sourceSize": { "w": 184, "h": 205 }
+    },
+    "kit/beach_driftwood": {
+      "frame": { "x": 624, "y": 384, "w": 209, "h": 155 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 209, "h": 155 },
+      "sourceSize": { "w": 209, "h": 155 }
+    },
+    "kit/beach_bucket": {
+      "frame": { "x": 835, "y": 384, "w": 194, "h": 176 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 194, "h": 176 },
+      "sourceSize": { "w": 194, "h": 176 }
+    },
+    "kit/beach_ball": {
+      "frame": { "x": 1031, "y": 384, "w": 158, "h": 169 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 158, "h": 169 },
+      "sourceSize": { "w": 158, "h": 169 }
+    },
+    "kit/beach_starfish": {
+      "frame": { "x": 1191, "y": 384, "w": 151, "h": 148 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 151, "h": 148 },
+      "sourceSize": { "w": 151, "h": 148 }
+    },
+    "kit/beach_rowboat": {
+      "frame": { "x": 1344, "y": 384, "w": 220, "h": 191 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 220, "h": 191 },
+      "sourceSize": { "w": 220, "h": 191 }
+    },
+    "kit/beach_ground": {
+      "frame": { "x": 2, "y": 591, "w": 1024, "h": 1024 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 1024, "h": 1024 },
+      "sourceSize": { "w": 1024, "h": 1024 }
+    },
+    "kit/beach_road": {
+      "frame": { "x": 2, "y": 1617, "w": 1024, "h": 210 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 1024, "h": 210 },
+      "sourceSize": { "w": 1024, "h": 210 }
+    }
+  },
+  "meta": {
+    "app": "leafguard",
+    "image": "kit_beach.png",
+    "format": "RGBA8888",
+    "size": { "w": 1915, "h": 1829 },
+    "scale": "1"
+  }
+}

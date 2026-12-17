@@ -269,5 +269,120 @@
       "arrivalDelay": 2,
       "summon": "jelly_blimp"
     }
+  },
+  {
+    "id": "shell_shock",
+    "name": "Shell Shock",
+    "hp": 800,
+    "speed": 44,
+    "radius": 84,
+    "cash": 125,
+    "rbe": 800,
+    "isBlimp": true,
+    "children": [],
+    "immune": [],
+    "allowedMods": [],
+    "regrowInto": null,
+    "color": "#26A69A",
+    "boss": {
+      "move": "shell",
+      "leakHearts": 110,
+      "arrivalDelay": 2,
+      "interval": 7,
+      "shellSeconds": 3
+    }
+  },
+  {
+    "id": "spore_splat",
+    "name": "Spore Splat",
+    "hp": 950,
+    "speed": 44,
+    "radius": 86,
+    "cash": 150,
+    "rbe": 950,
+    "isBlimp": true,
+    "children": [],
+    "immune": [],
+    "allowedMods": [],
+    "regrowInto": null,
+    "color": "#66BB6A",
+    "boss": {
+      "move": "shed",
+      "leakHearts": 115,
+      "arrivalDelay": 2,
+      "interval": 4,
+      "gloop": "lime",
+      "minCount": 3,
+      "maxCount": 4
+    }
+  },
+  {
+    "id": "petal_puff",
+    "name": "Petal Puff",
+    "hp": 800,
+    "speed": 42,
+    "radius": 88,
+    "cash": 175,
+    "rbe": 800,
+    "isBlimp": true,
+    "children": [],
+    "immune": [],
+    "allowedMods": [],
+    "regrowInto": null,
+    "color": "#F06292",
+    "boss": {
+      "move": "heal",
+      "leakHearts": 120,
+      "arrivalDelay": 2,
+      "interval": 4,
+      "healFraction": 0.04
+    }
+  },
+  {
+    "id": "rocky_roll",
+    "name": "Rocky Roll",
+    "hp": 1300,
+    "speed": 40,
+    "radius": 92,
+    "cash": 200,
+    "rbe": 1300,
+    "isBlimp": true,
+    "children": [],
+    "immune": [],
+    "allowedMods": [],
+    "regrowInto": null,
+    "color": "#FFA000",
+    "boss": {
+      "move": "dash",
+      "leakHearts": 125,
+      "arrivalDelay": 2,
+      "interval": 6,
+      "dashSeconds": 2,
+      "dashSpeedMult": 3
+    }
+  },
+  {
+    "id": "storm_squish",
+    "name": "Storm Squish",
+    "hp": 350,
+    "speed": 40,
+    "radius": 100,
+    "cash": 250,
+    "rbe": 350,
+    "isBlimp": true,
+    "children": [],
+    "immune": [],
+    "allowedMods": [
+      "helmet"
+    ],
+    "regrowInto": null,
+    "color": "#64B5F6",
+    "boss": {
+      "move": "phases",
+      "leakHearts": 130,
+      "arrivalDelay": 2,
+      "summon": "jelly_blimp",
+      "summonCount": 2
+    }
   }
 ]

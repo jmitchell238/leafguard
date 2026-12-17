@@ -6,7 +6,20 @@ import { kitFrame } from '../art';
 import { DEPTH_STRIDE, LAYER, ROAD_EXTENSION, dressMap, frameKey, kitSize, offBoardEnds, type Decor, type Extent } from '../map/dress';
 import { roadRanges } from '../map/junctions';
 import { MAX_VIEW_HEIGHT, MAX_VIEW_WIDTH, SAFE_CENTER } from './viewport';
-import { AUTUMN_THEME, MEADOW_THEME, POND_THEME, SNOW_THEME, type MapTheme } from '../map/themes';
+import {
+  AUTUMN_THEME,
+  BEACH_THEME,
+  CANYON_THEME,
+  CLOUD_THEME,
+  MEADOW_THEME,
+  MUSHROOM_THEME,
+  ORCHARD_THEME,
+  POND_THEME,
+  SNOW_THEME,
+  TWILIGHT_THEME,
+  type MapTheme,
+} from '../map/themes';
+import { mulberry32 } from '../../sim/rng';
 
 /**
  * The board is baked once, big enough for the widest (21:9) and tallest (square) screen we show,
@@ -23,7 +36,18 @@ export const BOARD_EXTENT: Extent = {
 const BOARD_KEY = 'board/baked';
 const SHADOW_KEY = 'decor/shadow';
 /** Maps pick their look here, by the "theme" field of the map file. A new theme adds itself to this table. */
-const THEMES: Record<string, MapTheme> = { meadow: MEADOW_THEME, autumn: AUTUMN_THEME, pond: POND_THEME, snow: SNOW_THEME };
+const THEMES: Record<string, MapTheme> = {
+  meadow: MEADOW_THEME,
+  autumn: AUTUMN_THEME,
+  pond: POND_THEME,
+  snow: SNOW_THEME,
+  twilight: TWILIGHT_THEME,
+  beach: BEACH_THEME,
+  mushroom: MUSHROOM_THEME,
+  orchard: ORCHARD_THEME,
+  canyon: CANYON_THEME,
+  cloud: CLOUD_THEME,
+};
 
 /**
  * The meadow, dressed once and baked into one picture.
@@ -58,6 +82,7 @@ export function drawBoard(scene: Phaser.Scene, world: World, map: MapDef): void 
   const decor = dressMap({ map, path: world.path, paths: world.paths, theme, canStand: standCheck(world), extent: ex });
   const roadDepth = LAYER.road * DEPTH_STRIDE;
   for (const d of decor) if (d.depth < roadDepth) stampDecor(bake, d, k, ex);
+  stampSea(scene, bake, map, k, ex, theme);
   stampRoad(scene, bake, world, map, k, ex, theme);
   stampJunctions(scene, bake, world, map, k, ex, theme);
   for (const d of decor) if (d.depth >= roadDepth) stampDecor(bake, d, k, ex);
@@ -241,4 +266,105 @@ function ensureShadowTexture(scene: Phaser.Scene): void {
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 128, 128);
   texture.refresh();
+}
+
+/**
+ * Open water along the board (the sea): each `water` polygon is painted onto a canvas (wet sand rim, a shallow-to-deep
+ * gradient, wave lines, foam and glints) and stamped before the road. Seeded, so the same map paints the same sea.
+ */
+function stampSea(scene: Phaser.Scene, bake: Phaser.Textures.DynamicTexture, map: MapDef, k: number, ex: Extent, theme: MapTheme): void {
+  const sea = theme.sea;
+  if (!sea || map.water.length === 0) return;
+  const scale = 0.7;
+  map.water.forEach((polygon, index) => {
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const [x, y] of polygon) {
+      minX = Math.min(minX, x);
+      minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x);
+      maxY = Math.max(maxY, y);
+    }
+    // Only the part on the baked board matters.
+    minX = Math.max(minX, ex.left - 40);
+    maxX = Math.min(maxX, ex.right + 40);
+    maxY = Math.min(maxY, ex.bottom + 40);
+    const pad = 40;
+    const left = minX - pad;
+    const top = minY - pad;
+    const w = Math.ceil((maxX - minX + pad * 2) * scale);
+    const h = Math.ceil((maxY - minY + pad * 2) * scale);
+    const key = `decor/sea_${index}`;
+    if (scene.textures.exists(key)) scene.textures.remove(key);
+    const texture = scene.textures.createCanvas(key, w, h);
+    if (!texture) return;
+    const ctx = texture.getContext();
+    const at = (p: readonly [number, number]): [number, number] => [(p[0] - left) * scale, (p[1] - top) * scale];
+    const trace = (): void => {
+      ctx.beginPath();
+      polygon.forEach((p, i) => {
+        const [x, y] = at(p);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+    };
+    ctx.lineJoin = 'round';
+    // Wet sand on the shore side.
+    trace();
+    ctx.strokeStyle = 'rgba(214,176,98,0.55)';
+    ctx.lineWidth = 46 * scale;
+    ctx.stroke();
+    ctx.save();
+    trace();
+    ctx.clip();
+    const gradient = ctx.createLinearGradient(0, (minY - top) * scale, 0, (maxY - top) * scale);
+    gradient.addColorStop(0, sea.shallow);
+    gradient.addColorStop(0.55, sea.deep);
+    gradient.addColorStop(1, sea.deep);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, w, h);
+    const rng = mulberry32(theme.seed + index * 17);
+    // Slow wave lines and a few glints.
+    ctx.lineCap = 'round';
+    for (let row = 0; row < 14; row++) {
+      const y = (minY - top + 30 + row * 46 + rng() * 14) * scale;
+      ctx.strokeStyle = `rgba(255,255,255,${0.12 + rng() * 0.12})`;
+      ctx.lineWidth = (3 + rng() * 3) * scale;
+      for (let x = rng() * 140; x < w / scale; x += 110 + rng() * 120) {
+        ctx.beginPath();
+        const a = x * scale;
+        ctx.moveTo(a, y);
+        ctx.quadraticCurveTo(a + 24 * scale, y - 12 * scale, a + 56 * scale, y);
+        ctx.quadraticCurveTo(a + 80 * scale, y + 10 * scale, a + 104 * scale, y);
+        ctx.stroke();
+      }
+    }
+    ctx.fillStyle = sea.glint;
+    for (let n = 0; n < 60; n++) {
+      ctx.globalAlpha = 0.25 + rng() * 0.45;
+      const x = rng() * w;
+      const y = (minY - top + rng() * (maxY - minY)) * scale;
+      ctx.beginPath();
+      ctx.ellipse(x, y, (4 + rng() * 7) * scale, (1.5 + rng() * 2) * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // Foam where the water meets the sand: a soft wide band, then a bright thin line.
+    trace();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 34 * scale;
+    ctx.stroke();
+    ctx.strokeStyle = sea.foam;
+    ctx.lineWidth = 9 * scale;
+    ctx.stroke();
+    ctx.restore();
+    texture.refresh();
+    bake.stamp(key, undefined, (left - ex.left) * k, (top - ex.top) * k, { originX: 0, originY: 0, scale: k / scale });
+    scene.events.once('shutdown', () => {
+      if (scene.textures.exists(key)) scene.textures.remove(key);
+    });
+  });
 }

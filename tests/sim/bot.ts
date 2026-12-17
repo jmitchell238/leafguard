@@ -43,8 +43,13 @@ export function coverSpots(world: World, reach: number): { x: number; y: number 
   return spots.sort((a, b) => b.score - a.score || a.x - b.x || a.y - b.y);
 }
 
-function shop(world: World, spots: { x: number; y: number }[]): void {
-  for (let k = 0; k < ORDER.length * 3; k++) {
+/** Friends the bot buys on a map: three rotations of ORDER on the first four maps, six from the fifth on (those start with far more seeds). */
+export function friendsFor(order: number): number {
+  return ORDER.length * (order <= 4 ? 3 : 6);
+}
+
+function shop(world: World, spots: { x: number; y: number }[], friends: number): void {
+  for (let k = 0; k < friends; k++) {
     const tierGoal = Math.min(3, 1 + Math.floor(k / 4));
     if (world.towers.length <= k) {
       const id = ORDER[k % ORDER.length]!;
@@ -96,9 +101,10 @@ function shop(world: World, spots: { x: number; y: number }[]): void {
 export function playLevel(data: GameData, mapId: string, difficultyId: 'easy' | 'normal'): BotResult {
   const world = new World(data, mapId, difficultyId);
   const spots = coverSpots(world, 170);
+  const friends = friendsFor(world.map.level.order);
   for (let guard = 0; guard < 400_000 && world.phase !== 'victory' && world.phase !== 'defeat'; guard++) {
     if (world.phase === 'idle') {
-      shop(world, spots);
+      shop(world, spots, friends);
       world.dispatch({ type: 'startRound' });
     }
     world.tick(STEP);

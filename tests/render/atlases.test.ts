@@ -68,3 +68,27 @@ test('atlas pages stay within 2048 and are not rotated', () => {
     }
   }
 });
+
+test('every picture a new map theme asks for is in that map\'s kit atlas', async () => {
+  const { TWILIGHT_THEME, BEACH_THEME, MUSHROOM_THEME, ORCHARD_THEME, CANYON_THEME, CLOUD_THEME } = await import('../../src/render/map/themes');
+  const kits = {
+    twilight: [TWILIGHT_THEME, (await import('../../public/assets/kit_twilight.json')).default],
+    beach: [BEACH_THEME, (await import('../../public/assets/kit_beach.json')).default],
+    mushroom: [MUSHROOM_THEME, (await import('../../public/assets/kit_mushroom.json')).default],
+    orchard: [ORCHARD_THEME, (await import('../../public/assets/kit_orchard.json')).default],
+    canyon: [CANYON_THEME, (await import('../../public/assets/kit_canyon.json')).default],
+    cloud: [CLOUD_THEME, (await import('../../public/assets/kit_cloud.json')).default],
+  } as const;
+  const names = (value: unknown, out: Set<string>): Set<string> => {
+    if (typeof value === 'string') out.add(value);
+    else if (Array.isArray(value)) value.forEach((v) => names(v, out));
+    else if (value && typeof value === 'object') Object.values(value).forEach((v) => names(v, out));
+    return out;
+  };
+  for (const [prefix, [theme, atlas]] of Object.entries(kits)) {
+    const frames = (atlas as Atlas).frames;
+    const asked = [...names(theme, new Set())].filter((name) => name.startsWith(`${prefix}_`));
+    expect(asked.length).toBeGreaterThan(10);
+    for (const name of asked) expect(Object.keys(frames), `${prefix}: ${name}`).toContain(`kit/${name}`);
+  }
+});

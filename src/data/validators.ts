@@ -98,7 +98,16 @@ const bossSchema = z.discriminatedUnion('move', [
     hiddenSpeedMult: z.number().min(0),
   }),
   z.object({ ...bossBase, move: z.literal('hop'), interval: z.number().positive(), hopDistance: z.number().positive() }),
-  z.object({ ...bossBase, move: z.literal('phases'), summon: z.string() }),
+  z.object({ ...bossBase, move: z.literal('phases'), summon: z.string(), summonCount: z.number().int().min(1).optional() }),
+  z.object({ ...bossBase, move: z.literal('shell'), interval: z.number().positive(), shellSeconds: z.number().positive() }),
+  z.object({ ...bossBase, move: z.literal('heal'), interval: z.number().positive(), healFraction: z.number().positive().max(1) }),
+  z.object({
+    ...bossBase,
+    move: z.literal('dash'),
+    interval: z.number().positive(),
+    dashSeconds: z.number().positive(),
+    dashSpeedMult: z.number().min(1),
+  }),
 ]);
 
 const enemySchema = z.object({
@@ -136,6 +145,7 @@ const roundSchema = z.object({
     }),
   ),
   boss: z.string().optional(),
+  bosses: z.array(z.object({ id: z.string(), delay: z.number().min(0) })).min(1).optional(),
   hint: z.string().optional(),
 });
 
@@ -155,7 +165,7 @@ const mapSchema = z.object({
   id: z.string(),
   name: z.string(),
   difficulty: z.enum(['starter', 'medium', 'tricky', 'expert']),
-  theme: z.enum(['meadow', 'autumn', 'pond', 'snow']),
+  theme: z.enum(['meadow', 'autumn', 'pond', 'snow', 'twilight', 'beach', 'mushroom', 'orchard', 'canyon', 'cloud']),
   level: z.object({
     order: z.number().int().min(1),
     firstRound: z.number().int().min(1),
@@ -333,6 +343,12 @@ function checkRounds(rounds: RoundDef[], enemies: EnemyDef[]): void {
     if (round.boss !== undefined && !byId.get(round.boss)?.boss) {
       fail(file, `round ${round.round}`, `${round.boss} is not a boss`);
     }
+    if (round.boss !== undefined && round.bosses !== undefined) {
+      fail(file, `round ${round.round}`, 'a round names boss or bosses, not both');
+    }
+    for (const entry of round.bosses ?? []) {
+      if (!byId.get(entry.id)?.boss) fail(file, `round ${round.round}`, `${entry.id} is not a boss`);
+    }
     for (const group of round.groups) {
       const enemy = byId.get(group.enemy);
       if (!enemy) fail(file, `round ${round.round}`, `unknown enemy ${group.enemy}`);
@@ -371,9 +387,10 @@ function checkMaps(maps: MapDef[], roundCount: number): void {
           fail(file, map.id, `path ${path.id} has a non-finite point`);
         }
       }
+      // A road starts past an edge of the play area: left, top, right (under the shop strip) or bottom.
       const [x, y] = path.points[0] ?? [Number.NaN, Number.NaN];
-      const { width, height } = map.world;
-      const outsideOrEdge = x <= 0 || y <= 0 || x >= width || y >= height;
+      const area = map.playArea;
+      const outsideOrEdge = x <= area.x || y <= area.y || x >= area.x + area.width || y >= area.y + area.height;
       if (!outsideOrEdge) {
         fail(file, map.id, `path ${path.id} must start outside or on the board edge`);
       }

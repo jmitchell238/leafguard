@@ -1,0 +1,137 @@
+{
+  "frames": {
+    "kit/tree_orchard_cherry": {
+      "frame": { "x": 2, "y": 2, "w": 258, "h": 298 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 258, "h": 298 },
+      "sourceSize": { "w": 258, "h": 298 }
+    },
+    "kit/tree_orchard_apple": {
+      "frame": { "x": 262, "y": 2, "w": 251, "h": 295 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 251, "h": 295 },
+      "sourceSize": { "w": 251, "h": 295 }
+    },
+    "kit/tree_orchard_white": {
+      "frame": { "x": 515, "y": 2, "w": 262, "h": 281 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 262, "h": 281 },
+      "sourceSize": { "w": 262, "h": 281 }
+    },
+    "kit/orchard_strawberry": {
+      "frame": { "x": 779, "y": 2, "w": 197, "h": 166 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 197, "h": 166 },
+      "sourceSize": { "w": 197, "h": 166 }
+    },
+    "kit/orchard_blueberry": {
+      "frame": { "x": 978, "y": 2, "w": 178, "h": 170 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 178, "h": 170 },
+      "sourceSize": { "w": 178, "h": 170 }
+    },
+    "kit/orchard_raspberry": {
+      "frame": { "x": 1158, "y": 2, "w": 186, "h": 182 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 186, "h": 182 },
+      "sourceSize": { "w": 186, "h": 182 }
+    },
+    "kit/orchard_crate": {
+      "frame": { "x": 1346, "y": 2, "w": 182, "h": 178 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 182, "h": 178 },
+      "sourceSize": { "w": 182, "h": 178 }
+    },
+    "kit/orchard_basket": {
+      "frame": { "x": 1530, "y": 2, "w": 145, "h": 165 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 145, "h": 165 },
+      "sourceSize": { "w": 145, "h": 165 }
+    },
+    "kit/orchard_hive": {
+      "frame": { "x": 1677, "y": 2, "w": 167, "h": 187 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 167, "h": 187 },
+      "sourceSize": { "w": 167, "h": 187 }
+    },
+    "kit/orchard_pond": {
+      "frame": { "x": 2, "y": 302, "w": 298, "h": 244 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 298, "h": 244 },
+      "sourceSize": { "w": 298, "h": 244 }
+    },
+    "kit/orchard_tulips": {
+      "frame": { "x": 302, "y": 302, "w": 183, "h": 188 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 183, "h": 188 },
+      "sourceSize": { "w": 183, "h": 188 }
+    },
+    "kit/orchard_sunflowers": {
+      "frame": { "x": 487, "y": 302, "w": 173, "h": 202 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 173, "h": 202 },
+      "sourceSize": { "w": 173, "h": 202 }
+    },
+    "kit/orchard_wheelbarrow": {
+      "frame": { "x": 662, "y": 302, "w": 216, "h": 171 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 216, "h": 171 },
+      "sourceSize": { "w": 216, "h": 171 }
+    },
+    "kit/orchard_windmill": {
+      "frame": { "x": 880, "y": 302, "w": 214, "h": 305 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 214, "h": 305 },
+      "sourceSize": { "w": 214, "h": 305 }
+    },
+    "kit/orchard_fence": {
+      "frame": { "x": 1096, "y": 302, "w": 193, "h": 137 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 193, "h": 137 },
+      "sourceSize": { "w": 193, "h": 137 }
+    },
+    "kit/orchard_bush": {
+      "frame": { "x": 1291, "y": 302, "w": 167, "h": 161 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 167, "h": 161 },
+      "sourceSize": { "w": 167, "h": 161 }
+    },
+    "kit/orchard_ground": {
+      "frame": { "x": 2, "y": 609, "w": 1024, "h": 1024 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 1024, "h": 1024 },
+      "sourceSize": { "w": 1024, "h": 1024 }
+    },
+    "kit/orchard_road": {
+      "frame": { "x": 2, "y": 1635, "w": 1024, "h": 228 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 1024, "h": 228 },
+      "sourceSize": { "w": 1024, "h": 228 }
+    }
+  },
+  "meta": {
+    "app": "leafguard",
+    "image": "kit_orchard.png",
+    "format": "RGBA8888",
+    "size": { "w": 1846, "h": 1865 },
+    "scale": "1"
+  }
+}

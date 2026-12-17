@@ -72,7 +72,10 @@ export type BossDef =
   | (BossBase & { move: 'shed'; interval: number; gloop: string; minCount: number; maxCount: number })
   | (BossBase & { move: 'hide'; interval: number; hideSeconds: number; hiddenSpeedMult: number })
   | (BossBase & { move: 'hop'; interval: number; hopDistance: number })
-  | (BossBase & { move: 'phases'; summon: string }); // phase one wears a helmet (double hp); when it breaks, summon one gloop
+  | (BossBase & { move: 'phases'; summon: string; summonCount?: number }) // phase one wears a helmet (double hp); when it breaks, summon this many gloops (default 1)
+  | (BossBase & { move: 'shell'; interval: number; shellSeconds: number }) // every interval it pulls into its shell for a few seconds: visible, but takes no damage
+  | (BossBase & { move: 'heal'; interval: number; healFraction: number }) // every interval it regains this share of its full health
+  | (BossBase & { move: 'dash'; interval: number; dashSeconds: number; dashSpeedMult: number }); // every interval it rolls at a multiplied speed for a short time
 export type BossMove = BossDef['move'];
 
 export interface EnemyDef {
@@ -100,10 +103,16 @@ export interface SpawnGroup {
   end: number; // seconds after the round starts when the last enemy spawns
   mods?: EnemyMods;
 }
+/** One boss of a round that brings back several (the boss rush). */
+export interface BossEntry {
+  id: string; // EnemyDef id of a boss
+  delay: number; // seconds after the round's last gloop spawns (replaces that boss's own arrivalDelay)
+}
 export interface RoundDef {
   round: number; // 1-based
   groups: SpawnGroup[];
   boss?: string; // EnemyDef id of this round's boss; it arrives after the groups above finish spawning
+  bosses?: BossEntry[]; // several bosses, each with its own arrival delay (use this or boss, not both)
   hint?: string; // short plain sentence shown (and later spoken) when this round begins
 }
 
@@ -121,7 +130,7 @@ export interface DifficultyDef {
 }
 
 // ---------- maps (data/maps/*.json is MapDef) ----------
-export type MapTheme = 'meadow' | 'autumn' | 'pond' | 'snow';
+export type MapTheme = 'meadow' | 'autumn' | 'pond' | 'snow' | 'twilight' | 'beach' | 'mushroom' | 'orchard' | 'canyon' | 'cloud';
 
 /** A map is a level: ten rounds taken from data/rounds.json, played in order. */
 export interface LevelDef {
@@ -144,6 +153,6 @@ export interface MapDef {
   trackWidth: number; // towers cannot overlap the track: distance to centerline >= trackWidth/2 + footprint
   paths: { id: number; tension: number; points: Point[] }[]; // Catmull-Rom control points
   blockers: { id: string; kind: 'tree' | 'rock' | 'pond'; polygon: Polygon }[];
-  water: Polygon[];
+  water: Polygon[]; // open water: no friend stands in it, and the board paints it as sea
   treehouse: { x: number; y: number }; // where the exit is drawn
 }

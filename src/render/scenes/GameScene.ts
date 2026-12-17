@@ -7,6 +7,7 @@ import { FixedStepper, STEP } from '../../sim/loop';
 import { fromAutosave } from '../../sim/snapshot';
 import { World } from '../../sim/world';
 import type { RunRequest } from '../flow';
+import { ensureKit } from '../kitLoad';
 import { ActorView } from '../view/actors';
 import { drawBoard } from '../view/board';
 import { bindView } from '../view/viewport';
@@ -15,7 +16,7 @@ import { bindView } from '../view/viewport';
 export class GameScene extends Phaser.Scene {
   private readonly stepper = new FixedStepper();
   private world!: World;
-  private actors!: ActorView;
+  private actors: ActorView | undefined;
   private idleFor = 0;
   private announced = false;
 
@@ -37,14 +38,18 @@ export class GameScene extends Phaser.Scene {
     this.stepper.speed = 1;
     // The camera stays on the 1600 x 1200 safe area; the board is already baked out past it.
     bindView(this);
-    drawBoard(this, this.world, map);
-    this.actors = new ActorView(this);
     this.registry.set('world', this.world);
     this.registry.set('rangeUid', 0);
-    this.scene.launch('Hud');
+    // A theme that does not ship with the game loads its picture kit first (a moment, once).
+    ensureKit(this, map.theme, () => {
+      drawBoard(this, this.world, map);
+      this.actors = new ActorView(this);
+      this.scene.launch('Hud');
+    });
   }
 
   update(_time: number, delta: number): void {
+    if (!this.actors) return;
     this.stepper.speed = this.world.speed;
     const steps = this.stepper.advance(delta / 1000);
     for (let n = 0; n < steps; n++) this.world.tick(STEP);

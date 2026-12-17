@@ -23,3 +23,4 @@ Each file is one decision that is already made. The build plan says how to carry
 | [0019](0019-fill-the-screen-around-a-4-3-play-area.md) | The game fills any landscape screen around a fixed 4:3 play area | Yes. Bead lg-1dq |
 | [0020](0020-levels-are-maps-of-ten-rounds.md) | Four maps of ten rounds, opened in order, each with its own starting seeds | Yes. Bead lg-nap.2 |
 | [0021](0021-a-boss-ends-each-map.md) | Each map ends with its own friendly boss, after the wave | Yes. Bead lg-nap.3 |
+| [0022](0022-ten-maps-and-boss-rounds.md) | Ten maps, rounds 41-100, boss rushes, three new boss moves | Yes. Bead lg-xvm |

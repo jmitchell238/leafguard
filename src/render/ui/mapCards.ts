@@ -10,6 +10,8 @@ export const STAR_SIZE = 76;
 export const CARD_GAP_INSIDE = 12;
 export const CARD_MAX_WIDTH = 380;
 export const CARD_MIN_WIDTH = 300;
+/** Never smaller than this, so a card is always a big tap (at least 110 units in every direction). */
+const MIN_CARD_WIDTH = 180;
 export const GRID_GAP = 28;
 /** Picture height as a share of the picture width. */
 export const PICTURE_RATIO = 0.75;
@@ -62,8 +64,8 @@ const BOTTOM_ROOM = 260;
 const SIDE_ROOM = 60;
 
 /**
- * Lay the cards out for this screen: one row when it fits, otherwise two by two.
- * Pure, so tests can check every screen shape.
+ * Lay the cards out for this screen: the arrangement (one row, two, or three) that makes the cards biggest.
+ * Ten maps come out as five by two on every screen we show. Pure, so tests can check every screen shape.
  */
 export function mapGridLayout(view: ViewRect, count: number): MapGrid {
   const regionTop = view.top + TOP_ROOM;
@@ -71,13 +73,17 @@ export function mapGridLayout(view: ViewRect, count: number): MapGrid {
   const usableW = view.width - SIDE_ROOM * 2;
 
   let cols = count;
-  let cardW = Math.min(CARD_MAX_WIDTH, (usableW - GRID_GAP * (cols - 1)) / cols);
-  if (cardW < CARD_MIN_WIDTH || cardHeightFor(cardW) > regionH) {
-    cols = Math.min(2, count);
-    const rows = Math.ceil(count / cols);
-    const byWidth = (usableW - GRID_GAP * (cols - 1)) / cols;
-    const byHeight = cardWidthFor((regionH - GRID_GAP * (rows - 1)) / rows);
-    cardW = Math.max(180, Math.min(CARD_MAX_WIDTH, byWidth, byHeight));
+  let cardW = 0;
+  for (let tryRows = 1; tryRows <= 3; tryRows++) {
+    const tryCols = Math.ceil(count / tryRows);
+    const byWidth = (usableW - GRID_GAP * (tryCols - 1)) / tryCols;
+    const byHeight = cardWidthFor((regionH - GRID_GAP * (tryRows - 1)) / tryRows);
+    const fit = Math.max(MIN_CARD_WIDTH, Math.min(CARD_MAX_WIDTH, byWidth, byHeight));
+    // A strictly bigger card wins, so fewer rows are kept on ties.
+    if (fit > cardW + 0.5) {
+      cardW = fit;
+      cols = tryCols;
+    }
   }
   const rows = Math.ceil(count / cols);
   const cardH = cardHeightFor(cardW);

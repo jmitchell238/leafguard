@@ -181,7 +181,7 @@ Maps are not single painted images. The board is dressed from the kit:
 - `src/render/view/board.ts` tiles the lawn, bends the footpath strip along the baked path with a Rope (dirt band = `trackWidth`, grassy edges overhang), stamps the decor, and bakes everything into one 2400 x 1800 texture.
 - `tools/cut-gen-kit.py` cuts `art/gen/` into `art/paint/kit_*.png` (and makes the lawn and path seamless). Run it, then `tools/pack-atlases.ps1`. `tools/make-kit.py` makes the older derived pieces.
 
-## 13. Theme kits and the four maps (ADR 0017, 0018)
+## 13. Theme kits and the ten maps (ADR 0017, 0018, 0022)
 
 Each map has a `theme` in its JSON ("meadow", "autumn", "pond", "snow"). `src/render/view/board.ts` picks the theme from `src/render/map/themes.ts`, which names the lawn, the footpath strip, the trees, the props and the landmarks that map is dressed with. Three more generated kits ship beside the meadow kit:
 
@@ -190,6 +190,19 @@ Each map has a `theme` in its JSON ("meadow", "autumn", "pond", "snow"). `src/re
 | `kit_autumn.png` | `autumn_props.png` (4x4), `autumn_ground.png`, `autumn_road.png` | maple, oak, birch, pine, sapling, bush, leaf pile, mushrooms, log, stump, pumpkins, basket, fence, stones, grass, fern, ground, road |
 | `kit_pond.png` | `pond_props.png` (4x4); Lily Pond reuses the meadow lawn and road | big and small lake, willow, round tree, cattails, lilies, jetty, footbridge, rocks, irises, daisies, bush, log, grass |
 | `kit_snow.png` | `snow_props.png` (4x4), `snow_ground.png`, `snow_road.png` | firs, bare birch, snowy bush, snowman, rock, snowballs, frozen pond, stump, sled, fence, cabin, holly, firewood, cones, signpost, ground, road |
+
+Six more kits ship for maps 5 to 10, each from `<theme>_props.png` (4x4), `<theme>_ground.png` and `<theme>_road.png` in `art/gen/`:
+
+| Atlas | Theme | Frames |
+|---|---|---|
+| `kit_twilight.png` | twilight | glow trees, topiary, roses, lavender, moonflowers, fountain, lantern, statue, bench, birdbath, ground, road |
+| `kit_beach.png` | beach | palms-and-grass, umbrella, sandcastle, rowboat, driftwood, tide pools, shells, rocks, ground, boardwalk road |
+| `kit_mushroom.png` | mushroom | giant and small mushrooms, mushroom house, ferns, logs, ground, road |
+| `kit_orchard.png` | orchard | apple and cherry trees, berry bushes, baskets, barrel, cart, ground, road |
+| `kit_canyon.png` | canyon | rocks, arch, cactus, barrel, cave, ground, road |
+| `kit_cloud.png` | cloud | cloud puffs, towers, flowers, ground, road |
+
+These six load lazily (`src/render/kitLoad.ts`: `ensureKit` in `GameScene` before the board is drawn) so memory stays low on an iPad. The meadow, autumn, pond and snow kits load at start. A sea (`map.water`) is painted onto a canvas by `stampSea` in `board.ts`, with colours from the theme's `sea`; the dresser keeps decor out of water. `art/gen/bosses_b.png` holds the five new boss jellies, cut by `tools/cut-bosses.py` into `boss/<id>` frames in the gloops atlas. `tools/cut-gen-kit.py` splits sprites that touch at their base and drops stray slivers. Pack with `tools\pack-atlases.ps1 kit_twilight kit_beach kit_mushroom kit_orchard kit_canyon kit_cloud gloops` and shrink with `tools/optimize-atlases.py`. The ten map-select pictures are `public/assets/ui/map_<id>.jpg` (480 x 360, about 60 KB).
 
 Frames are `kit/<name>` like the meadow kit (`kit/tree_autumn_maple`, `kit/pond_big`, `kit/snow_cabin`). Make them with:
 

@@ -12,6 +12,8 @@ export function moveEnemies(world: World, dt: number): void {
     let speed = def.speed * world.speedMult * factor;
     // A boss under its leaf pile keeps walking, slowly.
     if (pool.hidden[index] === 1 && def.boss?.move === 'hide') speed *= def.boss.hiddenSpeedMult;
+    // A rolling boss goes faster for a few seconds.
+    if (pool.bossActive[index] === 1 && def.boss?.move === 'dash') speed *= def.boss.dashSpeedMult;
     const distance = pool.distance[index]! + speed * dt;
     const road = world.paths[pool.pathIndex[index]!] ?? world.path;
     if (distance >= road.length) {

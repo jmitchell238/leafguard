@@ -169,6 +169,12 @@ test('current RBE matches full enemies and a damaged lime', () => {
     pumpkin_pudding: 180,
     grape_gulper: 210,
     king_jelly: 100,
+    // The five later bosses.
+    shell_shock: 800,
+    spore_splat: 950,
+    petal_puff: 800,
+    rocky_roll: 1300,
+    storm_squish: 350,
   };
   for (const def of data.enemies) {
     const index = spawn(world, def.id);

@@ -8,7 +8,7 @@ import { finishRound } from './systems/round';
 import { moveEnemies } from './systems/move';
 import { stepBosses } from './systems/boss';
 import { regrowEnemies } from './systems/regrow';
-import { bossArrival, liveGroups, spawnDue, type LiveGroup } from './systems/spawn';
+import { bossSchedule, liveGroups, spawnDue, type LiveGroup } from './systems/spawn';
 import { fireArc, firePulse, fireRing, fireStraight } from './systems/attack';
 import { placeTower, sellTower, upgradeTower } from './systems/commands';
 import { stepProjectiles } from './systems/projectile';
@@ -64,10 +64,8 @@ export class World {
   readonly lastRound: number;
   autosave!: Autosave;
   groups: LiveGroup[] = [];
-  /** This round's boss, until it walks in (null when there is none or it has arrived). */
-  bossPending: string | null = null;
-  /** Seconds into the round when the pending boss arrives. */
-  bossAt = Infinity;
+  /** This round's bosses that have not walked in yet, soonest first, each with the second it arrives. */
+  bossQueue: { id: string; at: number }[] = [];
   roundStartedAt = 0;
 
   private readonly rounds: RoundDef[];
@@ -147,8 +145,7 @@ export class World {
     this.phase = 'running';
     this.roundStartedAt = this.time;
     this.groups = liveGroups(round.groups);
-    this.bossPending = round.boss ?? null;
-    this.bossAt = bossArrival(round.groups, round.boss, this);
+    this.bossQueue = bossSchedule(round, this);
     this.autosave = toAutosave(this);
     this.events.push({ type: 'roundStarted', round: this.round });
     return { ok: true };
@@ -165,8 +162,7 @@ export class World {
     this.towers = restored.towers;
     this.nextTowerUid = restored.nextTowerUid;
     this.groups = [];
-    this.bossPending = null;
-    this.bossAt = Infinity;
+    this.bossQueue = [];
     this.time = 0;
     this.roundStartedAt = 0;
     this.autosave = restored.autosave;

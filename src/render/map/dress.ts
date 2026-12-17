@@ -3,6 +3,12 @@ import kit from '../../../public/assets/kit.json';
 import kitAutumn from '../../../public/assets/kit_autumn.json';
 import kitPond from '../../../public/assets/kit_pond.json';
 import kitSnow from '../../../public/assets/kit_snow.json';
+import kitTwilight from '../../../public/assets/kit_twilight.json';
+import kitBeach from '../../../public/assets/kit_beach.json';
+import kitMushroom from '../../../public/assets/kit_mushroom.json';
+import kitOrchard from '../../../public/assets/kit_orchard.json';
+import kitCanyon from '../../../public/assets/kit_canyon.json';
+import kitCloud from '../../../public/assets/kit_cloud.json';
 import { circleTouchesPolygon } from '../../sim/geometry';
 import type { BakedPath } from '../../sim/path';
 import { mulberry32 } from '../../sim/rng';
@@ -98,13 +104,24 @@ interface Info {
   mass: [number, number, number][];
 }
 
-const kitFrames = { ...kit.frames, ...kitAutumn.frames, ...kitPond.frames, ...kitSnow.frames } as Record<
+const kitFrames = {
+  ...kit.frames,
+  ...kitAutumn.frames,
+  ...kitPond.frames,
+  ...kitSnow.frames,
+  ...kitTwilight.frames,
+  ...kitBeach.frames,
+  ...kitMushroom.frames,
+  ...kitOrchard.frames,
+  ...kitCanyon.frames,
+  ...kitCloud.frames,
+} as Record<
   string,
   { frame: { w: number; h: number } }
 >;
 
 /** The kit's lakes: their anchor is the middle of the picture, and the water is most of it. */
-const POOL_FRAMES: readonly string[] = ['pond_big', 'pond_small', 'snow_pond'];
+const POOL_FRAMES: readonly string[] = ['pond_big', 'pond_small', 'snow_pond', 'twilight_pool', 'beach_pool_big', 'beach_pool_small', 'orchard_pond', 'canyon_oasis', 'cloud_pool'];
 
 function isTree(frame: DecorFrame): boolean {
   return frame.startsWith('tree_') || frame === 'sapling';
@@ -164,7 +181,7 @@ const POND_VISIBLE = { w: 404, h: 236 };
  */
 export function offBoardEnds(map: MapDef, path: BakedPath): { head: boolean; tail: boolean } {
   const area = map.playArea;
-  const off = (p: Point): boolean => p[0] <= area.x || p[1] <= area.y || p[0] >= area.x + area.width;
+  const off = (p: Point): boolean => p[0] <= area.x || p[1] <= area.y || p[0] >= area.x + area.width || p[1] >= area.y + area.height;
   return { head: off(path.pointAt(0)), tail: off(path.pointAt(path.length)) };
 }
 
@@ -224,6 +241,9 @@ export function dressMap(input: DressInput): Decor[] {
   };
   const nearBlocker = (x: number, y: number, radius: number): boolean =>
     map.blockers.some((blocker) => circleTouchesPolygon(x, y, radius, blocker.polygon));
+  /** Open water (the sea) takes no trees, props or flowers. */
+  const inWater = (x: number, y: number, radius: number): boolean =>
+    map.water.some((polygon) => circleTouchesPolygon(x, y, radius, polygon));
 
   const make = (
     frame: DecorFrame,
@@ -305,6 +325,7 @@ export function dressMap(input: DressInput): Decor[] {
     for (const c of d.clear) {
       const gap = playGap(c.x, c.y);
       if (gap === 0 || c.r - gap > MARGIN_TUCK) return false;
+      if (inWater(c.x, c.y, c.r * 0.6)) return false;
       if (roadDistance(c.x, c.y) < c.r + half + theme.pathMargin) return false;
       if (Math.hypot(c.x - house.x, c.y - house.y) < c.r + 120) return false;
     }
@@ -317,6 +338,7 @@ export function dressMap(input: DressInput): Decor[] {
     if (d.x > SHOP_X || d.x < -120 || d.y > bottom + 140) return false;
     if (d.tall && d.y < TOP_BAR) return false;
     for (const c of d.clear) {
+      if (inWater(c.x, c.y, c.r * 0.6)) return false;
       if (c.x + c.r > SHOP_X + 40) return false;
       if (d.tall && c === d.clear[0] && c.y - c.r < TOP_BAR - TOP_TUCK) return false;
       if (pathDistance(c.x, c.y) < c.r + half + theme.pathMargin) return false;
@@ -336,7 +358,7 @@ export function dressMap(input: DressInput): Decor[] {
         'shadow',
         'shadow',
         LAYER.shadow,
-        Math.min(SHOP_X, d.x + width * 0.1),
+        d.x > SHOP_X ? d.x + width * 0.1 : Math.min(SHOP_X, d.x + width * 0.1),
         d.y - (tree ? 2 : 0),
         (width * (tree ? 0.95 : 1.0)) / 128,
         { stretchY: 0.34, alpha: tree ? 0.4 : 0.42 },
@@ -383,7 +405,7 @@ export function dressMap(input: DressInput): Decor[] {
     const reach = (Math.max(i.w, i.h) * s) / 2;
     if (x < left + reach || x > right - reach || y < top + reach * 0.5 || y > bottom - 4) return null;
     if (pathDistance(x, y) < half + reach + 6) return null;
-    if (nearBlocker(x, y, reach * 0.6)) return null;
+    if (nearBlocker(x, y, reach * 0.6) || inWater(x, y, reach * 0.6)) return null;
     if (Math.hypot(x - house.x, y - house.y) < 130) return null;
     const d = make(frame, role, LAYER.ground, x, y, s, { flipX });
     out.push(d);
@@ -567,7 +589,7 @@ export function dressMap(input: DressInput): Decor[] {
     const x = between(rng, left + 40, right - 40);
     const y = between(rng, top + 40, bottom - 40);
     if (pathDistance(x, y) < half + 50) continue;
-    if (nearBlocker(x, y, 30)) continue;
+    if (nearBlocker(x, y, 30) || inWater(x, y, 40)) continue;
     if (Math.hypot(x - house.x, y - house.y) < 150) continue;
     if (centers.some((q) => Math.hypot(q[0] - x, q[1] - y) < theme.flowerSpacing)) continue;
     centers.push([x, y]);
@@ -669,7 +691,7 @@ export function dressMap(input: DressInput): Decor[] {
       const h = between(rng, 26, 44);
       const x = crown.x + between(rng, -crown.r, crown.r);
       const y = crown.y + crown.r * between(rng, 1.1, 1.9);
-      if (inPlay(x, y) || roadDistance(x, y) < half + h + 8 || Math.hypot(x - house.x, y - house.y) < 140) continue;
+      if (inPlay(x, y) || inWater(x, y, h) || roadDistance(x, y) < half + h + 8 || Math.hypot(x - house.x, y - house.y) < 140) continue;
       if (bigCrowns.some((o) => Math.hypot(o.x - x, o.y - y) < o.r * 0.7)) continue;
       out.push(make(frame, 'flower', LAYER.ground, x, y, h / i.h, { flipX: rng() < 0.5 }));
     }

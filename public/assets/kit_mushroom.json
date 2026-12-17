@@ -1,0 +1,137 @@
+{
+  "frames": {
+    "kit/mushroom_red": {
+      "frame": { "x": 2, "y": 2, "w": 179, "h": 203 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 179, "h": 203 },
+      "sourceSize": { "w": 179, "h": 203 }
+    },
+    "kit/mushroom_blue": {
+      "frame": { "x": 183, "y": 2, "w": 170, "h": 197 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 170, "h": 197 },
+      "sourceSize": { "w": 170, "h": 197 }
+    },
+    "kit/mushroom_purple": {
+      "frame": { "x": 355, "y": 2, "w": 164, "h": 166 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 164, "h": 166 },
+      "sourceSize": { "w": 164, "h": 166 }
+    },
+    "kit/mushroom_orange": {
+      "frame": { "x": 521, "y": 2, "w": 176, "h": 178 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 176, "h": 178 },
+      "sourceSize": { "w": 176, "h": 178 }
+    },
+    "kit/tree_mushroom_fairy": {
+      "frame": { "x": 699, "y": 2, "w": 246, "h": 336 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 246, "h": 336 },
+      "sourceSize": { "w": 246, "h": 336 }
+    },
+    "kit/tree_mushroom_mossy": {
+      "frame": { "x": 947, "y": 2, "w": 268, "h": 314 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 268, "h": 314 },
+      "sourceSize": { "w": 268, "h": 314 }
+    },
+    "kit/mushroom_log": {
+      "frame": { "x": 1217, "y": 2, "w": 196, "h": 166 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 196, "h": 166 },
+      "sourceSize": { "w": 196, "h": 166 }
+    },
+    "kit/mushroom_boulder": {
+      "frame": { "x": 1415, "y": 2, "w": 200, "h": 152 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 200, "h": 152 },
+      "sourceSize": { "w": 200, "h": 152 }
+    },
+    "kit/mushroom_ring": {
+      "frame": { "x": 1617, "y": 2, "w": 194, "h": 141 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 194, "h": 141 },
+      "sourceSize": { "w": 194, "h": 141 }
+    },
+    "kit/mushroom_glowflower": {
+      "frame": { "x": 1813, "y": 2, "w": 181, "h": 186 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 181, "h": 186 },
+      "sourceSize": { "w": 181, "h": 186 }
+    },
+    "kit/mushroom_fern": {
+      "frame": { "x": 2, "y": 340, "w": 197, "h": 193 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 197, "h": 193 },
+      "sourceSize": { "w": 197, "h": 193 }
+    },
+    "kit/mushroom_house": {
+      "frame": { "x": 201, "y": 340, "w": 269, "h": 286 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 269, "h": 286 },
+      "sourceSize": { "w": 269, "h": 286 }
+    },
+    "kit/mushroom_stump": {
+      "frame": { "x": 472, "y": 340, "w": 201, "h": 175 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 201, "h": 175 },
+      "sourceSize": { "w": 201, "h": 175 }
+    },
+    "kit/mushroom_acorns": {
+      "frame": { "x": 675, "y": 340, "w": 177, "h": 141 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 177, "h": 141 },
+      "sourceSize": { "w": 177, "h": 141 }
+    },
+    "kit/mushroom_lantern": {
+      "frame": { "x": 854, "y": 340, "w": 142, "h": 218 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 142, "h": 218 },
+      "sourceSize": { "w": 142, "h": 218 }
+    },
+    "kit/mushroom_grass": {
+      "frame": { "x": 998, "y": 340, "w": 176, "h": 193 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 176, "h": 193 },
+      "sourceSize": { "w": 176, "h": 193 }
+    },
+    "kit/mushroom_ground": {
+      "frame": { "x": 2, "y": 628, "w": 1024, "h": 1024 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 1024, "h": 1024 },
+      "sourceSize": { "w": 1024, "h": 1024 }
+    },
+    "kit/mushroom_road": {
+      "frame": { "x": 2, "y": 1654, "w": 1024, "h": 219 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 1024, "h": 219 },
+      "sourceSize": { "w": 1024, "h": 219 }
+    }
+  },
+  "meta": {
+    "app": "leafguard",
+    "image": "kit_mushroom.png",
+    "format": "RGBA8888",
+    "size": { "w": 1996, "h": 1875 },
+    "scale": "1"
+  }
+}

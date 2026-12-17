@@ -37,3 +37,24 @@ test('card parts fill the frame content area and stay centered', () => {
   expect(stars.y).toBeGreaterThan(plank.y + plank.h);
   expect(stars.y + stars.h).toBeCloseTo(h - 23, 6);
 });
+
+test('ten cards fit every screen shape: two rows of five, each at least 110 units', () => {
+  const shapes: [number, number][] = [
+    [1600, 1200], // 4:3 tablet
+    [1920, 1080], // 16:9
+    [2520, 1080], // 21:9
+    [2400, 1080], // phone landscape
+  ];
+  for (const [w, h] of shapes) {
+    const view = contextFor(w, h, w).view;
+    const grid = mapGridLayout(view, 10);
+    expect(grid.centers).toHaveLength(10);
+    expect(grid.cardW).toBeGreaterThanOrEqual(110);
+    expect(grid.cardH).toBeGreaterThanOrEqual(110);
+    for (const c of grid.centers) {
+      expect(c.x - grid.cardW / 2).toBeGreaterThanOrEqual(view.left - 0.001);
+      expect(c.x + grid.cardW / 2).toBeLessThanOrEqual(view.right + 0.001);
+    }
+  }
+  expect(mapGridLayout(contextFor(1600, 1200, 1600).view, 10).rows).toBe(2);
+});

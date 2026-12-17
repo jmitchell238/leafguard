@@ -13,7 +13,7 @@ import type { Rect } from '../ui/place';
 import { bindView } from '../view/viewport';
 import type { ViewContext } from '../view/viewport';
 
-/** Four levels, each a painted card: the map, its name, and up to two stars. Maps open in order. */
+/** Ten levels, each a painted card: the map, its name, and up to two stars. Maps open in order. */
 export class MapSelectScene extends Phaser.Scene {
   constructor() {
     super('Map');
@@ -60,12 +60,13 @@ export class MapSelectScene extends Phaser.Scene {
         .setOrigin(0.5),
     );
 
-    if (unlocked) {
+    {
+      // Every card shows its two stars; a locked card shows them empty, under the padlock.
       const starSize = parts.stars.h;
       const starsAt = at(parts.stars);
       const slots = cellCenters(2, starsAt.x + parts.stars.w * 0.25, parts.stars.w * 0.5);
       slots.forEach((x, index) => {
-        root.add(this.add.image(x, starsAt.y + starSize / 2, index < earned ? 'ui/star_on' : 'ui/star_off').setDisplaySize(starSize, starSize));
+        root.add(this.add.image(x, starsAt.y + starSize / 2, unlocked && index < earned ? 'ui/star_on' : 'ui/star_off').setDisplaySize(starSize, starSize).setAlpha(unlocked ? 1 : 0.55));
       });
     }
 

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { loadGameData } from '../../src/data/load';
 import { STEP } from '../../src/sim/loop';
 import { World } from '../../src/sim/world';
-import { playLevel } from './bot';
+import { BOT_SHARDS, expectBotWins } from './botCheck';
 
 const data = loadGameData();
 
@@ -24,6 +24,7 @@ test('every map file is a level: ordered, ten rounds, no overlap', () => {
   const meadow = data.mapsById.get('meadow');
   expect(meadow?.level).toEqual({ order: 1, firstRound: 1, lastRound: 10, startSeeds: 650 });
   expect(data.mapsById.get('lily_pond')?.level.startSeeds).toEqual({ easy: 5300, normal: 6000 });
+  expect(data.maps).toHaveLength(10);
   expect(meadow?.theme).toBe('meadow');
 });
 
@@ -86,16 +87,11 @@ test('real rounds are looked up from rounds.json by real number', () => {
   expect(world.groups.length).toBe(fixture.rounds.find((round) => round.round === 11)?.groups.length);
 });
 
-test('bot check: the simple bot plays each map from its starting seeds', () => {
-  const lines: string[] = [];
-  const unwinnable: string[] = [];
-  for (const map of data.maps) {
-    for (const difficulty of ['easy', 'normal'] as const) {
-      const result = playLevel(data, map.id, difficulty);
-      lines.push(`${map.id} ${difficulty}: ${result.won ? 'won' : `lost in round ${result.round}`}, hearts ${result.hearts}, friends ${result.towers}, boss popped [${result.bossesPopped}] leaked [${result.bossesLeaked}]`);
-      if (difficulty === 'easy' && !result.won) unwinnable.push(map.id);
-    }
-  }
-  console.log(`BOT RESULTS\n${lines.join('\n')}`);
-  expect(unwinnable, 'maps the bot cannot win on Easy').toEqual([]);
-}, 120_000);
+test('bot check: the simple bot wins the first four maps on Easy and on Normal', () => {
+  expectBotWins(BOT_SHARDS['levels.test.ts']!);
+}, 600_000);
+
+test('every map is played by one of the bot-check files', () => {
+  const covered = Object.values(BOT_SHARDS).flat();
+  expect([...covered].sort()).toEqual(data.maps.map((map) => map.id).sort());
+});
