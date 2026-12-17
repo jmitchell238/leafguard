@@ -77,6 +77,30 @@ const towerSchema = z.object({
   upgrades: z.array(upgradeSchema),
 });
 
+const bossBase = {
+  leakHearts: z.number().int().min(1),
+  arrivalDelay: z.number().min(0),
+};
+const bossSchema = z.discriminatedUnion('move', [
+  z.object({
+    ...bossBase,
+    move: z.literal('shed'),
+    interval: z.number().positive(),
+    gloop: z.string(),
+    minCount: z.number().int().min(1),
+    maxCount: z.number().int().min(1),
+  }),
+  z.object({
+    ...bossBase,
+    move: z.literal('hide'),
+    interval: z.number().positive(),
+    hideSeconds: z.number().positive(),
+    hiddenSpeedMult: z.number().min(0),
+  }),
+  z.object({ ...bossBase, move: z.literal('hop'), interval: z.number().positive(), hopDistance: z.number().positive() }),
+  z.object({ ...bossBase, move: z.literal('phases'), summon: z.string() }),
+]);
+
 const enemySchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -91,6 +115,7 @@ const enemySchema = z.object({
   allowedMods: z.array(enemyMod),
   regrowInto: z.string().nullable(),
   color: z.string(),
+  boss: bossSchema.optional(),
 });
 
 const roundSchema = z.object({
@@ -110,6 +135,7 @@ const roundSchema = z.object({
         .optional(),
     }),
   ),
+  boss: z.string().optional(),
   hint: z.string().optional(),
 });
 
@@ -129,6 +155,16 @@ const mapSchema = z.object({
   id: z.string(),
   name: z.string(),
   difficulty: z.enum(['starter', 'medium', 'tricky', 'expert']),
+  theme: z.enum(['meadow', 'autumn', 'pond', 'snow']),
+  level: z.object({
+    order: z.number().int().min(1),
+    firstRound: z.number().int().min(1),
+    lastRound: z.number().int().min(1),
+    startSeeds: z.union([
+      z.number().int().min(0),
+      z.object({ easy: z.number().int().min(0), normal: z.number().int().min(0) }),
+    ]),
+  }),
   background: z.string(),
   overlay: z.string(),
   world: z.object({ width: z.number(), height: z.number() }),
@@ -201,7 +237,7 @@ export function validateGameFiles(raw: RawGameFiles): ValidGameFiles {
   checkTowers(towers);
   checkEnemies(enemies);
   checkRounds(rounds, enemies);
-  checkMaps(maps);
+  checkMaps(maps, rounds.length);
   checkDifficulties(difficulties, rounds.length);
   return { towers, enemies, rounds, difficulties, maps };
 }
@@ -247,6 +283,16 @@ function checkEnemies(enemies: EnemyDef[]): void {
     for (const child of enemy.children) {
       if (!byId.has(child.id)) fail(file, enemy.id, `unknown child id ${child.id}`);
     }
+    const boss = enemy.boss;
+    if (boss) {
+      if (enemy.children.length > 0) fail(file, enemy.id, 'a boss has no children');
+      if (enemy.regrowInto !== null) fail(file, enemy.id, 'a boss does not regrow');
+      if (enemy.allowedMods.some((mod) => mod !== 'helmet')) fail(file, enemy.id, 'a boss allows only the helmet mod');
+      const named = boss.move === 'shed' ? boss.gloop : boss.move === 'phases' ? boss.summon : null;
+      if (named !== null && !byId.has(named)) fail(file, enemy.id, `unknown boss gloop ${named}`);
+      if (boss.move === 'shed' && boss.minCount > boss.maxCount) fail(file, enemy.id, 'minCount is above maxCount');
+      if (boss.move === 'phases' && !enemy.allowedMods.includes('helmet')) fail(file, enemy.id, 'a phases boss needs the helmet mod');
+    }
     if (enemy.regrowInto !== null && !byId.has(enemy.regrowInto)) {
       fail(file, enemy.id, `unknown regrowInto ${enemy.regrowInto}`);
     }
@@ -284,6 +330,9 @@ function checkRounds(rounds: RoundDef[], enemies: EnemyDef[]): void {
     if (numbers[i] !== i + 1) fail(file, `round ${i + 1}`, 'rounds must be numbered 1..N with no gaps');
   }
   for (const round of rounds) {
+    if (round.boss !== undefined && !byId.get(round.boss)?.boss) {
+      fail(file, `round ${round.round}`, `${round.boss} is not a boss`);
+    }
     for (const group of round.groups) {
       const enemy = byId.get(group.enemy);
       if (!enemy) fail(file, `round ${round.round}`, `unknown enemy ${group.enemy}`);
@@ -301,9 +350,20 @@ function checkRounds(rounds: RoundDef[], enemies: EnemyDef[]): void {
   }
 }
 
-function checkMaps(maps: MapDef[]): void {
+function checkMaps(maps: MapDef[], roundCount: number): void {
+  const orders = new Set<number>();
+  const taken = new Set<number>();
   for (const map of maps) {
     const file = `data/maps/${map.id}.json`;
+    const { order, firstRound, lastRound } = map.level;
+    if (firstRound > lastRound) fail(file, map.id, `level firstRound ${firstRound} is after lastRound ${lastRound}`);
+    if (lastRound > roundCount) fail(file, map.id, `level lastRound ${lastRound} is past ${roundCount} rounds`);
+    if (orders.has(order)) fail(file, map.id, `level order ${order} is used by another map`);
+    orders.add(order);
+    for (let round = firstRound; round <= lastRound; round++) {
+      if (taken.has(round)) fail(file, map.id, `round ${round} belongs to another map too`);
+      taken.add(round);
+    }
     for (const path of map.paths) {
       if (path.points.length < 2) fail(file, map.id, `path ${path.id} needs at least 2 points`);
       for (const [x, y] of path.points) {
@@ -316,6 +376,13 @@ function checkMaps(maps: MapDef[]): void {
       const outsideOrEdge = x <= 0 || y <= 0 || x >= width || y >= height;
       if (!outsideOrEdge) {
         fail(file, map.id, `path ${path.id} must start outside or on the board edge`);
+      }
+    }
+    // Roads that fork or come in by two entrances all end at the same treehouse.
+    const ends = map.paths.map((path) => path.points[path.points.length - 1] ?? [Number.NaN, Number.NaN]);
+    for (const end of ends) {
+      if (Math.hypot(end[0] - ends[0]![0], end[1] - ends[0]![1]) > 1) {
+        fail(file, map.id, 'every path of a map must end at the same point (the treehouse)');
       }
     }
   }

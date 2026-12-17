@@ -15,11 +15,11 @@ test('the path, the pond, and the play area decide the spot', () => {
   if (!squirrel) throw new Error('missing acorn_squirrel');
   const place = (x: number, y: number) => world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x, y });
 
-  expect(place(500, 283).ok).toBe(true);
-  expect(place(500, 281)).toEqual({ ok: false, reason: 'bad_spot' });
-  expect(place(500, 220)).toEqual({ ok: false, reason: 'bad_spot' });
+  expect(place(500, 360).ok).toBe(true);
+  expect(place(500, 285)).toEqual({ ok: false, reason: 'bad_spot' });
+  expect(place(500, 120)).toEqual({ ok: false, reason: 'bad_spot' });
   expect(place(700, 670)).toEqual({ ok: false, reason: 'bad_spot' });
-  expect(place(700, 450).ok).toBe(true);
+  expect(place(850, 440).ok).toBe(true);
   expect(place(300, 90)).toEqual({ ok: false, reason: 'bad_spot' });
   expect(place(1350, 400)).toEqual({ ok: false, reason: 'bad_spot' });
 
@@ -40,7 +40,7 @@ test('the path, the pond, and the play area decide the spot', () => {
 test('a friend is not bought when the seeds are short', () => {
   const price = priceOf(200, data.difficultiesById.get('easy') ?? { priceMult: 0.85 });
   const world = meadow(price - 1);
-  const result = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 283 });
+  const result = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 360 });
   expect(result).toEqual({ ok: false, reason: 'not_enough_seeds' });
   expect(world.seeds).toBe(price - 1);
   expect(world.towers).toHaveLength(0);

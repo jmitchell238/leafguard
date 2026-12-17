@@ -1,0 +1,123 @@
+{
+  "frames": {
+    "kit/pond_big": {
+      "frame": { "x": 2, "y": 2, "w": 326, "h": 295 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 326, "h": 295 },
+      "sourceSize": { "w": 326, "h": 295 }
+    },
+    "kit/pond_small": {
+      "frame": { "x": 330, "y": 2, "w": 249, "h": 215 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 249, "h": 215 },
+      "sourceSize": { "w": 249, "h": 215 }
+    },
+    "kit/tree_pond_willow": {
+      "frame": { "x": 581, "y": 2, "w": 272, "h": 325 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 272, "h": 325 },
+      "sourceSize": { "w": 272, "h": 325 }
+    },
+    "kit/tree_pond_round": {
+      "frame": { "x": 855, "y": 2, "w": 264, "h": 322 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 264, "h": 322 },
+      "sourceSize": { "w": 264, "h": 322 }
+    },
+    "kit/pond_cattails": {
+      "frame": { "x": 1121, "y": 2, "w": 156, "h": 183 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 156, "h": 183 },
+      "sourceSize": { "w": 156, "h": 183 }
+    },
+    "kit/pond_lily_flower": {
+      "frame": { "x": 1279, "y": 2, "w": 158, "h": 115 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 158, "h": 115 },
+      "sourceSize": { "w": 158, "h": 115 }
+    },
+    "kit/pond_lilies": {
+      "frame": { "x": 1439, "y": 2, "w": 182, "h": 135 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 182, "h": 135 },
+      "sourceSize": { "w": 182, "h": 135 }
+    },
+    "kit/pond_jetty": {
+      "frame": { "x": 1623, "y": 2, "w": 218, "h": 174 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 218, "h": 174 },
+      "sourceSize": { "w": 218, "h": 174 }
+    },
+    "kit/pond_bridge": {
+      "frame": { "x": 2, "y": 329, "w": 225, "h": 162 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 225, "h": 162 },
+      "sourceSize": { "w": 225, "h": 162 }
+    },
+    "kit/pond_rock": {
+      "frame": { "x": 229, "y": 329, "w": 198, "h": 126 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 198, "h": 126 },
+      "sourceSize": { "w": 198, "h": 126 }
+    },
+    "kit/pond_stones": {
+      "frame": { "x": 429, "y": 329, "w": 191, "h": 134 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 191, "h": 134 },
+      "sourceSize": { "w": 191, "h": 134 }
+    },
+    "kit/pond_irises": {
+      "frame": { "x": 622, "y": 329, "w": 172, "h": 192 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 172, "h": 192 },
+      "sourceSize": { "w": 172, "h": 192 }
+    },
+    "kit/pond_daisies": {
+      "frame": { "x": 796, "y": 329, "w": 205, "h": 186 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 205, "h": 186 },
+      "sourceSize": { "w": 205, "h": 186 }
+    },
+    "kit/pond_bush": {
+      "frame": { "x": 1003, "y": 329, "w": 184, "h": 174 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 184, "h": 174 },
+      "sourceSize": { "w": 184, "h": 174 }
+    },
+    "kit/pond_log": {
+      "frame": { "x": 1189, "y": 329, "w": 216, "h": 135 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 216, "h": 135 },
+      "sourceSize": { "w": 216, "h": 135 }
+    },
+    "kit/pond_grass": {
+      "frame": { "x": 1407, "y": 329, "w": 175, "h": 191 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 175, "h": 191 },
+      "sourceSize": { "w": 175, "h": 191 }
+    }
+  },
+  "meta": {
+    "app": "leafguard",
+    "image": "kit_pond.png",
+    "format": "RGBA8888",
+    "size": { "w": 1843, "h": 523 },
+    "scale": "1"
+  }
+}

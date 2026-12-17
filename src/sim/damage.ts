@@ -13,6 +13,7 @@ export function applyHit(world: World, enemyIndex: number, hit: Hit, projectileH
   const def = world.enemyList[pool.type[enemyIndex]!]!;
   const sneaky = (pool.mods[enemyIndex]! & 1) !== 0;
   if (sneaky && !hit.seesSneaky) return;
+  if (pool.hidden[enemyIndex] === 1) return;
   if (def.immune.includes(hit.damageType)) return;
 
   if (hit.slowDuration > 0 && (!def.isBlimp || hit.slowsBlimps)) {
@@ -42,7 +43,12 @@ function popLayer(world: World, enemyIndex: number, hit: Hit, projectileHitList?
   const def = world.enemyList[pool.type[enemyIndex]!]!;
   const leftover = Math.max(0, -pool.hp[enemyIndex]!);
   const bits = pool.mods[enemyIndex]!;
+  if (def.boss?.move === 'phases' && (bits & MOD_HELMET) !== 0) {
+    breakHelmet(world, enemyIndex, def.boss.summon);
+    return false;
+  }
   const distance = pool.distance[enemyIndex]!;
+  const road = pool.pathIndex[enemyIndex]!;
   const cap = pool.regrowCap[enemyIndex]!;
   const x = pool.x[enemyIndex]!;
   const y = pool.y[enemyIndex]!;
@@ -68,7 +74,7 @@ function popLayer(world: World, enemyIndex: number, hit: Hit, projectileHitList?
     if ((childBits & MOD_HELMET) !== 0) childMods.helmet = true;
     for (let n = 0; n < child.count; n++) {
       const childDistance = Math.max(0, distance - (k + n) * 12);
-      const spawned = spawnOne(world, child.id, childMods, childDistance, (bits & MOD_BOUNCY) !== 0 ? cap : -1);
+      const spawned = spawnOne(world, child.id, childMods, childDistance, (bits & MOD_BOUNCY) !== 0 ? cap : -1, road);
       if (spawned >= 0) childIndexes.push(spawned);
     }
   });
@@ -91,6 +97,21 @@ function popLayer(world: World, enemyIndex: number, hit: Hit, projectileHitList?
     for (const childIndex of childIndexes) projectileHitList.push(pool.uid[childIndex]!);
   }
   return false;
+}
+
+/** King Jelly: the helmet breaks, a Jelly Blimp is summoned, and the King carries on at normal toughness. */
+function breakHelmet(world: World, index: number, summon: string): void {
+  const pool = world.enemies;
+  const def = world.enemyList[pool.type[index]!]!;
+  const bits = pool.mods[index]! & ~MOD_HELMET;
+  const x = pool.x[index]!;
+  const y = pool.y[index]!;
+  const distance = pool.distance[index]!;
+  const road = pool.pathIndex[index]!;
+  pool.mods[index] = bits;
+  pool.hp[index] = layerHp(def, bits, world.blimpHpMult);
+  spawnOne(world, summon, {}, distance, -1, road);
+  world.events.push({ type: 'bossMove', uid: pool.uid[index]!, enemyId: def.id, move: 'phase', x, y, toX: x, toY: y });
 }
 
 function dmgWasPositive(hit: Hit, isBlimp: boolean): boolean {

@@ -25,12 +25,11 @@ export class GameScene extends Phaser.Scene {
 
   create(): void {
     const data = loadGameData();
-    const map = data.mapsById.get('meadow');
-    if (!map) throw new Error('data/maps/meadow.json: meadow: missing map');
     const run = this.registry.get('run') as RunRequest | undefined;
     this.world = run?.autosave
       ? fromAutosave(run.autosave, data)
       : new World(data, run?.mapId ?? 'meadow', run?.difficultyId ?? 'easy');
+    const map = this.world.map;
     const extraHearts = devHeartOverride(window.location.search, import.meta.env.DEV);
     if (extraHearts !== null) this.world.hearts = extraHearts;
     const settings = this.registry.get('settings') as Settings | undefined;
@@ -81,6 +80,7 @@ export class GameScene extends Phaser.Scene {
       const previous = next.stars[this.world.map.id] ?? { easy: false, normal: false };
       next.stars[this.world.map.id] = { ...previous, [this.world.difficultyId]: true };
       next.tutorialDone = true;
+      next.autosave = null; // a won map has nothing to resume
     }
     this.registry.set('save', next);
     askToPersist();

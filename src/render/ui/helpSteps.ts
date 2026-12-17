@@ -3,8 +3,8 @@ export type HelpStep = 'card' | 'spot' | 'play' | 'done';
 
 export type HelpEvent = 'selectCard' | 'clearPick' | 'placed' | 'roundStarted' | 'skip' | 'win';
 
-/** The spot the hand points at on the Sunny Meadow: open grass between the two upper lanes. */
-export const HELP_SPOT = { x: 1000, y: 370 } as const;
+/** The spot the hand points at on the Sunny Meadow: open grass inside the loop, above the pond. */
+export const HELP_SPOT = { x: 850, y: 440 } as const;
 
 /** Show the help only on a fresh round 1, and only until the first win or a skip. */
 export function helpStartStep(tutorialDone: boolean, round: number): HelpStep {

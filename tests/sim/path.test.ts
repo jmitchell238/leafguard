@@ -27,14 +27,14 @@ test('a straight line bakes to its length and clamps', () => {
 test('the meadow path is a smooth forward curve', () => {
   const points = meadow.paths[0]!.points as Point[];
   const path = bake(points, meadow.paths[0]!.tension);
-  expect(path.length).toBeGreaterThan(5000);
-  expect(path.length).toBeLessThan(5300);
+  expect(path.length).toBeGreaterThan(3400);
+  expect(path.length).toBeLessThan(3800);
   const first = path.pointAt(0);
   const last = path.pointAt(path.length);
   expect(first[0]).toBeCloseTo(-80, 0);
-  expect(first[1]).toBeCloseTo(220, 0);
-  expect(last[0]).toBeCloseTo(-80, 0);
-  expect(last[1]).toBeCloseTo(1100, 0);
+  expect(first[1]).toBeCloseTo(280, 0);
+  expect(last[0]).toBeCloseTo(1230, 0);
+  expect(last[1]).toBeCloseTo(880, 0);
 
   let previous = path.pointAt(0);
   for (let distance = 10; distance <= path.length; distance += 10) {

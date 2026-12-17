@@ -38,6 +38,8 @@ Progress (source of truth; tick a box in the same commit as the step):
 - [x] 4.6 Art pass 1 (Blender atlases)
 - [ ] 4.7 Kid polish and MVP release 0.1.0
 
+Levels work (not a numbered step, bead lg-nap.2): the 40 rounds are four maps of ten, opened in order, each with its own starting seeds. See `docs/adr/0020-levels-are-maps-of-ten-rounds.md`.
+
 After 4.6, still on `main` and not part of 4.7: the title, map, and difficulty screens use painted signs (`public/assets/ui/`); a selected friend has a Back button; the held music notes are gone because they were a hum in the room. Step 4.7 is still open. It needs the iPad playtest before anyone tags `v0.1.0`.
 
 ---

@@ -21,7 +21,7 @@ test('easy prices are rounded to the nearest 5 and normal prices stay at cost', 
 
 test('easy placement, sharp acorns, and selling', () => {
   const world = new World(data, 'meadow', 'easy');
-  const placed = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 283 });
+  const placed = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 360 });
   if (!placed.ok || placed.towerUid === undefined) throw new Error('could not place squirrel');
   expect(world.seeds).toBe(480);
   const bought = world.dispatch({ type: 'upgradeTower', towerUid: placed.towerUid, path: 0 });
@@ -35,7 +35,7 @@ test('easy placement, sharp acorns, and selling', () => {
 
 test('normal acorn squirrel and sharp acorns refund 238', () => {
   const world = new World(data, 'meadow', 'normal');
-  const placed = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 283 });
+  const placed = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 360 });
   if (!placed.ok || placed.towerUid === undefined) throw new Error('could not place squirrel');
   expect(world.dispatch({ type: 'upgradeTower', towerUid: placed.towerUid, path: 0 }).ok).toBe(true);
   expect(world.towers[0]?.paid).toBe(340);

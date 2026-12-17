@@ -6,7 +6,7 @@ A map of the game as it stands. The rules of play are in `docs/GAME_SPEC.md`. Ho
 
 Open http://localhost:5173/leafguard/ and reload the tab after a code change. A tab that was already open keeps the old screens.
 
-The title is a painted meadow. Play, Continue, home, and settings are wooden signs. Play opens the same meadow with a Sunny Meadow sign. Easy and Normal are wooden signs. Then the round starts: five friends, gloops on the path, seeds, hearts, and a shop. Tap a friend already on the grass and a Back button at the top of the panel returns to the shop. Clear all 40 rounds to win. Lose all hearts and the round can be tried again.
+The title is a painted meadow. Play, Continue, home, and settings are wooden signs. Play opens a map select with four painted cards (Sunny Meadow, Autumn Woods, Lily Pond, Snowy Hill). Each map is a level of ten rounds, and the next map opens when the one before it has a star. Easy and Normal are wooden signs. Then the round starts: five friends, gloops on the path, seeds, hearts, and a shop. Tap a friend already on the grass and a Back button at the top of the panel returns to the shop. Clear the ten rounds of a map to win it; the Victory screen then offers Next. Lose all hearts and the round can be tried again.
 
 There is no music. Short sounds play for a pop, a placement, an upgrade, a leak, a win, and a loss, and only after the first tap.
 
@@ -21,7 +21,8 @@ Steps 0.1 through 4.6 are done, and the code half of 4.7 is in. Tests: 100 passi
 | Page and canvas | `index.html`, `src/main.ts`, `src/render/scale.ts` | A 1600 by 1200 board that fits the screen. |
 | Installable app | `vite.config.ts`, `public/icons/` | Home-screen install, fullscreen landscape, offline after one load. Icons are still placeholder leaves. |
 | Publish | `.github/workflows/deploy.yml` | On a push to `main`: install, test, build, and publish `dist`. Pages itself is not switched on. |
-| Game data | `data/`, `src/data/` | Five friends, eight gloops, 40 rounds, Easy and Normal, the meadow. |
+| Bosses | `src/sim/systems/boss.ts`, `src/render/view/bossFx.ts`, HUD boss bar | Each map ends with a boss after round 10, 20, 30, 40 (ADR 0021). Four extra enemy entries; leak costs 40, 60, 80, 100. |
+| Game data | `data/`, `src/data/` | Five friends, eight gloops (plus four bosses), 40 rounds, Easy and Normal, four maps (the 40 rounds split ten per map; ADR 0020). |
 | Simulation | `src/sim/` | Path, rounds, leaks, layers, placement, targeting, shots, upgrades, sell, economy, win and lose. |
 | Shop and play | `src/render/scenes/HudScene.ts` | Buy and place friends. One button is Play, then Fast. |
 | Selected friend | `src/render/ui/UpgradePanel.ts`, `src/render/ui/icons.ts` | Range, target, three upgrade paths, sell, each with a picture and a seed price. Back returns to the shop. |
@@ -41,7 +42,7 @@ The only open build step is **4.7**, bead `lg-gj5.24`. The help hand, picture-fi
 - Every look is painted now: the meadow is dressed from a generated kit (`src/render/map/`, ADR 0017), the HUD, shop, upgrade panel, pause, victory, and defeat use painted wood and parchment, and the 8 gloops have 4 painted looks each. Painted art may be generated (ADR 0018); sources are in `art/gen/`.
 - Friends still have one picture each. Upgrades do not change how a friend looks yet.
 - The gloop story (runaway fruit jellies after the treehouse pantry's honey and jam) is agreed but not yet written into `docs/GAME_SPEC.md`.
-- James chose short levels across several maps (option B): 4 maps of 10 rounds each, unlocked in order, with per-map starting seeds he approves first. Not started.
+- Levels are built (ADR 0020, bead lg-nap.2): four maps of ten rounds, starting seeds 650, 2400, 5300 (Normal 6000) and 9700 (Normal 11000), unlocked in order. Old 40-round autosaves past round 10 are dropped; stars stay. The map pictures (`ui/map_<id>`) and the three new maps come from the maps work; until a picture exists the card falls back to the meadow sign or a plain parchment card.
 - There is no music loop. The iPad playtest has not been done. GitHub Pages is not turned on.
 
 ## How a change moves

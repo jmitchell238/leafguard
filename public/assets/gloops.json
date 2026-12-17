@@ -223,13 +223,41 @@
       "trimmed": false,
       "spriteSourceSize": { "x": 0, "y": 0, "w": 300, "h": 352 },
       "sourceSize": { "w": 300, "h": 352 }
+    },
+    "boss/big_berry": {
+      "frame": { "x": 1210, "y": 696, "w": 304, "h": 320 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 304, "h": 320 },
+      "sourceSize": { "w": 304, "h": 320 }
+    },
+    "boss/pumpkin_pudding": {
+      "frame": { "x": 1516, "y": 696, "w": 277, "h": 320 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 277, "h": 320 },
+      "sourceSize": { "w": 277, "h": 320 }
+    },
+    "boss/grape_gulper": {
+      "frame": { "x": 2, "y": 1052, "w": 320, "h": 314 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 314 },
+      "sourceSize": { "w": 320, "h": 314 }
+    },
+    "boss/king_jelly": {
+      "frame": { "x": 324, "y": 1052, "w": 320, "h": 320 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+      "sourceSize": { "w": 320, "h": 320 }
     }
   },
   "meta": {
     "app": "leafguard",
     "image": "gloops.png",
     "format": "RGBA8888",
-    "size": { "w": 1990, "h": 1052 },
+    "size": { "w": 1990, "h": 1374 },
     "scale": "1"
   }
 }

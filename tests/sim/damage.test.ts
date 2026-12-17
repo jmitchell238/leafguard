@@ -164,6 +164,11 @@ test('current RBE matches full enemies and a damaged lime', () => {
     shadow: 11,
     clay: 20,
     jelly_blimp: 230,
+    // The four bosses: one layer each, so full health is their whole value.
+    big_berry: 80,
+    pumpkin_pudding: 180,
+    grape_gulper: 210,
+    king_jelly: 100,
   };
   for (const def of data.enemies) {
     const index = spawn(world, def.id);

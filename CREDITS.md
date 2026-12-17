@@ -8,6 +8,8 @@ Leafguard's pictures and sounds are original to this game.
 | Wooden menu signs and stars in `public/assets/ui/` | Leafguard | Painted for this game | Original | 2026-12-14 |
 | Effect tones (pop, place, upgrade, leak, win, lose) | Leafguard | Short notes made in the browser with Web Audio in `src/audio/audio.ts` | Original | 2026-12-14 |
 | Map kit: lawn, footpath strip, trees, bushes, flowers and props (`public/assets/kit.png`) and the panoramic title painting (`public/assets/ui/title_wide.jpg`), sources in `art/gen/` | Leafguard | Generated with an AI image model (Figma image generator), original, cut and packed by `tools/cut-gen-kit.py` | Original | 2026-12-15 |
+| Boss jellies (Big Berry, Pumpkin Pudding, Grape Gulper, King Jelly) in `public/assets/gloops.png`, source `art/gen/bosses.png` | Leafguard | Generated with an AI image model, original, cut by `tools/cut-bosses.py` | Original | 2026-12-16 |
+| Theme map kits: Autumn Woods, Lily Pond and Snowy Hill props, grounds and roads (`public/assets/kit_autumn.png`, `kit_pond.png`, `kit_snow.png`), sources in `art/gen/` | Leafguard | Generated with an AI image model (Figma image generator), original, cut and packed by `tools/cut-gen-kit.py themes` | Original | 2026-12-16 |
 | Painted UI kit (wood board, plank, parchment, frame, round buttons, icons) and pointing hand in `public/assets/ui/hud/` and `public/assets/ui/icons/`, sources in `art/gen/` | Leafguard | Generated with an AI image model, original, cut by `tools/cut-hud-art.py` | Original | 2026-12-15 |
 
 No third-party sound files are shipped. The tones stay quiet, and nothing plays until the first tap.

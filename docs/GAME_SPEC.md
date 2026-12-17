@@ -70,7 +70,7 @@ Everything below is in world units on the 1600 x 1200 board. All touch targets a
 ```text
  x=0                                                  x=1360  x=1600
  y=0  +-----------------------------------------------+--------------+
-      | [seed] 650    [heart] 200                      | 3 / 40  [||] |  y 0..110
+      | [seed] 650    [heart] 200                      | 3 / 10  [||] |  y 0..110
  y=100+                                               +--------------+
       |                                                | +----------+ |
       |      ~~~~ BOARD (map art) ~~~~                 | |Squirrel  | |  shop card 1
@@ -98,7 +98,7 @@ The upgrade panel replaces the shop cards in the right strip. A Back button at t
 
 ```text
       +--------------+
-      | 3 / 40  [||] |   round counter + pause
+      | 3 / 10  [||] |   round counter + pause
       +--------------+
       | [ Back       ] |   returns to the shop                   (110 tall)
       | [face] Name  |   header: friend picture and name       (110 tall)
@@ -125,7 +125,7 @@ The friend's range circle is drawn on the board while it is selected.
 |---|---|---|
 | Seeds counter | 20, 15, 290, 80 | seed icon + number |
 | Hearts counter | 330, 15, 290, 80 | heart icon + number |
-| Round counter | 1370, 10, 150, 90 | text like "3 / 40" |
+| Round counter | 1370, 10, 150, 90 | the round within the map, like "3 / 10" |
 | Pause button | 1490, 0, 110, 110 | gear or double-bar icon |
 | Shop card i (i = 0..4) | 1375, 130 + 162 * i, 210, 150 | picture and price. Greyed out if too expensive |
 | Upgrade panel | 1365, 125, 230, 830 | replaces the shop cards |
@@ -161,6 +161,7 @@ Sneaky gloops are drawn at about 40% opacity with a sparkle. Friends that cannot
 
 ```text
 Boot -> Title -> MapSelect -> DifficultySelect -> Playing
+(Victory on a map that has a next map -> Playing the next map, same difficulty)
 Playing has these sub-states:
   Idle        round not running; player builds; waits for Play
   Running     round running; spawner active; waiting for all gloops gone
@@ -170,12 +171,12 @@ Playing has these sub-states:
   Defeat      hearts reached 0
 ```
 
-1. Start: seeds = difficulty `startSeeds` (650), hearts = difficulty `lives`, the round counter shows the next round to play (1).
+1. Start: seeds = the map's `level.startSeeds` (see Section 6), hearts = difficulty `lives` (full hearts on every map), the round counter shows the next round to play within the map (1 of 10). The map's first real round is `level.firstRound`.
 2. Player taps Play: round N starts. The spawner reads round N's groups (Section 7).
 3. A round is **over** when the spawner has spawned every enemy in the round AND zero enemies are alive.
-4. On round over: seeds += 100 + N. If N equals the difficulty's `lastRound` -> Victory. Otherwise write an autosave (the state at the start of round N+1, before it is played) and go to Idle with the counter at N+1.
+4. On round over: seeds += 100 + N. If N equals the map's `level.lastRound` -> Victory. Otherwise write an autosave (the state at the start of round N+1, before it is played) and go to Idle with the counter at N+1.
 5. If hearts reach 0 at any time -> Defeat immediately. Stop spawning.
-6. **Victory screen**: confetti, "You did it!", stars earned (Easy = 1 star, Normal = 2 stars, stored per map), buttons: Play Again, Home.
+6. **Victory screen**: confetti, "You did it!", stars earned (Easy = 1 star, Normal = 2 stars, stored per map), buttons: Play Again, Home, and **Next** (a round wooden button with a forward arrow) when the map has a next map. Next starts the next map at the same difficulty with fresh hearts and that map's starting seeds. On the last map there is no Next button.
 7. **Defeat screen**: a gentle message ("Oh no! Try again?"), buttons: Try Round Again (restores the autosave from the start of the round that was lost; free, any difficulty), Start Over, Home.
 8. If the app is closed mid-round, the autosave from the start of that round is used when the player returns ("Continue" on the title screen).
 
@@ -185,7 +186,7 @@ Playing has these sub-states:
 
 | Thing | Formula |
 |---|---|
-| Starting seeds | difficulty `startSeeds` (650 on both difficulties) |
+| Starting seeds | the map's `level.startSeeds`: a number (both difficulties) or one number per difficulty (see the table below) |
 | Friend price | `round5(baseCost * priceMult)` where `round5(x) = Math.round(x / 5) * 5` |
 | Upgrade price | the same formula applied to the upgrade's `cost` |
 | Seeds per pop | the popped layer's EnemyDef `cash` (1 for most, 3 for clay, 20 for the jelly blimp). Paid once per layer popped, including layers popped by leftover damage |
@@ -194,6 +195,19 @@ Playing has these sub-states:
 | Seeds are whole numbers | prices are multiples of 5; pops pay whole numbers |
 
 Easy examples (priceMult 0.85): Acorn Squirrel 200 -> 170. Porcupine Pal 260 -> 220. Thunderclap Bear 375 -> 320. Snowball Penguin 400 -> 340. Honey Bee 225 -> 190.
+
+### Levels: starting seeds per map
+
+Each map is a level of ten rounds, played in order. Rounds are the real rows of `rounds.json`, so the round bonus is still `100 + the real round number`.
+
+| Order | Map | Theme | Rounds | Starting seeds Easy | Starting seeds Normal |
+|---|---|---|---|---|---|
+| 1 | Sunny Meadow (`meadow`) | meadow | 1-10 | 650 | 650 |
+| 2 | Autumn Woods (`autumn_woods`) | autumn | 11-20 | 2400 | 2400 |
+| 3 | Lily Pond (`lily_pond`) | pond | 21-30 | 5300 | 6000 |
+| 4 | Snowy Hill (`snowy_hill`) | snow | 31-40 | 9700 | 11000 |
+
+Hearts are full on every map (Easy 200, Normal 150). Seeds, hearts and friends do not carry over from one map to the next. The 40-round totals below describe the rounds table, not any one play.
 
 ### Economy checkpoints (upper bound if every gloop is popped)
 
@@ -222,6 +236,7 @@ Total RBE spawned over the 40 rounds: **13816**. Total seeds if every gloop is p
 - `mods` on a group apply to every enemy in it. A mod must be in that enemy's `allowedMods`, or the data is invalid.
 - In the starter data the groups of a round come one after another with a 2 second gap. The spawner must also support groups that overlap in time.
 - `hint` is a short plain sentence shown at the start of that round if Game Hints is on.
+- A round may name a `boss` (an enemy id). The boss walks in after the round's last gloop has spawned, plus its `arrivalDelay`. The round ends only when every gloop and the boss are gone. Rounds 10, 20, 30 and 40 name one (Section 9.3). The no-tower check and the RBE totals in this section count the groups only.
 - The MVP has rounds 1..40. Easy and Normal both play rounds 1..40 in the MVP. Normal grows to 60 rounds in a later phase.
 
 ### 7.1 No-tower check (used by tests)
@@ -526,7 +541,22 @@ A modifier is a property on one gloop. It is shown in the picture. A gloop can h
 - A gloop's children inherit its mods if the child's `allowedMods` include them. Example: a sneaky shadow pops into sneaky bubblegums. A helmet jelly blimp pops into helmet clays. A helmet clay pops into plain bubblegums.
 - The first sneaky gloops appear in round 22. Helmets first appear in round 36. Bouncy first appears in round 28.
 
-### 9.3 Damage types and immunity
+### 9.3 Bosses
+
+Each map ends with its own boss, a friendly giant fruit jelly. It arrives at the end of the map's last round (10, 20, 30, 40) after the normal wave has finished spawning (`arrivalDelay` 2 seconds). Beating the boss and everything else in the round wins the map. In `data/enemies.json` a boss is an ordinary enemy (one layer, no children, `isBlimp: true`, so Easy scales its health by 0.7, slows do not work on it, and Blimp Buster bonuses do) with a `boss` block; `data/rounds.json` names it in the round's `boss` field. Pops pay seeds like any gloop. If a boss reaches the treehouse it costs its fixed `leakHearts`, however hurt it is. That is always below Easy's 200 and Normal's 150 hearts, so one leak is never an instant loss. A boss never has the sneaky or bouncy mods.
+
+| Id | Map (round) | Health | Speed | Radius | Leak | Move |
+|---|---|---|---|---|---|---|
+| `big_berry` | Sunny Meadow (10) | 80 | 44 | 70 | 40 hearts | Every 4 s it sheds 2 or 3 berry gloops onto the road at its place. |
+| `pumpkin_pudding` | Autumn Woods (20) | 180 | 44 | 76 | 60 hearts | Every 6 s it hides under a leaf pile for 2 s: untargetable, takes no damage (shots pass through), and keeps walking at half speed. Then it pops out. |
+| `grape_gulper` | Lily Pond (30) | 210 | 42 | 82 | 80 hearts | Every 5 s it hops 240 units further along the road, instantly (drawn as an arc jump with a squash). |
+| `king_jelly` | Snowy Hill (40) | 100 (x 2 in phase one, x 1 in phase two) | 40 | 96 | 100 hearts | Phase one wears a snowy helmet (the helmet mod: double health). When it is gone the helmet breaks, one Jelly Blimp appears at its place, and the King carries on at normal health. It pops for real only in phase two. |
+
+Health is Normal; Easy multiplies it by 0.7 and rounds. These numbers are starting values chosen with the test bot (`tests/sim/bot.ts`); they are James's to change. The boss health bar sits top-center on the HUD: a wooden plank with the boss's picture and a fill bar (King Jelly's bar covers both phases and has a notch where the helmet ends). It slides in when the boss arrives and shows only while a boss is alive. When a boss pops, a big burst of confetti plays (scaled by Effects).
+
+Later maps (a possible fifth) may be a special round that brings back bosses already beaten.
+
+### 9.4 Damage types and immunity
 
 Damage types: `poke`, `boom`, `chill`, `sticky`, and `zap` (reserved for later). An enemy with a damage type in `immune` is not hit by an attack of that type: the projectile passes through, uses no pierce, and does nothing.
 
@@ -549,7 +579,7 @@ Pulse friends (Snowball Penguin) ignore targeting mode, since they hit everythin
 
 ### 10.2 Leaks and hearts
 
-When an enemy reaches the end of the path it is removed and hearts -= its **current RBE**. Current RBE = (hit points left on its current layer) + (the RBE of each child, with the same mods). Hearts never go below 0.
+When an enemy reaches the end of the path it is removed and hearts -= its **current RBE** (a boss costs its fixed `leakHearts` instead, Section 9.3). Current RBE = (hit points left on its current layer) + (the RBE of each child, with the same mods). Hearts never go below 0.
 
 ### 10.3 Attack kinds
 
@@ -596,6 +626,8 @@ From `data/difficulties.json`:
 | easy | Easy | 200 | 650 | 0.85 | 1.0 | 0.7 | 1-40 |
 | normal | Normal | 150 | 650 | 1.0 | 1.1 | 1.0 | 1-40 |
 
+The `Start seeds` and `Rounds` columns are no longer used to start a game: the map's `level` decides both (Section 6). Hearts, prices, speed and blimp hit points still come from here.
+
 Blimp hit points are `Math.round(def.hp * blimpHpMult)`, doubled by helmet.
 
 Later phases add Hard and more modes. They are not part of the MVP.
@@ -618,7 +650,10 @@ All buttons are at least 110 x 110 units. Words are short and always paired with
 - Animated treehouse scene with a friend waving.
 
 ### 12.3 Map select
-- One card for "Sunny Meadow" in the MVP, with its picture and stars earned (0-2). More cards in later phases.
+- Four cards in a row (two by two if the screen is too narrow): Sunny Meadow, Autumn Woods, Lily Pond, Snowy Hill.
+- Each card is a painted wood frame with the map picture (`ui/map_<id>`), the map name on a plank, and 0-2 painted stars (Easy, Normal).
+- Maps open in order. A map is open when it is the first one, or when the map before it has any star (won on Easy or Normal). A locked map shows a greyed picture with a padlock; tapping it only shakes the card.
+- Tapping an open card goes to Difficulty with that map.
 - Back button.
 
 ### 12.4 Difficulty select
@@ -673,7 +708,10 @@ Not in the MVP: voice volume, language, hotkeys, account settings. Never add acc
 ## 14. Saves
 
 - Stored on the device only. No server, no accounts. Format and keys are in docs/ARCHITECTURE.md.
+- Which maps are open is worked out from the stars; there is no separate save field.
 - Saved: settings, stars per map and difficulty, and one autosave (the state at the start of the current round: map, difficulty, round number, seeds, hearts, each friend with its position, upgrade tiers, targeting, and total seeds paid).
+- An autosave whose map is unknown, or whose round is outside that map's rounds (for example an old 40-round meadow save past round 10), is dropped when the game loads. Stars are kept.
+- A won map clears the autosave.
 - Autosave is written when a round starts being waited on (the moment a round ends and the counter moves to N+1), and when the player changes settings.
 - The save has a `version` number. Loading an older version must run a migration or, if there is none, ignore the save safely. It must never crash on a bad save.
 

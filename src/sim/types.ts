@@ -28,6 +28,9 @@ export type SimEvent =
   | { type: 'enemySpawned'; uid: number; enemyId: string }
   | { type: 'enemyPopped'; uid: number; enemyId: string; x: number; y: number; seeds: number }
   | { type: 'enemyLeaked'; uid: number; enemyId: string; hearts: number }
+  | { type: 'bossSpawned'; uid: number; enemyId: string }
+  // A boss move. x,y is where it happened; toX,toY is where a hop landed (otherwise the same spot).
+  | { type: 'bossMove'; uid: number; enemyId: string; move: 'shed' | 'hide' | 'reveal' | 'hop' | 'phase'; x: number; y: number; toX: number; toY: number }
   | { type: 'towerPlaced'; towerUid: number }
   | { type: 'towerUpgraded'; towerUid: number; path: 0 | 1 | 2; tier: number }
   | { type: 'towerSold'; towerUid: number; refund: number }

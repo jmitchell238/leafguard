@@ -31,7 +31,7 @@ function fingerprint(world: World) {
 test('three rounds with friends restore into the same board', () => {
   const world = new World(data, 'meadow', 'easy', { hearts: 1_000_000, seeds: 5000 });
   for (const x of [500, 700, 900]) {
-    const placed = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x, y: 283 });
+    const placed = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x, y: 360 });
     expect(placed.ok).toBe(true);
   }
   const uid = world.towers[0]?.uid;
@@ -65,7 +65,7 @@ test('try round again puts back the friends from the start of the lost round', (
     'easy',
     { hearts: 1 },
   );
-  const placed = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 283 });
+  const placed = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 360 });
   expect(placed.ok).toBe(true);
   expect(world.dispatch({ type: 'startRound' }).ok).toBe(true);
   run(world, 80);
@@ -85,7 +85,7 @@ test('an autosave with an unknown friend throws', () => {
   save.towers.push({
     towerId: 'not_a_friend',
     x: 500,
-    y: 283,
+    y: 360,
     tiers: [0, 0, 0],
     targetMode: 'first',
     paid: 0,

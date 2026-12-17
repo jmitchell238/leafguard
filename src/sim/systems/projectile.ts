@@ -56,7 +56,7 @@ function explode(world: World, index: number, x: number, y: number): void {
   const near: { index: number; distance: number }[] = [];
   for (const enemyIndex of scratch) {
     const enemies = world.enemies;
-    if (enemies.alive[enemyIndex] !== 1) continue;
+    if (enemies.alive[enemyIndex] !== 1 || enemies.hidden[enemyIndex] === 1) continue;
     const uid = enemies.uid[enemyIndex]!;
     if (alreadyHit(pool, index, uid)) continue;
     const def = world.enemyList[enemies.type[enemyIndex]!]!;
@@ -81,6 +81,7 @@ function explode(world: World, index: number, x: number, y: number): void {
 function strike(world: World, index: number, enemyIndex: number): void {
   const pool = world.projectiles;
   const enemies = world.enemies;
+  if (enemies.hidden[enemyIndex] === 1) return; // under a leaf pile: shots pass through
   const uid = enemies.uid[enemyIndex]!;
   if (alreadyHit(pool, index, uid)) return;
   const def = world.enemyList[enemies.type[enemyIndex]!]!;

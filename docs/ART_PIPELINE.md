@@ -137,6 +137,8 @@ Do not use: anything ripped from games, AI-generated art or sound that imitates 
 - Keep the raw generated sheets in `art/gen/` (source, not shipped). Cut them into sprites with a script in `tools/` (for the map kit: `tools/cut-gen-kit.py`), then pack.
 - Record each generated set in `CREDITS.md` as original, AI-generated.
 
+- Bosses: `art/gen/bosses.png` (2x2: Big Berry, Pumpkin Pudding, Grape Gulper, King Jelly) is cut by `tools/cut-bosses.py` into `art/paint/boss_<id>.png` (every piece of a quadrant kept, longest side 320 px). They are packed into the gloops atlas as `boss/<enemy id>` (`bossFrame` in `src/render/art.ts`), then `python tools/optimize-atlases.py gloops`. The leaf pile Pumpkin Pudding hides under is the autumn kit's `kit/autumn_leaves`. King Jelly's helmet reuses the `gloop/mod/helmet_large` picture, tinted and scaled.
+
 ## 10. Checklist when adding an art asset
 
 1. The asset is original and the license is recorded.
@@ -178,3 +180,22 @@ Maps are not single painted images. The board is dressed from the kit:
 - `src/render/map/themes.ts` holds one theme per map (tree mix, bushes, flowers, seed). A new map is its JSON path plus a theme.
 - `src/render/view/board.ts` tiles the lawn, bends the footpath strip along the baked path with a Rope (dirt band = `trackWidth`, grassy edges overhang), stamps the decor, and bakes everything into one 2400 x 1800 texture.
 - `tools/cut-gen-kit.py` cuts `art/gen/` into `art/paint/kit_*.png` (and makes the lawn and path seamless). Run it, then `tools/pack-atlases.ps1`. `tools/make-kit.py` makes the older derived pieces.
+
+## 13. Theme kits and the four maps (ADR 0017, 0018)
+
+Each map has a `theme` in its JSON ("meadow", "autumn", "pond", "snow"). `src/render/view/board.ts` picks the theme from `src/render/map/themes.ts`, which names the lawn, the footpath strip, the trees, the props and the landmarks that map is dressed with. Three more generated kits ship beside the meadow kit:
+
+| Atlas | Source sheets in `art/gen/` | Frames |
+|---|---|---|
+| `kit_autumn.png` | `autumn_props.png` (4x4), `autumn_ground.png`, `autumn_road.png` | maple, oak, birch, pine, sapling, bush, leaf pile, mushrooms, log, stump, pumpkins, basket, fence, stones, grass, fern, ground, road |
+| `kit_pond.png` | `pond_props.png` (4x4); Lily Pond reuses the meadow lawn and road | big and small lake, willow, round tree, cattails, lilies, jetty, footbridge, rocks, irises, daisies, bush, log, grass |
+| `kit_snow.png` | `snow_props.png` (4x4), `snow_ground.png`, `snow_road.png` | firs, bare birch, snowy bush, snowman, rock, snowballs, frozen pond, stump, sled, fence, cabin, holly, firewood, cones, signpost, ground, road |
+
+Frames are `kit/<name>` like the meadow kit (`kit/tree_autumn_maple`, `kit/pond_big`, `kit/snow_cabin`). Make them with:
+
+1. `python tools/cut-gen-kit.py themes` cuts each 4x4 sheet by grid cell (a sprite of several pieces, like three lily pads, stays whole), makes the grounds seamless (the snow ground is darkened a little so the pale road stands out) and crops the roads.
+2. `powershell.exe -NoProfile -File tools\pack-atlases.ps1 kit_autumn kit_pond kit_snow` packs only those atlases (pages at most 2048; no names means every atlas).
+3. `python tools/optimize-atlases.py kit_autumn kit_pond kit_snow` (they are in its default list) keeps each PNG under 1 MB.
+
+Roads that fork or come in by two entrances are listed in the map's `paths`; every path ends at the treehouse. The board draws a shared stretch once (`src/render/map/junctions.ts`) and lays a feathered dirt patch where one road leaves or joins another. The treehouse sprite is the same on every map. The four map-select pictures are `public/assets/ui/map_<id>.jpg` (480 x 360, board only, no HUD).
+

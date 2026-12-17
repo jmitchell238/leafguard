@@ -1,6 +1,8 @@
 import type Phaser from 'phaser';
 import { GLOOP_LOOKS, confettiFrame, friendFrame, gloopBodyPx, gloopFrame, gloopModFrame, projectileFrame } from '../art';
 import { particleCount } from '../fx';
+import { BossView } from './bossFx';
+import { PulseFx } from './pulseFx';
 import { MOD_BOUNCY, MOD_HELMET, MOD_SNEAKY } from '../../sim/pools';
 import type { SimEvent } from '../../sim/types';
 import type { World } from '../../sim/world';
@@ -35,18 +37,25 @@ export class ActorView {
   private readonly sparePops: Phaser.GameObjects.Image[] = [];
   private readonly range: Phaser.GameObjects.Graphics;
   private readonly sparkle: Phaser.GameObjects.Graphics;
+  private readonly pulses: PulseFx;
+  private readonly bosses: BossView;
 
   constructor(private readonly scene: Phaser.Scene) {
     this.range = scene.add.graphics();
     this.range.setDepth(4);
     this.sparkle = scene.add.graphics();
     this.sparkle.setDepth(5);
+    this.pulses = new PulseFx(scene);
+    this.bosses = new BossView(scene);
   }
 
   sync(world: World, rangeUid: number): void {
     this.syncGloops(world);
+    this.bosses.sync(world);
+    this.startPulses(world);
     this.syncFriends(world, rangeUid);
     this.syncShots(world);
+    this.pulses.step(world.time);
     this.burst(world.events);
     this.stepPops();
   }
@@ -55,6 +64,7 @@ export class ActorView {
     const live = new Set<number>();
     const pool = world.enemies;
     for (const index of pool.aliveIndices) {
+      if (BossView.draws(world, index)) continue; // bosses are painted by BossView
       const uid = pool.uid[index]!;
       live.add(uid);
       const def = world.enemyList[pool.type[index]!]!;
@@ -138,7 +148,8 @@ export class ActorView {
       const sprite = this.take(this.friends, this.spareFriends, tower.uid, friendFrame(tower.towerId, 'base', 'idle', 0), 2);
       const size = 128;
       sprite.setPosition(tower.x, tower.y);
-      sprite.setDisplaySize(size, size);
+      const [sx, sy] = this.pulses.squashFor(tower.uid, world.time);
+      sprite.setDisplaySize(size * sx, size * sy);
       const dots = tower.tiers[0] + tower.tiers[1] + tower.tiers[2];
       if (tower.uid === rangeUid) {
         const blind = this.scene.registry.get('colorBlindRange') === true;
@@ -153,6 +164,16 @@ export class ActorView {
       }
     }
     this.drop(this.friends, this.spareFriends, live);
+  }
+
+  /** Pulse friends (the penguin) have no shot to draw, so each pulse gets a snowball burst. */
+  private startPulses(world: World): void {
+    const scale = Number(this.scene.registry.get('effectsScale') ?? 100);
+    for (const event of world.events) {
+      if (event.type !== 'towerFired' || event.kind !== 'pulse') continue;
+      const tower = world.towers.find((t) => t.uid === event.towerUid);
+      if (tower) this.pulses.play(tower.uid, tower.x, tower.y, tower.attack.range, world.time, scale);
+    }
   }
 
   private syncShots(world: World): void {

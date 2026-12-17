@@ -32,6 +32,7 @@ export function generatePlaceholders(scene: Phaser.Scene, data: GameData): void 
   }
 
   for (const enemy of data.enemies) {
+    if (enemy.boss) continue; // bosses are only painted pictures (boss/<id> in the gloops atlas)
     const color = hex(enemy.color);
     stamp(scene, gloopFrame(enemy.id, 'idle', 0), 96, 96, (pen) => {
       pen.fillStyle(color, 1);

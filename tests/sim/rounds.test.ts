@@ -57,8 +57,17 @@ test('rounds 1 to 4 leak 145 and round 5 is defeat on Easy and Normal', () => {
   leakedBeforeRound(data, 'normal');
 });
 
+/** The meadow stretched over all 40 rounds, so the whole round table can be played in one go. */
+function allFortyRounds() {
+  const data = loadGameData();
+  const meadow = data.maps.find((map) => map.id === 'meadow');
+  if (!meadow) throw new Error('missing meadow');
+  const full = { ...meadow, level: { ...meadow.level, firstRound: 1, lastRound: 40 } };
+  return { ...data, maps: [full] };
+}
+
 function playAll(difficulty: 'easy' | 'normal', hearts: number): World {
-  const world = new World(loadGameData(), 'meadow', difficulty, { hearts });
+  const world = new World(allFortyRounds(), 'meadow', difficulty, { hearts });
   let maxRound39 = 0;
   for (let guard = 0; guard < 800000 && world.phase !== 'victory' && world.phase !== 'defeat'; guard++) {
     if (world.phase === 'idle') world.dispatch({ type: 'startRound' });
@@ -73,8 +82,9 @@ function playAll(difficulty: 'easy' | 'normal', hearts: number): World {
 test('every round leaks the full normal and easy totals', () => {
   const normal = playAll('normal', 1_000_000);
   expect(normal.phase).toBe('victory');
-  expect(normal.hearts).toBe(986184);
+  // With nobody defending, the four bosses leak their fixed 40 + 60 + 80 + 100 hearts, and Big Berry's shed berries leak too.
+  expect(normal.hearts).toBe(985861);
   const easy = playAll('easy', 1_000_000);
   expect(easy.phase).toBe('victory');
-  expect(easy.hearts).toBe(986229);
+  expect(easy.hearts).toBe(985901);
 }, 60_000);

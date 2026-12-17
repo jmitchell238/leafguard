@@ -42,9 +42,9 @@ function pathDistanceNear(world: World, x: number, y: number): number {
 
 test('three acorn squirrels clear easy round 1 with no leaks', () => {
   const world = meadow();
-  place(world, 'acorn_squirrel', 500, 283);
-  place(world, 'acorn_squirrel', 700, 283);
-  place(world, 'acorn_squirrel', 900, 283);
+  place(world, 'acorn_squirrel', 500, 360);
+  place(world, 'acorn_squirrel', 700, 360);
+  place(world, 'acorn_squirrel', 900, 360);
   expect(world.dispatch({ type: 'startRound' }).ok).toBe(true);
   run(world, 90);
   const leaks = world.events.filter((event) => event.type === 'enemyLeaked');
@@ -61,7 +61,7 @@ test('a thunderclap bear pops berries and never pops shadows', () => {
     seeds: 1000,
     rounds: [{ round: 1, groups: [{ enemy: 'berry', count: 8, start: 0, end: 3 }] }],
   });
-  place(berries, 'thunderclap_bear', 500, 290);
+  place(berries, 'thunderclap_bear', 500, 360);
   expect(berries.dispatch({ type: 'startRound' }).ok).toBe(true);
   run(berries, 80);
   const berryPops = berries.events.filter((event) => event.type === 'enemyPopped' && event.enemyId === 'berry');
@@ -72,7 +72,7 @@ test('a thunderclap bear pops berries and never pops shadows', () => {
     hearts: 100000,
     rounds: [{ round: 1, groups: [{ enemy: 'shadow', count: 6, start: 0, end: 2 }] }],
   });
-  place(shadows, 'thunderclap_bear', 500, 290);
+  place(shadows, 'thunderclap_bear', 500, 360);
   expect(shadows.dispatch({ type: 'startRound' }).ok).toBe(true);
   run(shadows, 80);
   const shadowPops = shadows.events.filter((event) => event.type === 'enemyPopped');
@@ -81,10 +81,10 @@ test('a thunderclap bear pops berries and never pops shadows', () => {
 
 test('a honey bee slows a berry to half speed for 4 seconds and pays nothing', () => {
   const world = meadow();
-  place(world, 'honey_bee', 500, 283);
+  place(world, 'honey_bee', 500, 360);
   const seeds = world.seeds;
   world.phase = 'running';
-  const distance = pathDistanceNear(world, 500, 283);
+  const distance = pathDistanceNear(world, 500, 360);
   const index = spawnOne(world, 'berry', {});
   const pool = world.enemies;
   pool.distance[index] = distance;
@@ -113,9 +113,9 @@ test('a honey bee slows a berry to half speed for 4 seconds and pays nothing', (
 
 test('a snowball penguin pulse slows to 0.4 for 1.5 seconds and pops one layer', () => {
   const world = meadow({ seeds: 1000 });
-  place(world, 'snowball_penguin', 500, 283);
+  place(world, 'snowball_penguin', 500, 360);
   world.phase = 'running';
-  const near = pathDistanceNear(world, 500, 283);
+  const near = pathDistanceNear(world, 500, 360);
   const far = near + 400;
   const pool = world.enemies;
   const blueberry = world.enemyIndexById.get('blueberry');
@@ -143,16 +143,16 @@ test('a snowball penguin pulse slows to 0.4 for 1.5 seconds and pops one layer',
 
 test('a porcupine pal fires 8 quills only when a berry is in range', () => {
   const quiet = meadow({ seeds: 1000 });
-  place(quiet, 'porcupine_pal', 500, 283);
+  place(quiet, 'porcupine_pal', 500, 360);
   quiet.phase = 'running';
   for (let n = 0; n < 10; n++) quiet.tick(STEP);
   expect(quiet.events.some((event) => event.type === 'towerFired')).toBe(false);
   expect(quiet.projectiles.count).toBe(0);
 
   const world = meadow({ seeds: 1000 });
-  place(world, 'porcupine_pal', 500, 283);
+  place(world, 'porcupine_pal', 500, 360);
   world.phase = 'running';
-  const distance = pathDistanceNear(world, 500, 283);
+  const distance = pathDistanceNear(world, 500, 360);
   const index = spawnOne(world, 'berry', {}, distance);
   const before = world.events.length;
   world.tick(STEP);

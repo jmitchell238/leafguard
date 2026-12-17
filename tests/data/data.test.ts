@@ -11,10 +11,10 @@ import meadowJson from '../../data/maps/meadow.json';
 test('real data loads with the expected counts', () => {
   const data = loadGameData();
   expect(data.towers).toHaveLength(5);
-  expect(data.enemies).toHaveLength(8);
+  expect(data.enemies).toHaveLength(12);
   expect(data.rounds).toHaveLength(40);
   expect(data.difficulties).toHaveLength(2);
-  expect(data.maps).toHaveLength(1);
+  expect(data.maps).toHaveLength(4);
   for (const tower of data.towers) {
     expect(tower.upgrades).toHaveLength(9);
   }
@@ -28,6 +28,10 @@ test('real data loads with the expected counts', () => {
     shadow: 11,
     clay: 20,
     jelly_blimp: 230,
+    big_berry: 80,
+    pumpkin_pudding: 180,
+    grape_gulper: 210,
+    king_jelly: 100,
   });
 });
 
@@ -106,4 +110,20 @@ test('a wrong rbe names the enemy file and id', () => {
   if (!berry) throw new Error('missing enemy');
   berry.rbe = 99;
   expect(() => validateGameFiles(filesWith({ enemies }))).toThrow(/data\/enemies\.json: berry/);
+});
+
+test('a level that overlaps another map or runs past the rounds is rejected', () => {
+  const meadow = structuredClone(meadowJson) as typeof meadowJson;
+  const twin = { ...structuredClone(meadow), id: 'twin' };
+  twin.level = { ...twin.level, order: 2 };
+  const files = filesWith({});
+  expect(() => validateGameFiles({ ...files, maps: [...files.maps, { file: 'data/maps/twin.json', data: twin }] })).toThrow(
+    /data\/maps\/twin\.json: twin: round 1 belongs to another map too/,
+  );
+  const long = structuredClone(meadow);
+  long.level = { ...long.level, lastRound: 41 };
+  expect(() => validateGameFiles({ ...files, maps: [{ file: 'data/maps/meadow.json', data: long }] })).toThrow(/past 40 rounds/);
+  const noTheme = structuredClone(meadow) as Record<string, unknown>;
+  delete noTheme.theme;
+  expect(() => validateGameFiles({ ...files, maps: [{ file: 'data/maps/meadow.json', data: noTheme }] })).toThrow(/meadow/);
 });

@@ -8,7 +8,7 @@ const data = loadGameData();
 
 function squirrelWorld(): World {
   const world = new World(data, 'meadow', 'easy', { seeds: 5000 });
-  const placed = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 283 });
+  const placed = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 360 });
   if (!placed.ok || placed.towerUid === undefined) throw new Error('could not place squirrel');
   return world;
 }
@@ -91,7 +91,7 @@ test('recomputing from the base matches applying upgrades one at a time', () => 
 
 test('selling a friend that paid 290 refunds 203', () => {
   const world = new World(data, 'meadow', 'normal');
-  const placed = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 283 });
+  const placed = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 360 });
   if (!placed.ok || placed.towerUid === undefined) throw new Error('could not place squirrel');
   expect(world.dispatch({ type: 'upgradeTower', towerUid: placed.towerUid, path: 2 }).ok).toBe(true);
   expect(world.towers[0]?.paid).toBe(290);

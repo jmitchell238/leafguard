@@ -5,7 +5,7 @@ import os, sys
 from PIL import Image
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'assets')
-names = sys.argv[1:] or ['kit', 'gloops', 'scenery', 'friends', 'fx']
+names = sys.argv[1:] or ['kit', 'gloops', 'scenery', 'friends', 'fx', 'kit_autumn', 'kit_pond', 'kit_snow']
 for name in names:
     path = os.path.join(root, name + '.png')
     before = os.path.getsize(path)

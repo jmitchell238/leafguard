@@ -12,12 +12,12 @@ public static class PackAtlases
     const int Pad = 2;
     const int Max = 2048;
 
-    public static void PackAll(string repo)
+    public static void PackAll(string repo, string[] only = null)
     {
         string src = Path.Combine(repo, "art", "paint");
         string dst = Path.Combine(repo, "public", "assets");
         Directory.CreateDirectory(dst);
-        Pack(src, dst, "friends", new[]
+        PackIf(only, src, dst, "friends", new[]
         {
             Item("friend/acorn_squirrel/base/idle_00", "squirrel.png"),
             Item("friend/porcupine_pal/base/idle_00", "porcupine.png"),
@@ -25,7 +25,7 @@ public static class PackAtlases
             Item("friend/snowball_penguin/base/idle_00", "penguin.png"),
             Item("friend/honey_bee/base/idle_00", "bee.png"),
         });
-        Pack(src, dst, "gloops", new[]
+        PackIf(only, src, dst, "gloops", new[]
         {
             Item("gloop/berry/idle_00", "gloop_berry_0.png"),
             Item("gloop/berry/idle_01", "gloop_berry_1.png"),
@@ -59,8 +59,12 @@ public static class PackAtlases
             Item("gloop/jelly_blimp/idle_01", "gloop_jelly_blimp_1.png"),
             Item("gloop/jelly_blimp/idle_02", "gloop_jelly_blimp_2.png"),
             Item("gloop/jelly_blimp/idle_03", "gloop_jelly_blimp_3.png"),
+            Item("boss/big_berry", "boss_big_berry.png"),
+            Item("boss/pumpkin_pudding", "boss_pumpkin_pudding.png"),
+            Item("boss/grape_gulper", "boss_grape_gulper.png"),
+            Item("boss/king_jelly", "boss_king_jelly.png"),
         });
-        Pack(src, dst, "fx", new[]
+        PackIf(only, src, dst, "fx", new[]
         {
             Item("fx/proj_acorn_00", "acorn.png"),
             Item("fx/proj_quill_00", "quill.png"),
@@ -74,7 +78,7 @@ public static class PackAtlases
             Item("fx/confetti_04", "confetti.png"),
             Item("fx/confetti_05", "confetti.png"),
         });
-        Pack(src, dst, "scenery", new[]
+        PackIf(only, src, dst, "scenery", new[]
         {
             Item("scenery/grass", "grass.png"),
             Item("scenery/dirt", "dirt.png"),
@@ -88,7 +92,7 @@ public static class PackAtlases
             Item("scenery/pebble_b", "pebble_b.png"),
             Item("scenery/patch", "patch.png"),
         });
-        Pack(src, dst, "kit", new[]
+        PackIf(only, src, dst, "kit", new[]
         {
             Item("kit/bush_round", "kit_bush_round.png"),
             Item("kit/bush_flower", "kit_bush_flower.png"),
@@ -118,6 +122,73 @@ public static class PackAtlases
             Item("kit/grass", "kit_grass.png"),
             Item("kit/road", "kit_road.png"),
         });
+        PackIf(only, src, dst, "kit_autumn", new[]
+        {
+            Item("kit/tree_autumn_maple", "kit_tree_autumn_maple.png"),
+            Item("kit/tree_autumn_oak", "kit_tree_autumn_oak.png"),
+            Item("kit/tree_autumn_birch", "kit_tree_autumn_birch.png"),
+            Item("kit/tree_autumn_pine", "kit_tree_autumn_pine.png"),
+            Item("kit/tree_autumn_sapling", "kit_tree_autumn_sapling.png"),
+            Item("kit/autumn_bush", "kit_autumn_bush.png"),
+            Item("kit/autumn_leaves", "kit_autumn_leaves.png"),
+            Item("kit/autumn_mushrooms", "kit_autumn_mushrooms.png"),
+            Item("kit/autumn_log", "kit_autumn_log.png"),
+            Item("kit/autumn_stump", "kit_autumn_stump.png"),
+            Item("kit/autumn_pumpkins", "kit_autumn_pumpkins.png"),
+            Item("kit/autumn_basket", "kit_autumn_basket.png"),
+            Item("kit/autumn_fence", "kit_autumn_fence.png"),
+            Item("kit/autumn_stones", "kit_autumn_stones.png"),
+            Item("kit/autumn_grass", "kit_autumn_grass.png"),
+            Item("kit/autumn_fern", "kit_autumn_fern.png"),
+            Item("kit/autumn_ground", "kit_autumn_ground.png"),
+            Item("kit/autumn_road", "kit_autumn_road.png"),
+        });
+        PackIf(only, src, dst, "kit_pond", new[]
+        {
+            Item("kit/pond_big", "kit_pond_big.png"),
+            Item("kit/pond_small", "kit_pond_small.png"),
+            Item("kit/tree_pond_willow", "kit_tree_pond_willow.png"),
+            Item("kit/tree_pond_round", "kit_tree_pond_round.png"),
+            Item("kit/pond_cattails", "kit_pond_cattails.png"),
+            Item("kit/pond_lily_flower", "kit_pond_lily_flower.png"),
+            Item("kit/pond_lilies", "kit_pond_lilies.png"),
+            Item("kit/pond_jetty", "kit_pond_jetty.png"),
+            Item("kit/pond_bridge", "kit_pond_bridge.png"),
+            Item("kit/pond_rock", "kit_pond_rock.png"),
+            Item("kit/pond_stones", "kit_pond_stones.png"),
+            Item("kit/pond_irises", "kit_pond_irises.png"),
+            Item("kit/pond_daisies", "kit_pond_daisies.png"),
+            Item("kit/pond_bush", "kit_pond_bush.png"),
+            Item("kit/pond_log", "kit_pond_log.png"),
+            Item("kit/pond_grass", "kit_pond_grass.png"),
+        });
+        PackIf(only, src, dst, "kit_snow", new[]
+        {
+            Item("kit/tree_snow_fir", "kit_tree_snow_fir.png"),
+            Item("kit/tree_snow_fir_small", "kit_tree_snow_fir_small.png"),
+            Item("kit/tree_snow_birch", "kit_tree_snow_birch.png"),
+            Item("kit/snow_bush", "kit_snow_bush.png"),
+            Item("kit/snow_snowman", "kit_snow_snowman.png"),
+            Item("kit/snow_rock", "kit_snow_rock.png"),
+            Item("kit/snow_balls", "kit_snow_balls.png"),
+            Item("kit/snow_pond", "kit_snow_pond.png"),
+            Item("kit/snow_stump", "kit_snow_stump.png"),
+            Item("kit/snow_sled", "kit_snow_sled.png"),
+            Item("kit/snow_fence", "kit_snow_fence.png"),
+            Item("kit/snow_cabin", "kit_snow_cabin.png"),
+            Item("kit/snow_holly", "kit_snow_holly.png"),
+            Item("kit/snow_firewood", "kit_snow_firewood.png"),
+            Item("kit/snow_cones", "kit_snow_cones.png"),
+            Item("kit/snow_sign", "kit_snow_sign.png"),
+            Item("kit/snow_ground", "kit_snow_ground.png"),
+            Item("kit/snow_road", "kit_snow_road.png"),
+        });
+    }
+
+    static void PackIf(string[] only, string src, string dst, string name, string[][] items)
+    {
+        if (only != null && only.Length > 0 && Array.IndexOf(only, name) < 0) return;
+        Pack(src, dst, name, items);
     }
 
     static string[] Item(string frame, string file)

@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
 import { audioBus } from '../../audio/audio';
 import type { Settings } from '../../save/types';
-import { friendFrame } from '../art';
+import { bossFrame, friendFrame } from '../art';
 import { SEED_KEY, glyphKey } from '../ui/icons';
 import type { Glyph } from '../ui/icons';
 import { contentOf, inkText, roundButton, slice, woodText } from '../ui/menu';
 import { centerGroup, centerOf, insetRect, opticalY, stackTops } from '../ui/place';
-import { MOD_SNEAKY } from '../../sim/pools';
+import { MOD_HELMET, MOD_SNEAKY } from '../../sim/pools';
+import { layerHp } from '../../sim/stats';
 import { canPlace } from '../../sim/systems/commands';
 import { priceOf } from '../../sim/systems/economy';
 import type { World } from '../../sim/world';
@@ -34,6 +35,23 @@ const PLANK = { y: 6, w: 300, h: 92 };
 const PLANK_X = [14, 324] as const;
 const COUNTER_ICON = 54;
 const COUNTER_TEXT = 54;
+/** The boss health bar: a wooden plank with the boss's picture and a fill bar (design units, before the UI scale). */
+const BOSS_BAR = { w: 500, h: 92, portrait: 112, pad: 26, track: 34 };
+/** Where the counters end on the left; the bar centers between here and the shop strip. */
+const COUNTERS_END = 640;
+
+interface BossBar {
+  root: Phaser.GameObjects.Container;
+  portrait: Phaser.GameObjects.Image;
+  fill: Phaser.GameObjects.Rectangle;
+  shine: Phaser.GameObjects.Rectangle;
+  notch: Phaser.GameObjects.Rectangle;
+  trackW: number;
+  scale: number;
+  uid: number;
+  shown: number;
+  enemyId: string;
+}
 
 interface Card {
   id: string;
@@ -90,6 +108,7 @@ export class HudScene extends Phaser.Scene {
   private leftRoot!: Phaser.GameObjects.Container;
   private strip!: Phaser.GameObjects.Container;
   private markSize = CONFIRM_SIZE;
+  private bossBar: BossBar | null = null;
 
   constructor() {
     super({ key: 'Hud', active: false });
@@ -118,6 +137,7 @@ export class HudScene extends Phaser.Scene {
     this.ctx = ctx;
     this.lay = hudLayout(ctx.view, ctx.uiScale);
     this.cards = [];
+    this.bossBar = null;
     this.markSize = CONFIRM_SIZE * ctx.uiScale;
     this.playLook = '';
     this.leftRoot = this.add.container(this.lay.left.x, this.lay.left.y).setScale(this.lay.left.s).setDepth(12);
@@ -125,6 +145,7 @@ export class HudScene extends Phaser.Scene {
     this.drawShopFrame();
     this.drawBanner();
     this.drawHint();
+    this.drawBossBar();
     this.drawCounters();
     this.drawPause();
     this.drawPlay();
@@ -151,6 +172,7 @@ export class HudScene extends Phaser.Scene {
     this.floatPops();
     this.playSounds();
     this.refreshHint();
+    this.refreshBossBar(dt);
     this.updateHelp();
     this.applyButtonSize();
     this.world.events.length = 0;
@@ -205,6 +227,87 @@ export class HudScene extends Phaser.Scene {
     const body = contentOf('parchment', w, h);
     const c = centerOf(body);
     this.hintText.setPosition(this.hintBox.x + c.x, this.hintBox.y + c.y + opticalY(26));
+  }
+
+  /** Built once per layout, hidden until a boss walks in. */
+  private drawBossBar(): void {
+    const lay = this.lay;
+    const u = lay.left.s;
+    const room = lay.stripLeft - (lay.left.x + COUNTERS_END * u) - 24 * u;
+    const scale = Math.min(u, Math.max(0.5, room / BOSS_BAR.w));
+    const left = lay.left.x + COUNTERS_END * u + (room - BOSS_BAR.w * scale) / 2 + 12 * u;
+    const { w, h, portrait, pad, track } = BOSS_BAR;
+    const plank = slice(this, 'plank', 0, 0, w, h);
+    const body = contentOf('plank', w, h);
+    const cy = centerOf(body).y;
+    const trackX = portrait + 4;
+    const trackW = w - trackX - pad;
+    const slot = this.add.rectangle(trackX + trackW / 2, cy, trackW + 8, track + 8, 0x3b2410).setOrigin(0.5);
+    const empty = this.add.rectangle(trackX + trackW / 2, cy, trackW, track, 0x6d4c2f).setOrigin(0.5);
+    const fill = this.add.rectangle(trackX, cy, trackW, track, 0xe53935).setOrigin(0, 0.5);
+    const shine = this.add.rectangle(trackX, cy - track * 0.22, trackW, track * 0.28, 0xffffff, 0.35).setOrigin(0, 0.5);
+    const notch = this.add.rectangle(trackX, cy, 5, track + 8, 0xfff8e1).setOrigin(0.5).setVisible(false);
+    const face = this.add.image(portrait / 2 - 4, h / 2, bossFrame(this.world.source.enemies.find((e) => e.boss)?.id ?? 'big_berry'));
+    const root = this.add.container(left, lay.left.y + 4 * u, [plank, slot, empty, fill, shine, notch, face]).setScale(scale).setDepth(12);
+    root.setVisible(false);
+    this.bossBar = { root, portrait: face, fill, shine, notch, trackW, scale, uid: 0, shown: 1, enemyId: '' };
+  }
+
+  /** The bar shows while a boss is alive: it slides in with the portrait bouncing, and the fill follows its health. */
+  private refreshBossBar(dt: number): void {
+    const bar = this.bossBar;
+    if (!bar) return;
+    const world = this.world;
+    const pool = world.enemies;
+    let found = -1;
+    for (const index of pool.aliveIndices) {
+      if (world.enemyList[pool.type[index]!]!.boss) {
+        found = index;
+        break;
+      }
+    }
+    if (found < 0) {
+      bar.root.setVisible(false);
+      bar.uid = 0;
+      return;
+    }
+    const def = world.enemyList[pool.type[found]!]!;
+    const uid = pool.uid[found]!;
+    if (uid !== bar.uid) {
+      bar.uid = uid;
+      bar.shown = 1;
+      this.introduceBoss(bar, def.id, def.color);
+    }
+    // King Jelly's bar covers both phases: the helmet's extra health plus the King's own.
+    const base = layerHp(def, 0, world.blimpHpMult);
+    const phases = def.boss?.move === 'phases';
+    const total = phases ? base * 3 : base;
+    const left = phases && (pool.mods[found]! & MOD_HELMET) !== 0 ? pool.hp[found]! + base : pool.hp[found]!;
+    const target = Math.max(0, Math.min(1, left / total));
+    bar.shown += (target - bar.shown) * Math.min(1, dt * 8);
+    if (Math.abs(bar.shown - target) < 0.002) bar.shown = target;
+    const width = Math.max(1, bar.trackW * bar.shown);
+    bar.fill.setSize(width, bar.fill.height);
+    bar.shine.setSize(width, bar.shine.height);
+    bar.notch.setVisible(phases).setX(bar.fill.x + (bar.trackW * base) / total);
+  }
+
+  private introduceBoss(bar: BossBar, enemyId: string, color: string): void {
+    bar.portrait.setTexture(bossFrame(enemyId));
+    const size = BOSS_BAR.portrait * 1.05;
+    const frame = bar.portrait.frame;
+    const fit = size / Math.max(frame.width, frame.height);
+    bar.portrait.setScale(fit);
+    bar.fill.setFillStyle(Number.parseInt(color.slice(1), 16));
+    bar.root.setVisible(true);
+    const effects = Number(this.registry.get('effectsScale') ?? 100);
+    this.tweens.killTweensOf([bar.root, bar.portrait]);
+    if (effects <= 0) return;
+    const rest = bar.root.y;
+    bar.root.setY(rest - 160);
+    this.tweens.add({ targets: bar.root, y: rest, duration: 450, ease: 'Back.easeOut' });
+    bar.portrait.setScale(fit * 1.6);
+    this.tweens.add({ targets: bar.portrait, scale: fit, duration: 700, delay: 250, ease: 'Bounce.easeOut' });
   }
 
   private drawShopFrame(): void {
@@ -485,7 +588,8 @@ export class HudScene extends Phaser.Scene {
     else this.lookPlay('play', 0xffffff);
     this.seedsText.setText(String(this.world.seeds));
     this.heartsText.setText(String(this.world.hearts));
-    this.roundText.setText(`${this.world.round} / ${this.world.lastRound}`);
+    const first = this.world.firstRound;
+    this.roundText.setText(`${this.world.round - first + 1} / ${this.world.lastRound - first + 1}`);
     if (this.world.hearts < this.seenHearts) this.heartShake = 0.4;
     this.seenHearts = this.world.hearts;
   }

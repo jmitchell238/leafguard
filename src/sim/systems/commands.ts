@@ -12,7 +12,8 @@ export function canPlace(world: World, tower: TowerDef, x: number, y: number): b
   const radius = tower.footprint;
   if (x - radius < area.x || y - radius < area.y) return false;
   if (x + radius > area.x + area.width || y + radius > area.y + area.height) return false;
-  if (distanceToPath(world.path, x, y) < world.map.trackWidth / 2 + radius) return false;
+  const reach = world.map.trackWidth / 2 + radius;
+  for (const road of world.paths) if (distanceToPath(road, x, y) < reach) return false;
   for (const blocker of world.map.blockers) {
     if (circleTouchesPolygon(x, y, radius, blocker.polygon)) return false;
   }

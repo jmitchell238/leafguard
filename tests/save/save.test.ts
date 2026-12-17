@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest';
 import { audioBus } from '../../src/audio/audio';
 import { particleCount } from '../../src/render/fx';
+import { loadGameData } from '../../src/data/load';
+import { fitSaveToLevels, nextMapId, unlockedMapIds } from '../../src/save/migrate';
+import { fromAutosave } from '../../src/sim/snapshot';
 import { createSaveStore, type BlobStore, type Clock } from '../../src/save/saveStore';
 import { defaultSave, type SaveData } from '../../src/save/types';
 
@@ -124,4 +127,60 @@ test('sound does nothing before the first tap, and sparkles turn off at scale 0'
   expect(particleCount(0)).toBe(0);
   expect(particleCount(100)).toBe(6);
   expect(particleCount(50)).toBe(3);
+});
+
+const ranges = {
+  maps: [
+    { id: 'meadow', level: { order: 1, firstRound: 1, lastRound: 10 } },
+    { id: 'autumn_woods', level: { order: 2, firstRound: 11, lastRound: 20 } },
+  ],
+};
+
+function autosaveAt(mapId: string, round: number): SaveData {
+  return {
+    ...defaultSave(),
+    stars: { meadow: { easy: true, normal: false } },
+    autosave: { mapId, difficultyId: 'easy', round, seeds: 100, hearts: 90, towers: [] },
+  };
+}
+
+test('an old meadow autosave past round 10 is dropped but its stars stay', () => {
+  const old = fitSaveToLevels(autosaveAt('meadow', 23), ranges);
+  expect(old.autosave).toBeNull();
+  expect(old.stars.meadow).toEqual({ easy: true, normal: false });
+});
+
+test('autosaves inside their map range are kept, others are dropped', () => {
+  expect(fitSaveToLevels(autosaveAt('meadow', 10), ranges).autosave?.round).toBe(10);
+  expect(fitSaveToLevels(autosaveAt('autumn_woods', 11), ranges).autosave?.mapId).toBe('autumn_woods');
+  expect(fitSaveToLevels(autosaveAt('autumn_woods', 5), ranges).autosave).toBeNull();
+  expect(fitSaveToLevels(autosaveAt('lost_map', 3), ranges).autosave).toBeNull();
+  expect(fitSaveToLevels(defaultSave(), ranges).autosave).toBeNull();
+});
+
+test('a map opens when it is first or the map before it has a star', () => {
+  const four = {
+    maps: [
+      { id: 'a', level: { order: 2 } },
+      { id: 'meadow', level: { order: 1 } },
+      { id: 'c', level: { order: 3 } },
+    ],
+  };
+  expect([...unlockedMapIds(four, {})]).toEqual(['meadow']);
+  expect([...unlockedMapIds(four, { meadow: { easy: false, normal: true } })].sort()).toEqual(['a', 'meadow']);
+  expect([...unlockedMapIds(four, { meadow: { easy: true, normal: false }, a: { easy: true, normal: false } })].sort()).toEqual([
+    'a',
+    'c',
+    'meadow',
+  ]);
+  expect(nextMapId(four, 'meadow')).toBe('a');
+  expect(nextMapId(four, 'c')).toBeUndefined();
+});
+
+test('a resumed autosave plays on from its real round with the map range', () => {
+  const data = loadGameData();
+  const world = fromAutosave(autosaveAt('meadow', 7).autosave!, data);
+  expect(world.round).toBe(7);
+  expect(world.firstRound).toBe(1);
+  expect(world.lastRound).toBe(10);
 });

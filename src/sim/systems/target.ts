@@ -34,7 +34,7 @@ export function pickTarget(
   let bestRbe = 0;
   for (const index of scratch) {
     const pool = world.enemies;
-    if (pool.alive[index] !== 1) continue;
+    if (pool.alive[index] !== 1 || pool.hidden[index] === 1) continue;
     const def = world.enemyList[pool.type[index]!]!;
     const sneaky = (pool.mods[index]! & MOD_SNEAKY) !== 0;
     if (sneaky && !seesSneaky) continue;

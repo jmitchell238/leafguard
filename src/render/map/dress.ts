@@ -1,5 +1,8 @@
 import type { MapDef, Point } from '../../data/schema';
 import kit from '../../../public/assets/kit.json';
+import kitAutumn from '../../../public/assets/kit_autumn.json';
+import kitPond from '../../../public/assets/kit_pond.json';
+import kitSnow from '../../../public/assets/kit_snow.json';
 import { circleTouchesPolygon } from '../../sim/geometry';
 import type { BakedPath } from '../../sim/path';
 import { mulberry32 } from '../../sim/rng';
@@ -61,6 +64,8 @@ export interface DressInput {
   extent?: Extent;
   map: MapDef;
   path: BakedPath;
+  /** Every road of the map when it has more than one (a fork, two entrances). Defaults to just path. */
+  paths?: BakedPath[];
   theme: MapTheme;
   /** True when a friend may stand here. Big decor never sits on such a spot. */
   canStand: (x: number, y: number) => boolean;
@@ -93,7 +98,13 @@ interface Info {
   mass: [number, number, number][];
 }
 
-const kitFrames = kit.frames as Record<string, { frame: { w: number; h: number } }>;
+const kitFrames = { ...kit.frames, ...kitAutumn.frames, ...kitPond.frames, ...kitSnow.frames } as Record<
+  string,
+  { frame: { w: number; h: number } }
+>;
+
+/** The kit's lakes: their anchor is the middle of the picture, and the water is most of it. */
+const POOL_FRAMES: readonly string[] = ['pond_big', 'pond_small', 'snow_pond'];
 
 function isTree(frame: DecorFrame): boolean {
   return frame.startsWith('tree_') || frame === 'sapling';
@@ -115,7 +126,9 @@ function info(frame: DecorFrame): Info {
     const size = kitFrames[kitFrame(frame)]?.frame;
     if (!size) throw new Error(`dress: kit has no frame ${frame}`);
     const { w, h } = size;
-    if (isTree(frame)) {
+    if (POOL_FRAMES.includes(frame)) {
+      made = { w, h, origin: [w / 2, h / 2], mass: [[w / 2, h / 2, Math.min(w, h) * 0.4]] };
+    } else if (isTree(frame)) {
       const r = w * 0.41;
       const mass: [number, number, number][] = [];
       const bottom = h * 0.78;
@@ -144,6 +157,16 @@ export function frameKey(frame: DecorFrame, shadowKey: string): string {
 
 /** Visible size of the pond picture in pixels (the rest is empty margin). */
 const POND_VISIBLE = { w: 404, h: 236 };
+
+/**
+ * Which ends of the path run out past the board edge (into the woods). Those get the road running on and trees
+ * closing round it. An end that lies inside the play area (a treehouse at the spiral's centre) is left alone.
+ */
+export function offBoardEnds(map: MapDef, path: BakedPath): { head: boolean; tail: boolean } {
+  const area = map.playArea;
+  const off = (p: Point): boolean => p[0] <= area.x || p[1] <= area.y || p[0] >= area.x + area.width;
+  return { head: off(path.pointAt(0)), tail: off(path.pointAt(path.length)) };
+}
 
 type Rng = () => number;
 
@@ -184,8 +207,11 @@ export function dressMap(input: DressInput): Decor[] {
   const house = { x: map.treehouse.x + 70, y: map.treehouse.y - 70 };
 
   const line: Point[] = [];
-  for (let d = 0; d <= path.length; d += 4) line.push(path.pointAt(d));
-  line.push(path.pointAt(path.length));
+  const roads = input.paths ?? [path];
+  for (const road of roads) {
+    for (let d = 0; d <= road.length; d += 4) line.push(road.pointAt(d));
+    line.push(road.pointAt(road.length));
+  }
   const pathDistance = (x: number, y: number): number => {
     let best = Infinity;
     for (const p of line) {
@@ -241,13 +267,26 @@ export function dressMap(input: DressInput): Decor[] {
   const inPlay = (x: number, y: number): boolean => playGap(x, y) === 0;
   /** The road past each end of the path, as points, so trees keep off it while it is drawn. */
   const roadTails: Point[] = [];
+  const openEnds = (): { road: BakedPath; from: number; toward: number }[] => {
+    const list: { road: BakedPath; from: number; toward: number }[] = [];
+    const seen: Point[] = [];
+    const add = (road: BakedPath, from: number, toward: number): void => {
+      const at = road.pointAt(from);
+      if (seen.some((q) => Math.hypot(q[0] - at[0], q[1] - at[1]) < 40)) return;
+      seen.push(at);
+      list.push({ road, from, toward });
+    };
+    for (const road of roads) {
+      const open = offBoardEnds(map, road);
+      if (open.head) add(road, 0, 6);
+      if (open.tail) add(road, road.length, road.length - 6);
+    }
+    return list;
+  };
   if (extent) {
-    for (const [from, toward] of [
-      [0, 6],
-      [path.length, path.length - 6],
-    ] as const) {
-      const a = path.pointAt(from);
-      const b = path.pointAt(toward);
+    for (const { road, from, toward } of openEnds()) {
+      const a = road.pointAt(from);
+      const b = road.pointAt(toward);
       const len = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
       for (let k = 0; k <= ROAD_EXTENSION; k += 8) {
         roadTails.push([a[0] + ((a[0] - b[0]) / len) * k, a[1] + ((a[1] - b[1]) / len) * k]);
@@ -385,7 +424,16 @@ export function dressMap(input: DressInput): Decor[] {
     const h = b.maxY - b.minY;
     const cx = (b.minX + b.maxX) / 2;
     const cy = (b.minY + b.maxY) / 2;
-    if (blocker.kind === 'tree') {
+    const scene = theme.scenes?.[blocker.id];
+    if (scene) {
+      // A landmark stands in for the usual trees: a cabin, a snowman, a harvest heap.
+      placeBig(scene.frame, 'prop', cx, b.maxY - 4, scene.height, scene.height * 0.7, false, true);
+      const flank = scene.flank ?? [];
+      flank.forEach((frame, i) => {
+        const side = i % 2 === 0 ? -1 : 1;
+        placeBig(frame, 'bush', cx + side * (w * 0.38 + Math.floor(i / 2) * 14), b.maxY + between(rng, 2, 10), between(rng, 46, 70), 26, rng() < 0.5, true);
+      });
+    } else if (blocker.kind === 'tree') {
       const count = w >= 200 ? 3 : 2;
       const mainSlot = Math.floor(rng() * count);
       const used: KitName[] = [];
@@ -403,28 +451,44 @@ export function dressMap(input: DressInput): Decor[] {
         const x = b.minX + w * between(rng, 0.04, 0.96);
         placeBig(pick(rng, theme.understory), 'bush', x, b.maxY + between(rng, 0, 12), between(rng, 44, 66), 26, rng() < 0.5, true);
       }
-      const mushrooms = placeBig('mushrooms', 'prop', b.minX + w * between(rng, 0.1, 0.9), b.maxY + between(rng, 2, 12), between(rng, 30, 38), 20, rng() < 0.5, false);
+      const mushrooms = placeBig(theme.treeFoot, 'prop', b.minX + w * between(rng, 0.1, 0.9), b.maxY + between(rng, 2, 12), between(rng, 30, 38), 20, rng() < 0.5, false);
       void mushrooms;
     } else if (blocker.kind === 'rock') {
       for (let i = 0; i < 3; i++) {
         const t = (i + 0.5) / 3;
         const x = b.minX + w * (0.12 + 0.76 * t) + between(rng, -8, 8);
         const y = cy + between(rng, -h * 0.05, h * 0.35);
-        placeBig('stones', 'prop', x, y, i === 1 ? between(rng, 60, 74) : between(rng, 42, 56), 24, rng() < 0.5, false);
+        placeBig(theme.rocks[i % theme.rocks.length]!, 'prop', x, y, i === 1 ? between(rng, 60, 74) : between(rng, 42, 56), 24, rng() < 0.5, false);
       }
       placeBig(pick(rng, theme.understory), 'bush', b.minX + w * between(rng, 0.05, 0.25), b.maxY + 6, between(rng, 40, 56), 24, rng() < 0.5, true);
-      placeBig('grass_tuft', 'bush', b.minX + w * between(rng, 0.7, 0.95), b.maxY + 6, between(rng, 34, 46), 20, rng() < 0.5, true);
+      placeBig(theme.tuft, 'bush', b.minX + w * between(rng, 0.7, 0.95), b.maxY + 6, between(rng, 34, 46), 20, rng() < 0.5, true);
     } else {
-      const s = Math.max((w + 24) / POND_VISIBLE.w, (h + 36) / POND_VISIBLE.h);
-      out.push(make('pond', 'pond', LAYER.ground, cx, cy, s, { big: true }, cy));
-      const a = (POND_VISIBLE.w * s) / 2;
-      const bb = (POND_VISIBLE.h * s) / 2;
+      const pool = theme.pond;
+      let a: number;
+      let bb: number;
+      if (pool) {
+        // A painted lake from the kit, stretched to the blocker (its grassy rim reaches a little past the polygon).
+        const frame = theme.pondSmall && h < 190 ? theme.pondSmall : pool.frame;
+        const pi = info(frame);
+        const s = Math.max(w / (pi.w * 0.9), h / (pi.h * 0.86));
+        const sy = Math.min(1.3, Math.max(0.6, h / (pi.h * 0.86) / s));
+        out.push(make(frame, 'pond', LAYER.ground, cx, cy, s, { big: true, stretchY: sy }, cy));
+        a = (pi.w * s) / 2;
+        bb = (pi.h * s * sy) / 2;
+      } else {
+        const s = Math.max((w + 24) / POND_VISIBLE.w, (h + 36) / POND_VISIBLE.h);
+        out.push(make('pond', 'pond', LAYER.ground, cx, cy, s, { big: true }, cy));
+        a = (POND_VISIBLE.w * s) / 2;
+        bb = (POND_VISIBLE.h * s) / 2;
+      }
       // Lily pads float on the water.
-      for (let i = 0; i < 3; i++) {
+      const floatSize = theme.pondFloatSize;
+      for (let i = 0; i < (theme.pondFloat.length > 0 ? 3 : 0); i++) {
         const ang = rng() * Math.PI * 2;
         const rad = between(rng, 0.05, 0.5);
-        const lh = between(rng, 24, 34);
-        out.push(make('lilypad', 'water', LAYER.ground, cx + Math.cos(ang) * a * rad * 0.8, cy + Math.sin(ang) * bb * rad * 0.7, lh / info('lilypad').h, { flipX: rng() < 0.5 }, cy + 2 + i));
+        const lh = between(rng, floatSize[0], floatSize[1]);
+        const pad = theme.pondFloat[i % theme.pondFloat.length]!;
+        out.push(make(pad, 'water', LAYER.ground, cx + Math.cos(ang) * a * rad * 0.8, cy + Math.sin(ang) * bb * rad * 0.7, lh / info(pad).h, { flipX: rng() < 0.5 }, cy + 2 + i));
       }
       const around = 8;
       for (let i = 0; i < around; i++) {
@@ -432,10 +496,11 @@ export function dressMap(input: DressInput): Decor[] {
         const x = cx + Math.cos(angle) * a * 0.92;
         const y = cy + Math.sin(angle) * bb * 0.84;
         const kind = i % 4;
-        if (kind === 0) placeBig('stones', 'prop', x, y, between(rng, 30, 44), 18, rng() < 0.5, false);
-        else if (kind === 1) placeBig('fern', 'bush', x, y + 8, between(rng, 40, 54), 24, rng() < 0.5, true);
-        else if (kind === 2) placeBig('grass_tuft', 'bush', x, y + 6, between(rng, 34, 46), 20, rng() < 0.5, true);
-        else placeBig('wildflowers', 'prop', x, y + 6, between(rng, 30, 40), 20, rng() < 0.5, false);
+        const [ringA, ringB, ringC, ringD] = theme.pondRing;
+        if (kind === 0) placeBig(ringA, 'prop', x, y, between(rng, 30, 44), 18, rng() < 0.5, false);
+        else if (kind === 1) placeBig(ringB, 'bush', x, y + 8, between(rng, 40, 54), 24, rng() < 0.5, true);
+        else if (kind === 2) placeBig(ringC, 'bush', x, y + 6, between(rng, 34, 46), 20, rng() < 0.5, true);
+        else placeBig(ringD, 'prop', x, y + 6, between(rng, 30, 40), 20, rng() < 0.5, false);
       }
     }
   }
@@ -494,10 +559,7 @@ export function dressMap(input: DressInput): Decor[] {
       if (d) placed += 1;
     }
   };
-  dropProp('log', 54, 1);
-  dropProp('stump', 50, 2);
-  dropProp('fence', 60, 2);
-  dropProp('signpost', 66, 1);
+  for (const prop of theme.edgeProps) dropProp(prop.frame, prop.height, prop.count);
 
   // 5. Flower patches and clover, in clusters on open grass; mushrooms and ferns at tree feet.
   const centers: Point[] = [];
@@ -520,11 +582,17 @@ export function dressMap(input: DressInput): Decor[] {
     if (d.role !== 'tree' || rng() < 0.4) continue;
     const gx = d.x + between(rng, -50, 50);
     const gy = d.y + between(rng, 4, 20);
-    const frame: KitName = rng() < 0.5 ? 'mushrooms' : 'fern';
-    placeGround(frame, 'flower', gx, gy, frame === 'mushrooms' ? between(rng, 24, 32) : between(rng, 34, 46), rng() < 0.5);
+    const small = rng() < 0.5;
+    const frame: KitName = small ? theme.treeFeet[0] : theme.treeFeet[1];
+    placeGround(frame, 'flower', gx, gy, small ? between(rng, 24, 32) : between(rng, 34, 46), rng() < 0.5);
   }
   for (let i = 0; i < 4; i++) {
-    placeGround('stepping_stone', 'flower', between(rng, left + 60, right - 60), between(rng, top + 60, bottom - 60), between(rng, 18, 24), rng() < 0.5);
+    placeGround(theme.groundBit, 'flower', between(rng, left + 60, right - 60), between(rng, top + 60, bottom - 60), between(rng, 18, 24), rng() < 0.5);
+  }
+
+  // 5b. Landmarks laid straight on the ground, even on the road: a footbridge over the narrow spot.
+  for (const o of theme.overlays ?? []) {
+    out.push(make(o.frame, 'prop', LAYER.object, o.x, o.y, o.height / info(o.frame).h, { flipX: o.flipX ?? false, rotation: o.rotation ?? 0 }, o.y + 60));
   }
 
   // 6. The treehouse stays where the map says.
@@ -534,12 +602,9 @@ export function dressMap(input: DressInput): Decor[] {
   // Added last, from the same stream, so the board itself is dressed exactly as it was.
   if (extent) {
     // Where the road ends, big trees close in around it so it runs into the woods.
-    for (const [from, toward] of [
-      [0, 6],
-      [path.length, path.length - 6],
-    ] as const) {
-      const a = path.pointAt(from);
-      const b = path.pointAt(toward);
+    for (const { road, from, toward } of openEnds()) {
+      const a = road.pointAt(from);
+      const b = road.pointAt(toward);
       const len = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
       const ux = (a[0] - b[0]) / len;
       const uy = (a[1] - b[1]) / len;
@@ -596,7 +661,7 @@ export function dressMap(input: DressInput): Decor[] {
     }
 
     // Small things at the feet of the trees: ferns, mushrooms, tufts and the odd flower.
-    const lowFrames: KitName[] = ['fern', 'mushrooms', 'grass_tuft', 'daisies', 'wildflowers', 'clover'];
+    const lowFrames = theme.lowFrames;
     for (const crown of [...bigCrowns]) {
       if (rng() < 0.55 || inPlay(crown.x, crown.y)) continue;
       const frame = pick(rng, lowFrames);

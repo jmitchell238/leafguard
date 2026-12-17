@@ -1,12 +1,19 @@
 import Phaser from 'phaser';
+import { loadGameData } from '../../data/load';
+import type { MapDef } from '../../data/schema';
+import { starCount } from '../../platform/hub';
+import { unlockedMapIds } from '../../save/migrate';
+import type { SaveData } from '../../save/types';
 import { drawBackdrop } from '../ui/backdrop';
-import { pictureSign } from '../ui/menu';
+import { HUD_ART, glyphKey } from '../ui/icons';
+import { cardParts, mapGridLayout } from '../ui/mapCards';
+import { FONT, contentOf, pictureSign, slice, woodText } from '../ui/menu';
+import { centerOf, cellCenters, opticalY } from '../ui/place';
+import type { Rect } from '../ui/place';
 import { bindView } from '../view/viewport';
 import type { ViewContext } from '../view/viewport';
-import { starCount } from '../../platform/hub';
-import type { SaveData } from '../../save/types';
 
-/** Sunny Meadow is the only map. The wooden sign chooses it. */
+/** Four levels, each a painted card: the map, its name, and up to two stars. Maps open in order. */
 export class MapSelectScene extends Phaser.Scene {
   constructor() {
     super('Map');
@@ -19,24 +26,98 @@ export class MapSelectScene extends Phaser.Scene {
 
   private build(ctx: ViewContext): void {
     const { view } = ctx;
-    const backdrop = drawBackdrop(this, view);
-    const f = backdrop.signScale;
-
-    pictureSign(this, backdrop.signX, 460, 360 * f, 'ui/btn_meadow', () => this.pick());
-
+    drawBackdrop(this, view);
+    const data = loadGameData();
     const save = this.registry.get('save') as SaveData | undefined;
-    const earned = starCount(save?.stars.meadow);
-    for (let n = 0; n < 2; n++) {
-      const key = n < earned ? 'ui/star_on' : 'ui/star_off';
-      this.add.image(backdrop.signX - 75 + n * 150, 760, key).setDisplaySize(110, 110);
-    }
+    const open = unlockedMapIds(data, save?.stars ?? {});
+    const grid = mapGridLayout(view, data.maps.length);
+    data.maps.forEach((map, n) => {
+      const at = grid.centers[n];
+      if (at) this.drawCard(map, at.x, at.y, grid.cardW, grid.cardH, open.has(map.id), starCount(save?.stars[map.id]));
+    });
 
     const back = pictureSign(this, view.left + 140, view.bottom - 160, 180, 'ui/btn_back', () => this.scene.start('Title'));
     back.setFlipX(true);
   }
 
-  private pick(): void {
-    this.registry.set('mapId', 'meadow');
+  private drawCard(map: MapDef, cx: number, cy: number, w: number, h: number, unlocked: boolean, earned: number): void {
+    const parts = cardParts(w, h);
+    const root = this.add.container(cx, cy);
+    // Children are placed from the card's top-left, so shift them to the container's middle.
+    const at = (rect: Rect): { x: number; y: number } => ({ x: rect.x - w / 2, y: rect.y - h / 2 });
+
+    const frame = slice(this, 'frame', -w / 2, -h / 2, w, h);
+    root.add(frame);
+    this.addPicture(root, map, parts.picture, at(parts.picture), unlocked);
+
+    const plankAt = at(parts.plank);
+    root.add(slice(this, 'plank', plankAt.x, plankAt.y, parts.plank.w, parts.plank.h));
+    const plankText = centerOf(contentOf('plank', parts.plank.w, parts.plank.h));
+    const size = Math.max(20, Math.min(34, Math.floor(parts.plank.w / (map.name.length * 0.62))));
+    root.add(
+      this.add
+        .text(plankAt.x + plankText.x, plankAt.y + plankText.y + opticalY(size), map.name, woodText(size, { fontFamily: FONT }))
+        .setOrigin(0.5),
+    );
+
+    if (unlocked) {
+      const starSize = parts.stars.h;
+      const starsAt = at(parts.stars);
+      const slots = cellCenters(2, starsAt.x + parts.stars.w * 0.25, parts.stars.w * 0.5);
+      slots.forEach((x, index) => {
+        root.add(this.add.image(x, starsAt.y + starSize / 2, index < earned ? 'ui/star_on' : 'ui/star_off').setDisplaySize(starSize, starSize));
+      });
+    }
+
+    const hit = this.add.rectangle(0, 0, w, h, 0xffffff, 0.001);
+    hit.setInteractive({ useHandCursor: false });
+    hit.on('pointerdown', () => (unlocked ? this.pick(map.id) : this.shake(root, cx)));
+    root.add(hit);
+  }
+
+  /** The map picture, cropped to fill its box. Without the picture: the meadow sign, or a parchment card. */
+  private addPicture(root: Phaser.GameObjects.Container, map: MapDef, box: Rect, at: { x: number; y: number }, unlocked: boolean): void {
+    const mid = { x: at.x + box.w / 2, y: at.y + box.h / 2 };
+    const key = `ui/map_${map.id}`;
+    const pieces: Phaser.GameObjects.Image[] = [];
+    if (this.textures.exists(key)) {
+      const frame = this.textures.getFrame(key);
+      const cover = Math.max(box.w / frame.width, box.h / frame.height);
+      const cropW = box.w / cover;
+      const cropH = box.h / cover;
+      const picture = this.add
+        .image(mid.x, mid.y, key)
+        .setScale(cover)
+        .setCrop((frame.width - cropW) / 2, (frame.height - cropH) / 2, cropW, cropH);
+      pieces.push(picture);
+    } else {
+      root.add(slice(this, 'parchment', at.x, at.y, box.w, box.h));
+      if (map.id === 'meadow' && this.textures.exists('ui/btn_meadow')) {
+        const sign = this.add.image(mid.x, mid.y, 'ui/btn_meadow');
+        const fit = Math.min(box.w / sign.width, box.h / sign.height) * 0.9;
+        sign.setScale(fit);
+        pieces.push(sign);
+      }
+    }
+    for (const piece of pieces) {
+      if (!unlocked) piece.setTint(0x6f6f6f).setAlpha(0.75);
+      root.add(piece);
+    }
+    if (!unlocked) {
+      const disc = Math.min(box.w, box.h) * 0.55;
+      root.add(this.add.image(mid.x, mid.y, HUD_ART.discBig.key).setDisplaySize(disc, disc));
+      root.add(this.add.image(mid.x, mid.y, glyphKey('lock')).setDisplaySize(disc * 0.56, disc * 0.56));
+    }
+  }
+
+  private shake(root: Phaser.GameObjects.Container, home: number): void {
+    this.tweens.killTweensOf(root);
+    root.x = home;
+    this.tweens.add({ targets: root, x: home + 12, duration: 50, yoyo: true, repeat: 2, onComplete: () => (root.x = home) });
+  }
+
+  private pick(mapId: string): void {
+    this.registry.set('mapId', mapId);
     this.scene.start('Difficulty');
   }
 }

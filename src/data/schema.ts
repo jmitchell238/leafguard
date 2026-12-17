@@ -63,6 +63,18 @@ export interface TowerDef {
 }
 
 // ---------- enemies (data/enemies.json is EnemyDef[]) ----------
+/** A map's boss. Every boss has a fixed leak cost and arrives after its round's normal wave has finished spawning. */
+interface BossBase {
+  leakHearts: number; // hearts lost if this boss reaches the treehouse (fixed, whatever is left of it)
+  arrivalDelay: number; // seconds after the last gloop of the round spawns
+}
+export type BossDef =
+  | (BossBase & { move: 'shed'; interval: number; gloop: string; minCount: number; maxCount: number })
+  | (BossBase & { move: 'hide'; interval: number; hideSeconds: number; hiddenSpeedMult: number })
+  | (BossBase & { move: 'hop'; interval: number; hopDistance: number })
+  | (BossBase & { move: 'phases'; summon: string }); // phase one wears a helmet (double hp); when it breaks, summon one gloop
+export type BossMove = BossDef['move'];
+
 export interface EnemyDef {
   id: string;
   name: string;
@@ -77,6 +89,7 @@ export interface EnemyDef {
   allowedMods: EnemyMod[];
   regrowInto: string | null; // for bouncy: the type this becomes when it regrows one layer
   color: string; // placeholder art color
+  boss?: BossDef; // present only on the four map bosses
 }
 
 // ---------- rounds (data/rounds.json is RoundDef[]) ----------
@@ -90,6 +103,7 @@ export interface SpawnGroup {
 export interface RoundDef {
   round: number; // 1-based
   groups: SpawnGroup[];
+  boss?: string; // EnemyDef id of this round's boss; it arrives after the groups above finish spawning
   hint?: string; // short plain sentence shown (and later spoken) when this round begins
 }
 
@@ -107,10 +121,22 @@ export interface DifficultyDef {
 }
 
 // ---------- maps (data/maps/*.json is MapDef) ----------
+export type MapTheme = 'meadow' | 'autumn' | 'pond' | 'snow';
+
+/** A map is a level: ten rounds taken from data/rounds.json, played in order. */
+export interface LevelDef {
+  order: number; // 1-based position in the unlock order
+  firstRound: number; // real round number in rounds.json
+  lastRound: number;
+  startSeeds: number | { easy: number; normal: number }; // one number for both difficulties, or one per difficulty
+}
+
 export interface MapDef {
   id: string;
   name: string;
   difficulty: 'starter' | 'medium' | 'tricky' | 'expert';
+  theme: MapTheme;
+  level: LevelDef;
   background: string; // atlas frame key of the pre-rendered board
   overlay: string; // atlas frame key drawn above enemies (tree tops, bridges)
   world: { width: number; height: number };

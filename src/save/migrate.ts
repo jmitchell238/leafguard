@@ -94,3 +94,42 @@ function volume(value: unknown): value is number {
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
+
+/** The slice of the game data that decides whether an autosave still fits. */
+export interface LevelRanges {
+  maps: readonly { id: string; level: { firstRound: number; lastRound: number } }[];
+}
+
+/**
+ * Levels are maps of ten rounds. An autosave from the old 40-round meadow (or any save whose map
+ * is unknown or whose round is outside that map's range) cannot be resumed, so it is dropped.
+ * Stars are kept: a star on the meadow still unlocks the next map.
+ */
+export function fitSaveToLevels(save: SaveData, data: LevelRanges): SaveData {
+  const auto = save.autosave;
+  if (!auto) return save;
+  const map = data.maps.find((entry) => entry.id === auto.mapId);
+  const fits = map !== undefined && auto.round >= map.level.firstRound && auto.round <= map.level.lastRound;
+  return fits ? save : { ...save, autosave: null };
+}
+
+/** Map N is open when it is the first level, or the map before it has any star. */
+export function unlockedMapIds(
+  data: { maps: readonly { id: string; level: { order: number } }[] },
+  stars: SaveData['stars'],
+): Set<string> {
+  const ordered = [...data.maps].sort((a, b) => a.level.order - b.level.order);
+  const open = new Set<string>();
+  ordered.forEach((map, index) => {
+    const before = ordered[index - 1];
+    if (index === 0 || (before && (stars[before.id]?.easy || stars[before.id]?.normal))) open.add(map.id);
+  });
+  return open;
+}
+
+/** The map after this one in level order, or undefined on the last map. */
+export function nextMapId(data: { maps: readonly { id: string; level: { order: number } }[] }, mapId: string): string | undefined {
+  const ordered = [...data.maps].sort((a, b) => a.level.order - b.level.order);
+  const index = ordered.findIndex((map) => map.id === mapId);
+  return index >= 0 ? ordered[index + 1]?.id : undefined;
+}

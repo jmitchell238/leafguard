@@ -177,5 +177,97 @@
     ],
     "regrowInto": null,
     "color": "#AB47BC"
+  },
+  {
+    "id": "big_berry",
+    "name": "Big Berry",
+    "hp": 80,
+    "speed": 44,
+    "radius": 70,
+    "cash": 50,
+    "rbe": 80,
+    "isBlimp": true,
+    "children": [],
+    "immune": [],
+    "allowedMods": [],
+    "regrowInto": null,
+    "color": "#D81B60",
+    "boss": {
+      "move": "shed",
+      "leakHearts": 40,
+      "arrivalDelay": 2,
+      "interval": 4,
+      "gloop": "berry",
+      "minCount": 2,
+      "maxCount": 3
+    }
+  },
+  {
+    "id": "pumpkin_pudding",
+    "name": "Pumpkin Pudding",
+    "hp": 180,
+    "speed": 44,
+    "radius": 76,
+    "cash": 75,
+    "rbe": 180,
+    "isBlimp": true,
+    "children": [],
+    "immune": [],
+    "allowedMods": [],
+    "regrowInto": null,
+    "color": "#EF8A17",
+    "boss": {
+      "move": "hide",
+      "leakHearts": 60,
+      "arrivalDelay": 2,
+      "interval": 6,
+      "hideSeconds": 2,
+      "hiddenSpeedMult": 0.5
+    }
+  },
+  {
+    "id": "grape_gulper",
+    "name": "Grape Gulper",
+    "hp": 210,
+    "speed": 42,
+    "radius": 82,
+    "cash": 100,
+    "rbe": 210,
+    "isBlimp": true,
+    "children": [],
+    "immune": [],
+    "allowedMods": [],
+    "regrowInto": null,
+    "color": "#7B1FA2",
+    "boss": {
+      "move": "hop",
+      "leakHearts": 80,
+      "arrivalDelay": 2,
+      "interval": 5,
+      "hopDistance": 240
+    }
+  },
+  {
+    "id": "king_jelly",
+    "name": "King Jelly",
+    "hp": 100,
+    "speed": 40,
+    "radius": 96,
+    "cash": 150,
+    "rbe": 100,
+    "isBlimp": true,
+    "children": [],
+    "immune": [],
+    "allowedMods": [
+      "helmet"
+    ],
+    "regrowInto": null,
+    "color": "#5E35B1",
+    "boss": {
+      "move": "phases",
+      "leakHearts": 100,
+      "arrivalDelay": 2,
+      "summon": "jelly_blimp"
+    }
   }
 ]

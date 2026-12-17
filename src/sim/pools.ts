@@ -15,12 +15,18 @@ export class EnemyPool {
   readonly hp = new Float32Array(ENEMY_CAPACITY);
   readonly mods = new Uint8Array(ENEMY_CAPACITY);
   readonly distance = new Float32Array(ENEMY_CAPACITY);
+  /** Which of the map's roads this gloop walks (a fork or two entrances give a map several). */
+  readonly pathIndex = new Uint8Array(ENEMY_CAPACITY);
   readonly x = new Float32Array(ENEMY_CAPACITY);
   readonly y = new Float32Array(ENEMY_CAPACITY);
   readonly slowFactor = new Float32Array(ENEMY_CAPACITY);
   readonly slowUntil = new Float32Array(ENEMY_CAPACITY);
   readonly regrowTimer = new Float32Array(ENEMY_CAPACITY);
   readonly regrowCap = new Uint16Array(ENEMY_CAPACITY);
+  /** Boss only: seconds until its next move (or until it comes out of hiding). */
+  readonly bossTimer = new Float32Array(ENEMY_CAPACITY);
+  /** 1 = hiding under a leaf pile: nothing can target or hurt it. */
+  readonly hidden = new Uint8Array(ENEMY_CAPACITY);
   readonly aliveIndices: number[] = [];
   count = 0;
   private nextUid = 1;
@@ -43,8 +49,11 @@ export class EnemyPool {
     this.slowUntil[index] = 0;
     this.regrowTimer[index] = -1;
     this.mods[index] = 0;
+    this.hidden[index] = 0;
+    this.bossTimer[index] = 0;
     this.hp[index] = 0;
     this.distance[index] = 0;
+    this.pathIndex[index] = 0;
     this.indexPos[index] = this.aliveIndices.length;
     this.aliveIndices.push(index);
     this.count++;

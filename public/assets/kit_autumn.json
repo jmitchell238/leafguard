@@ -1,0 +1,137 @@
+{
+  "frames": {
+    "kit/tree_autumn_maple": {
+      "frame": { "x": 2, "y": 2, "w": 296, "h": 350 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 296, "h": 350 },
+      "sourceSize": { "w": 296, "h": 350 }
+    },
+    "kit/tree_autumn_oak": {
+      "frame": { "x": 300, "y": 2, "w": 280, "h": 345 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 280, "h": 345 },
+      "sourceSize": { "w": 280, "h": 345 }
+    },
+    "kit/tree_autumn_birch": {
+      "frame": { "x": 582, "y": 2, "w": 240, "h": 362 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 240, "h": 362 },
+      "sourceSize": { "w": 240, "h": 362 }
+    },
+    "kit/tree_autumn_pine": {
+      "frame": { "x": 824, "y": 2, "w": 232, "h": 376 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 232, "h": 376 },
+      "sourceSize": { "w": 232, "h": 376 }
+    },
+    "kit/tree_autumn_sapling": {
+      "frame": { "x": 1058, "y": 2, "w": 169, "h": 260 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 169, "h": 260 },
+      "sourceSize": { "w": 169, "h": 260 }
+    },
+    "kit/autumn_bush": {
+      "frame": { "x": 1229, "y": 2, "w": 178, "h": 169 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 178, "h": 169 },
+      "sourceSize": { "w": 178, "h": 169 }
+    },
+    "kit/autumn_leaves": {
+      "frame": { "x": 1409, "y": 2, "w": 204, "h": 147 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 204, "h": 147 },
+      "sourceSize": { "w": 204, "h": 147 }
+    },
+    "kit/autumn_mushrooms": {
+      "frame": { "x": 1615, "y": 2, "w": 166, "h": 141 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 166, "h": 141 },
+      "sourceSize": { "w": 166, "h": 141 }
+    },
+    "kit/autumn_log": {
+      "frame": { "x": 1783, "y": 2, "w": 211, "h": 161 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 211, "h": 161 },
+      "sourceSize": { "w": 211, "h": 161 }
+    },
+    "kit/autumn_stump": {
+      "frame": { "x": 2, "y": 380, "w": 190, "h": 146 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 190, "h": 146 },
+      "sourceSize": { "w": 190, "h": 146 }
+    },
+    "kit/autumn_pumpkins": {
+      "frame": { "x": 194, "y": 380, "w": 204, "h": 149 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 204, "h": 149 },
+      "sourceSize": { "w": 204, "h": 149 }
+    },
+    "kit/autumn_basket": {
+      "frame": { "x": 400, "y": 380, "w": 162, "h": 169 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 162, "h": 169 },
+      "sourceSize": { "w": 162, "h": 169 }
+    },
+    "kit/autumn_fence": {
+      "frame": { "x": 564, "y": 380, "w": 202, "h": 166 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 202, "h": 166 },
+      "sourceSize": { "w": 202, "h": 166 }
+    },
+    "kit/autumn_stones": {
+      "frame": { "x": 768, "y": 380, "w": 189, "h": 135 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 189, "h": 135 },
+      "sourceSize": { "w": 189, "h": 135 }
+    },
+    "kit/autumn_grass": {
+      "frame": { "x": 959, "y": 380, "w": 175, "h": 193 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 175, "h": 193 },
+      "sourceSize": { "w": 175, "h": 193 }
+    },
+    "kit/autumn_fern": {
+      "frame": { "x": 1136, "y": 380, "w": 186, "h": 177 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 186, "h": 177 },
+      "sourceSize": { "w": 186, "h": 177 }
+    },
+    "kit/autumn_ground": {
+      "frame": { "x": 2, "y": 575, "w": 1024, "h": 1024 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 1024, "h": 1024 },
+      "sourceSize": { "w": 1024, "h": 1024 }
+    },
+    "kit/autumn_road": {
+      "frame": { "x": 2, "y": 1601, "w": 1024, "h": 222 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 1024, "h": 222 },
+      "sourceSize": { "w": 1024, "h": 222 }
+    }
+  },
+  "meta": {
+    "app": "leafguard",
+    "image": "kit_autumn.png",
+    "format": "RGBA8888",
+    "size": { "w": 1996, "h": 1825 },
+    "scale": "1"
+  }
+}

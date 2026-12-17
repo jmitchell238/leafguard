@@ -1,0 +1,137 @@
+{
+  "frames": {
+    "kit/tree_snow_fir": {
+      "frame": { "x": 2, "y": 2, "w": 265, "h": 336 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 265, "h": 336 },
+      "sourceSize": { "w": 265, "h": 336 }
+    },
+    "kit/tree_snow_fir_small": {
+      "frame": { "x": 269, "y": 2, "w": 169, "h": 255 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 169, "h": 255 },
+      "sourceSize": { "w": 169, "h": 255 }
+    },
+    "kit/tree_snow_birch": {
+      "frame": { "x": 440, "y": 2, "w": 234, "h": 329 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 234, "h": 329 },
+      "sourceSize": { "w": 234, "h": 329 }
+    },
+    "kit/snow_bush": {
+      "frame": { "x": 676, "y": 2, "w": 182, "h": 176 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 182, "h": 176 },
+      "sourceSize": { "w": 182, "h": 176 }
+    },
+    "kit/snow_snowman": {
+      "frame": { "x": 860, "y": 2, "w": 151, "h": 192 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 151, "h": 192 },
+      "sourceSize": { "w": 151, "h": 192 }
+    },
+    "kit/snow_rock": {
+      "frame": { "x": 1013, "y": 2, "w": 196, "h": 146 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 196, "h": 146 },
+      "sourceSize": { "w": 196, "h": 146 }
+    },
+    "kit/snow_balls": {
+      "frame": { "x": 1211, "y": 2, "w": 177, "h": 130 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 177, "h": 130 },
+      "sourceSize": { "w": 177, "h": 130 }
+    },
+    "kit/snow_pond": {
+      "frame": { "x": 1390, "y": 2, "w": 320, "h": 209 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 209 },
+      "sourceSize": { "w": 320, "h": 209 }
+    },
+    "kit/snow_stump": {
+      "frame": { "x": 1712, "y": 2, "w": 192, "h": 146 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 192, "h": 146 },
+      "sourceSize": { "w": 192, "h": 146 }
+    },
+    "kit/snow_sled": {
+      "frame": { "x": 2, "y": 340, "w": 188, "h": 132 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 188, "h": 132 },
+      "sourceSize": { "w": 188, "h": 132 }
+    },
+    "kit/snow_fence": {
+      "frame": { "x": 192, "y": 340, "w": 191, "h": 143 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 191, "h": 143 },
+      "sourceSize": { "w": 191, "h": 143 }
+    },
+    "kit/snow_cabin": {
+      "frame": { "x": 385, "y": 340, "w": 285, "h": 255 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 285, "h": 255 },
+      "sourceSize": { "w": 285, "h": 255 }
+    },
+    "kit/snow_holly": {
+      "frame": { "x": 672, "y": 340, "w": 176, "h": 178 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 176, "h": 178 },
+      "sourceSize": { "w": 176, "h": 178 }
+    },
+    "kit/snow_firewood": {
+      "frame": { "x": 850, "y": 340, "w": 198, "h": 148 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 198, "h": 148 },
+      "sourceSize": { "w": 198, "h": 148 }
+    },
+    "kit/snow_cones": {
+      "frame": { "x": 1050, "y": 340, "w": 172, "h": 141 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 172, "h": 141 },
+      "sourceSize": { "w": 172, "h": 141 }
+    },
+    "kit/snow_sign": {
+      "frame": { "x": 1224, "y": 340, "w": 137, "h": 194 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 137, "h": 194 },
+      "sourceSize": { "w": 137, "h": 194 }
+    },
+    "kit/snow_ground": {
+      "frame": { "x": 2, "y": 597, "w": 1024, "h": 1024 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 1024, "h": 1024 },
+      "sourceSize": { "w": 1024, "h": 1024 }
+    },
+    "kit/snow_road": {
+      "frame": { "x": 2, "y": 1623, "w": 1024, "h": 232 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 1024, "h": 232 },
+      "sourceSize": { "w": 1024, "h": 232 }
+    }
+  },
+  "meta": {
+    "app": "leafguard",
+    "image": "kit_snow.png",
+    "format": "RGBA8888",
+    "size": { "w": 1906, "h": 1857 },
+    "scale": "1"
+  }
+}

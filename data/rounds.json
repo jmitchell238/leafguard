@@ -183,7 +183,9 @@
         "start": 25.85,
         "end": 29.35
       }
-    ]
+    ],
+    "boss": "big_berry",
+    "hint": "Big Berry is coming! Pop the little berries too."
   },
   {
     "round": 11,
@@ -379,7 +381,9 @@
         "start": 14,
         "end": 22.8
       }
-    ]
+    ],
+    "boss": "pumpkin_pudding",
+    "hint": "Pumpkin Pudding hides in leaves. Wait for it to pop out!"
   },
   {
     "round": 21,
@@ -602,7 +606,9 @@
         "start": 20.5,
         "end": 34.5
       }
-    ]
+    ],
+    "boss": "grape_gulper",
+    "hint": "Grape Gulper hops! Put friends along the whole path."
   },
   {
     "round": 31,
@@ -825,6 +831,7 @@
         "end": 63.5
       }
     ],
-    "hint": "A Jelly Blimp! It is big and slow. Honey and Blimp Buster help."
+    "boss": "king_jelly",
+    "hint": "King Jelly wears a snowy helmet. Pop it, then beat the King!"
   }
 ]

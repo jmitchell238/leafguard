@@ -22,8 +22,8 @@ test('victory is emitted once, and only after the last round', () => {
   expect(early.phase).toBe('idle');
   expect(early.events.some((event) => event.type === 'victory')).toBe(false);
 
-  const last = worldWith([{ round: 40, groups: [] }]);
-  last.round = 40;
+  const last = worldWith([{ round: 10, groups: [] }]);
+  last.round = 10;
   expect(last.dispatch({ type: 'startRound' }).ok).toBe(true);
   last.tick(STEP);
   last.tick(STEP);

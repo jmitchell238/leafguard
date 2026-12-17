@@ -34,7 +34,7 @@ export function predict(world: World, index: number, fromX: number, fromY: numbe
   const speed = enemySpeed(world, index);
   for (let n = 0; n < 3; n++) {
     const time = Math.hypot(aimX - fromX, aimY - fromY) / projectileSpeed;
-    const future = world.path.pointAt(pool.distance[index]! + speed * time);
+    const future = (world.paths[pool.pathIndex[index]!] ?? world.path).pointAt(pool.distance[index]! + speed * time);
     aimX = future[0];
     aimY = future[1];
   }
@@ -117,7 +117,7 @@ function hasTarget(world: World, x: number, y: number, attack: AttackDef): boole
   world.hash.queryCircle(x, y, attack.range + 60, scratch);
   for (const index of scratch) {
     const pool = world.enemies;
-    if (pool.alive[index] !== 1) continue;
+    if (pool.alive[index] !== 1 || pool.hidden[index] === 1) continue;
     const def = world.enemyList[pool.type[index]!]!;
     const sneaky = (pool.mods[index]! & MOD_SNEAKY) !== 0;
     if (sneaky && !attack.seesSneaky) continue;
@@ -161,7 +161,7 @@ export function firePulse(world: World, attack: AttackDef, x: number, y: number,
   const near: { index: number; distance: number }[] = [];
   for (const index of scratch) {
     const pool = world.enemies;
-    if (pool.alive[index] !== 1) continue;
+    if (pool.alive[index] !== 1 || pool.hidden[index] === 1) continue;
     const def = world.enemyList[pool.type[index]!]!;
     const sneaky = (pool.mods[index]! & MOD_SNEAKY) !== 0;
     if (sneaky && !attack.seesSneaky) continue;

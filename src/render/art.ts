@@ -26,6 +26,11 @@ export function gloopFrame(enemyId: string, anim: string, n: number): string {
   return `gloop/${enemyId}/${anim}_${frame(n)}`;
 }
 
+/** The painted boss, one picture each: boss/<enemy id> in the gloops atlas. */
+export function bossFrame(enemyId: string): string {
+  return `boss/${enemyId}`;
+}
+
 export function gloopModFrame(name: string): string {
   return `gloop/mod/${name}`;
 }
@@ -87,7 +92,62 @@ export type KitName =
   | 'tree_birch'
   | 'tree_apple'
   | 'tree_maple'
-  | 'sapling';
+  | 'sapling'
+  // Autumn Woods kit (kit_autumn.png)
+  | 'tree_autumn_maple'
+  | 'tree_autumn_oak'
+  | 'tree_autumn_birch'
+  | 'tree_autumn_pine'
+  | 'tree_autumn_sapling'
+  | 'autumn_bush'
+  | 'autumn_leaves'
+  | 'autumn_mushrooms'
+  | 'autumn_log'
+  | 'autumn_stump'
+  | 'autumn_pumpkins'
+  | 'autumn_basket'
+  | 'autumn_fence'
+  | 'autumn_stones'
+  | 'autumn_grass'
+  | 'autumn_fern'
+  | 'autumn_ground'
+  | 'autumn_road'
+  // Lily Pond kit (kit_pond.png)
+  | 'pond_big'
+  | 'pond_small'
+  | 'tree_pond_willow'
+  | 'tree_pond_round'
+  | 'pond_cattails'
+  | 'pond_lily_flower'
+  | 'pond_lilies'
+  | 'pond_jetty'
+  | 'pond_bridge'
+  | 'pond_rock'
+  | 'pond_stones'
+  | 'pond_irises'
+  | 'pond_daisies'
+  | 'pond_bush'
+  | 'pond_log'
+  | 'pond_grass'
+  // Snowy Hill kit (kit_snow.png)
+  | 'tree_snow_fir'
+  | 'tree_snow_fir_small'
+  | 'tree_snow_birch'
+  | 'snow_bush'
+  | 'snow_snowman'
+  | 'snow_rock'
+  | 'snow_balls'
+  | 'snow_pond'
+  | 'snow_stump'
+  | 'snow_sled'
+  | 'snow_fence'
+  | 'snow_cabin'
+  | 'snow_holly'
+  | 'snow_firewood'
+  | 'snow_cones'
+  | 'snow_sign'
+  | 'snow_ground'
+  | 'snow_road';
 
 export function kitFrame(name: KitName): string {
   return `kit/${name}`;

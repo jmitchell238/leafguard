@@ -6,8 +6,9 @@ import { SpatialHash } from './spatialHash';
 import { mulberry32 } from './rng';
 import { finishRound } from './systems/round';
 import { moveEnemies } from './systems/move';
+import { stepBosses } from './systems/boss';
 import { regrowEnemies } from './systems/regrow';
-import { liveGroups, spawnDue, type LiveGroup } from './systems/spawn';
+import { bossArrival, liveGroups, spawnDue, type LiveGroup } from './systems/spawn';
 import { fireArc, firePulse, fireRing, fireStraight } from './systems/attack';
 import { placeTower, sellTower, upgradeTower } from './systems/commands';
 import { stepProjectiles } from './systems/projectile';
@@ -44,7 +45,9 @@ export class World {
   readonly projectiles = new ProjectilePool();
   readonly hash = new SpatialHash();
   readonly rng: () => number;
+  /** The first road. Maps with a fork or two entrances list more in paths; gloops take them in turn. */
   readonly path: BakedPath;
+  readonly paths: BakedPath[];
   readonly map: MapDef;
   readonly towersById: ReadonlyMap<string, TowerDef>;
   nextTowerUid = 1;
@@ -56,9 +59,15 @@ export class World {
   readonly priceMult: number;
   readonly difficultyId: DifficultyDef['id'];
   readonly source: WorldData;
+  /** First and last real round numbers of this map's level. */
+  readonly firstRound: number;
   readonly lastRound: number;
   autosave!: Autosave;
   groups: LiveGroup[] = [];
+  /** This round's boss, until it walks in (null when there is none or it has arrived). */
+  bossPending: string | null = null;
+  /** Seconds into the round when the pending boss arrives. */
+  bossAt = Infinity;
   roundStartedAt = 0;
 
   private readonly rounds: RoundDef[];
@@ -70,7 +79,8 @@ export class World {
     if (!difficulty) throw new Error(`data/difficulties.json: ${difficultyId}: unknown difficulty`);
     const track = map.paths[0];
     if (!track) throw new Error(`data/maps/${map.id}.json: ${map.id}: map has no path`);
-    this.path = bake(track.points, track.tension);
+    this.paths = map.paths.map((entry) => bake(entry.points, entry.tension));
+    this.path = this.paths[0] ?? bake(track.points, track.tension);
     this.map = map;
     this.towersById = new Map(data.towers.map((tower) => [tower.id, tower]));
     this.rounds = data.rounds;
@@ -82,10 +92,13 @@ export class World {
     this.priceMult = difficulty.priceMult;
     this.difficultyId = difficulty.id;
     this.source = data;
-    this.lastRound = difficulty.lastRound;
-    this.round = difficulty.firstRound;
+    // A map is a level: it plays its own range of rounds and starts with its own seeds.
+    this.firstRound = map.level.firstRound;
+    this.lastRound = map.level.lastRound;
+    this.round = map.level.firstRound;
     this.hearts = options.hearts ?? difficulty.lives;
-    this.seeds = options.seeds ?? difficulty.startSeeds;
+    const start = map.level.startSeeds;
+    this.seeds = options.seeds ?? (typeof start === 'number' ? start : start[difficulty.id]);
     this.rng = mulberry32(options.seed ?? 1);
     this.autosave = toAutosave(this);
   }
@@ -114,6 +127,7 @@ export class World {
 
   tick(dt: number): void {
     spawnDue(this);
+    stepBosses(this, dt);
     moveEnemies(this, dt);
     regrowEnemies(this, dt);
     this.hash.rebuild(this.enemies);
@@ -133,6 +147,8 @@ export class World {
     this.phase = 'running';
     this.roundStartedAt = this.time;
     this.groups = liveGroups(round.groups);
+    this.bossPending = round.boss ?? null;
+    this.bossAt = bossArrival(round.groups, round.boss, this);
     this.autosave = toAutosave(this);
     this.events.push({ type: 'roundStarted', round: this.round });
     return { ok: true };
@@ -149,6 +165,8 @@ export class World {
     this.towers = restored.towers;
     this.nextTowerUid = restored.nextTowerUid;
     this.groups = [];
+    this.bossPending = null;
+    this.bossAt = Infinity;
     this.time = 0;
     this.roundStartedAt = 0;
     this.autosave = restored.autosave;

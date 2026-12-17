@@ -4,7 +4,9 @@ import type { ViewContext } from '../view/viewport';
 import { goTitle, startRun } from '../flow';
 import { contentOf, labeledHeight, labeledRound, slice, woodText } from '../ui/menu';
 import { cellCenters, opticalY, stackTops } from '../ui/place';
+import { loadGameData } from '../../data/load';
 import { starCount } from '../../platform/hub';
+import { nextMapId } from '../../save/migrate';
 import type { SaveData } from '../../save/types';
 import type { World } from '../../sim/world';
 
@@ -68,9 +70,18 @@ export class VictoryScene extends Phaser.Scene {
       });
     }
 
-    const [againX, homeX] = cellCenters(2, cardX + area.x, area.w);
+    // A map with another map after it offers Next too; the last map has only Again and Home.
+    const next = world ? nextMapId(loadGameData(), world.map.id) : undefined;
+    const spots = cellCenters(next ? 3 : 2, cardX + area.x, area.w);
+    const [againX, homeX] = next ? [spots[0], spots[2]] : spots;
     labeledRound(this, againX!, rowTop!, buttons, 'play', 'Again', () => this.again(), false);
+    if (next) labeledRound(this, spots[1]!, rowTop!, buttons, 'arrowRight', 'Next', () => this.goNext(next), false);
     labeledRound(this, homeX!, rowTop!, buttons, 'home', 'Home', () => goTitle(this), false);
+  }
+
+  private goNext(mapId: string): void {
+    const world = this.registry.get('world') as World | undefined;
+    startRun(this, { mapId, difficultyId: world?.difficultyId ?? 'easy', autosave: null });
   }
 
   private again(): void {

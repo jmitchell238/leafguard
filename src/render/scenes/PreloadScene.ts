@@ -1,13 +1,14 @@
 import Phaser from 'phaser';
 import { loadGameData } from '../../data/load';
 import { gameSave } from '../../save/device';
+import { fitSaveToLevels } from '../../save/migrate';
 import { defaultSave, type SaveData } from '../../save/types';
 import { generatePlaceholders } from '../placeholders';
 import { bindView } from '../view/viewport';
 import { GLYPHS, HAND_KEY, HUD_ART, glyphKey } from '../ui/icons';
 
 /** Packed pictures. Each frame is copied onto its own key so the views can keep asking art.ts for a key. */
-const ATLASES = ['friends', 'gloops', 'fx', 'scenery', 'kit'] as const;
+const ATLASES = ['friends', 'gloops', 'fx', 'scenery', 'kit', 'kit_autumn', 'kit_pond', 'kit_snow'] as const;
 
 /** Loads the painted pictures, fills any missing keys, then opens the meadow. */
 export class PreloadScene extends Phaser.Scene {
@@ -45,6 +46,9 @@ export class PreloadScene extends Phaser.Scene {
     this.load.image('ui/btn_normal', `${base}assets/ui/btn_normal.png`);
     this.load.image('ui/btn_back', `${base}assets/ui/btn_back.png`);
     this.load.image('ui/btn_meadow', `${base}assets/ui/btn_meadow.png`);
+    for (const map of loadGameData().maps) {
+      this.load.image(`ui/map_${map.id}`, `${base}assets/ui/map_${map.id}.jpg`);
+    }
     this.load.image('ui/star_on', `${base}assets/ui/star_on.png`);
     this.load.image('ui/star_off', `${base}assets/ui/star_off.png`);
     this.load.image(HAND_KEY, `${base}assets/ui/icons/hand_point.png`);
@@ -84,7 +88,7 @@ export class PreloadScene extends Phaser.Scene {
 
   private async readSave(): Promise<SaveData> {
     try {
-      return await (await gameSave()).load();
+      return fitSaveToLevels(await (await gameSave()).load(), loadGameData());
     } catch {
       return defaultSave();
     }

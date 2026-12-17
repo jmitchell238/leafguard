@@ -35,7 +35,7 @@ export class DifficultyScene extends Phaser.Scene {
       this.scene.start('Game');
     });
     const save = this.registry.get('save') as SaveData | undefined;
-    const flags = save?.stars.meadow;
+    const flags = save?.stars[(this.registry.get('mapId') as string | undefined) ?? 'meadow'];
     const earned = id === 'easy' ? Boolean(flags?.easy) : Boolean(flags?.normal);
     // Hearts plate and star sit under the sign, so nothing covers the treehouse.
     const px = x - 70;
