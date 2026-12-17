@@ -16,6 +16,7 @@ import {
   BOARD_TAP,
   CONFIRM_SIZE,
   HEARTS_BOX,
+  MOVE_BOX,
   ROUND_BOX,
   hudLayout,
   shopCardBox,
@@ -99,6 +100,11 @@ export class HudScene extends Phaser.Scene {
   private playRoot!: Phaser.GameObjects.Container;
   private pauseRoot!: Phaser.GameObjects.Container;
   private backRoot!: Phaser.GameObjects.Container;
+  private moveRoot!: Phaser.GameObjects.Container;
+  /** The friend being carried to a new spot (0 = none), and the pointer press that started it. */
+  private movingUid = 0;
+  private moveDownTime = -1;
+  private springing = false;
   private hintPlate!: Phaser.GameObjects.NineSlice;
   private hintText!: Phaser.GameObjects.Text;
   private help: HelpHand | null = null;
@@ -155,6 +161,7 @@ export class HudScene extends Phaser.Scene {
     this.panel = new UpgradePanel(this, this.lay);
     this.strip.add(this.panel.root);
     this.strip.add(this.backRoot);
+    this.strip.add(this.moveRoot);
     this.help = null;
     if (this.helpStep && this.helpStep !== 'done') {
       this.help = new HelpHand(this, this.helpStep, () => markTutorialDone(this.registry), this.lay);
@@ -374,22 +381,40 @@ export class HudScene extends Phaser.Scene {
   }
 
   private drawBack(): void {
+    // Back is just the leaf disc (no word), so Back and Move fit side by side on one row.
     const plate = slice(this, 'plank', 2, 2, BACK_BOX.w - 4, BACK_BOX.h - 4);
     const body = contentOf('plank', BACK_BOX.w - 4, BACK_BOX.h - 4);
     const c = centerOf(body);
-    const cy = 2 + c.y;
-    const label = this.add.text(0, cy + opticalY(40), 'Back', woodText(40)).setOrigin(0, 0.5);
     const disc = 76;
-    const [discX, labelX] = centerGroup([disc, label.width], 14, 2 + c.x);
-    const leaf = this.add.image(discX! + disc / 2, cy, 'ui/btn_back').setDisplaySize(disc, disc).setFlipX(true);
-    label.setX(labelX!);
+    const leaf = this.add.image(2 + c.x, 2 + c.y, 'ui/btn_back').setDisplaySize(disc, disc).setFlipX(true);
     const hit = this.add.rectangle(BACK_BOX.w / 2, BACK_BOX.h / 2, BACK_BOX.w, BACK_BOX.h, 0xffffff, 0.001);
     hit.setInteractive({ useHandCursor: false });
     hit.on('pointerdown', () => {
       this.registry.set('rangeUid', 0);
     });
-    this.backRoot = this.add.container(this.lay.back.x, this.lay.back.y, [plate, leaf, label, hit]).setScale(this.lay.back.s);
+    this.backRoot = this.add.container(this.lay.back.x, this.lay.back.y, [plate, leaf, hit]).setScale(this.lay.back.s);
     this.backRoot.setVisible(false);
+    this.drawMove();
+  }
+
+  /** The Move button: four small arrows pointing out from the middle of a plank. */
+  private drawMove(): void {
+    const plate = slice(this, 'plank', 2, 2, MOVE_BOX.w - 4, MOVE_BOX.h - 4);
+    const c = centerOf(contentOf('plank', MOVE_BOX.w - 4, MOVE_BOX.h - 4));
+    const cx = 2 + c.x;
+    const cy = 2 + c.y;
+    const arrows = [0, 90, 180, 270].map((deg) => {
+      const rad = (deg * Math.PI) / 180;
+      return this.add
+        .image(cx + Math.cos(rad) * 22, cy + Math.sin(rad) * 22, glyphKey('arrowRight'))
+        .setDisplaySize(44, 44)
+        .setAngle(deg);
+    });
+    const hit = this.add.rectangle(MOVE_BOX.w / 2, MOVE_BOX.h / 2, MOVE_BOX.w, MOVE_BOX.h, 0xffffff, 0.001);
+    hit.setInteractive({ useHandCursor: false });
+    hit.on('pointerdown', (pointer: Phaser.Input.Pointer) => this.beginMove(pointer));
+    this.moveRoot = this.add.container(this.lay.move.x, this.lay.move.y, [plate, ...arrows, hit]).setScale(this.lay.move.s);
+    this.moveRoot.setVisible(false);
   }
 
   private drawCards(): void {
@@ -448,6 +473,7 @@ export class HudScene extends Phaser.Scene {
 
   private pressCard(id: string, pointer: Phaser.Input.Pointer): void {
     if (this.blocked()) return;
+    if (this.movingUid !== 0) this.endMove();
     const price = this.priceOf(id);
     if (this.world.seeds < price) {
       const card = this.cards.find((entry) => entry.id === id);
@@ -458,6 +484,10 @@ export class HudScene extends Phaser.Scene {
   }
 
   private onMove(pointer: Phaser.Input.Pointer): void {
+    if (this.movingUid !== 0) {
+      this.followPointer(pointer);
+      return;
+    }
     if (!this.pressed || !pointer.isDown) return;
     const dx = pointer.worldX - this.pressed.x;
     const dy = pointer.worldY - this.pressed.y;
@@ -468,6 +498,10 @@ export class HudScene extends Phaser.Scene {
   }
 
   private onUp(pointer: Phaser.Input.Pointer): void {
+    if (this.movingUid !== 0) {
+      if (this.ghostPoint?.dragging) this.dropMove(pointer);
+      return;
+    }
     if (this.ghostPoint?.dragging) {
       this.ghostPoint = { x: pointer.worldX, y: pointer.worldY, dragging: true };
       if (this.placement() === 'drag') this.confirmGhost();
@@ -486,6 +520,10 @@ export class HudScene extends Phaser.Scene {
 
   private onBoard(pointer: Phaser.Input.Pointer): void {
     if (this.blocked() || this.pressed) return;
+    if (this.movingUid !== 0) {
+      this.pressMove(pointer);
+      return;
+    }
     if (pointer.worldX >= BOARD_TAP.right || pointer.worldY < BOARD_TAP.top) return;
     if (this.overMark(pointer.worldX, pointer.worldY)) return;
     if (this.help?.overSkip(pointer.worldX, pointer.worldY)) return;
@@ -499,6 +537,10 @@ export class HudScene extends Phaser.Scene {
   }
 
   private confirmGhost(): void {
+    if (this.movingUid !== 0) {
+      this.dropMove(null);
+      return;
+    }
     if (!this.pickedId || !this.ghostPoint) return;
     if (!this.spotOk()) {
       if (!this.ghostPoint.dragging) return;
@@ -516,9 +558,105 @@ export class HudScene extends Phaser.Scene {
   }
 
   private clearPick(): void {
+    if (this.movingUid !== 0) {
+      this.endMove();
+      return;
+    }
     this.pickedId = null;
     this.ghostPoint = null;
     this.pressed = null;
+  }
+
+  /** Tap Move: the panel closes and the friend is lifted off its spot, ready to carry. */
+  private beginMove(pointer: Phaser.Input.Pointer): void {
+    if (this.blocked() || this.pickedId !== null || this.springing) return;
+    const uid = Number(this.registry.get('rangeUid') ?? 0);
+    const tower = this.world.towers.find((entry) => entry.uid === uid);
+    if (!tower) return;
+    this.movingUid = uid;
+    this.moveDownTime = pointer.downTime;
+    this.ghostPoint = { x: tower.x, y: tower.y, dragging: false };
+    this.registry.set('rangeUid', 0);
+    this.registry.set('movingUid', uid);
+  }
+
+  private overBoard(pointer: Phaser.Input.Pointer): boolean {
+    return pointer.worldX < BOARD_TAP.right && pointer.worldY >= BOARD_TAP.top;
+  }
+
+  /** The lifted friend follows a finger that is down, or a mouse pointer moving over the board. */
+  private followPointer(pointer: Phaser.Input.Pointer): void {
+    if (this.springing || !this.ghostPoint || !this.overBoard(pointer)) return;
+    if (!pointer.isDown && pointer.wasTouch) return;
+    if (pointer.isDown && pointer.downTime === this.moveDownTime) return; // still the press on the Move button
+    this.ghostPoint.x = pointer.worldX;
+    this.ghostPoint.y = pointer.worldY;
+  }
+
+  /** A press on the board grabs the lifted friend; a press out in the shop strip cancels the move. */
+  private pressMove(pointer: Phaser.Input.Pointer): void {
+    if (this.springing || pointer.downTime === this.moveDownTime) return;
+    if (this.overMark(pointer.worldX, pointer.worldY)) return;
+    if (!this.overBoard(pointer)) {
+      this.endMove();
+      return;
+    }
+    this.ghostPoint = { x: pointer.worldX, y: pointer.worldY, dragging: true };
+  }
+
+  /** Let go: a legal spot moves the friend, anywhere else sends it back to where it was. */
+  private dropMove(pointer: Phaser.Input.Pointer | null): void {
+    if (this.springing || !this.ghostPoint) return;
+    if (pointer) {
+      this.ghostPoint.x = pointer.worldX;
+      this.ghostPoint.y = pointer.worldY;
+    }
+    if (!this.moveSpotOk()) {
+      this.endMove();
+      return;
+    }
+    const uid = this.movingUid;
+    const result = this.world.dispatch({ type: 'moveFriend', towerUid: uid, x: this.ghostPoint.x, y: this.ghostPoint.y });
+    this.finishMove();
+    if (result.ok) this.registry.set('rangeUid', uid);
+  }
+
+  /** Cancel: the friend springs back to its old spot, then the panel can open again. */
+  private endMove(): void {
+    const tower = this.world.towers.find((entry) => entry.uid === this.movingUid);
+    const ghost = this.ghostPoint;
+    if (!tower || !ghost || this.springing) {
+      this.finishMove();
+      return;
+    }
+    this.springing = true;
+    this.tweens.add({
+      targets: ghost,
+      x: tower.x,
+      y: tower.y,
+      duration: 180,
+      ease: 'Back.easeOut',
+      onComplete: () => {
+        const uid = this.movingUid;
+        this.finishMove();
+        this.registry.set('rangeUid', uid);
+      },
+    });
+  }
+
+  private finishMove(): void {
+    this.movingUid = 0;
+    this.moveDownTime = -1;
+    this.springing = false;
+    this.ghostPoint = null;
+    this.registry.set('movingUid', 0);
+  }
+
+  private moveSpotOk(): boolean {
+    const tower = this.world.towers.find((entry) => entry.uid === this.movingUid);
+    const def = tower ? this.world.towersById.get(tower.towerId) : undefined;
+    if (!tower || !def || !this.ghostPoint) return false;
+    return canPlace(this.world, def, this.ghostPoint.x, this.ghostPoint.y, tower.uid);
   }
 
   private onPlay(): void {
@@ -548,10 +686,12 @@ export class HudScene extends Phaser.Scene {
     const uid = Number(this.registry.get('rangeUid') ?? 0);
     const tower = this.world.towers.find((entry) => entry.uid === uid);
     if (uid !== 0 && !tower) this.registry.set('rangeUid', 0);
-    const open = Boolean(tower) && this.pickedId === null;
+    if (this.movingUid !== 0 && !this.world.towers.some((entry) => entry.uid === this.movingUid)) this.finishMove();
+    const open = Boolean(tower) && this.pickedId === null && this.movingUid === 0;
     for (const card of this.cards) card.root.setVisible(!open);
     this.panel.root.setVisible(open);
     this.backRoot.setVisible(open);
+    this.moveRoot.setVisible(open);
     if (open && tower) this.panel.sync(this.world, tower);
   }
 
@@ -595,24 +735,28 @@ export class HudScene extends Phaser.Scene {
   }
 
   private refreshGhost(): void {
-    const show = this.pickedId !== null && this.ghostPoint !== null;
-    const confirm = this.placement() === 'confirm';
+    const moving = this.movingUid !== 0;
+    const show = (this.pickedId !== null || moving) && this.ghostPoint !== null;
+    const confirm = moving || this.placement() === 'confirm';
+    const idle = !this.ghostPoint?.dragging && !this.springing;
     this.ghostImage.setVisible(show);
     this.ghostRange.clear();
-    this.checkRoot.setVisible(show && confirm && !this.ghostPoint?.dragging);
-    this.cancelRoot.setVisible(show && confirm && !this.ghostPoint?.dragging);
-    if (!show || !this.pickedId || !this.ghostPoint) return;
-    const tower = this.world.towersById.get(this.pickedId);
-    if (!tower) return;
-    const ok = this.spotOk();
-    this.ghostImage.setTexture(friendFrame(tower.id, 'base', 'idle', 0));
+    this.checkRoot.setVisible(show && confirm && idle);
+    this.cancelRoot.setVisible(show && confirm && idle);
+    if (!show || !this.ghostPoint) return;
+    const carried = moving ? this.world.towers.find((entry) => entry.uid === this.movingUid) : undefined;
+    const def = this.world.towersById.get(carried?.towerId ?? this.pickedId ?? '');
+    if (!def) return;
+    const ok = moving ? this.moveSpotOk() : this.spotOk();
+    const range = carried?.attack.range ?? def.baseAttack.range;
+    this.ghostImage.setTexture(friendFrame(def.id, 'base', 'idle', 0));
     this.ghostImage.setPosition(this.ghostPoint.x, this.ghostPoint.y);
     this.ghostImage.setDisplaySize(128, 128);
     this.ghostImage.setAlpha(0.75);
     this.ghostImage.setTint(ok ? 0xffffff : 0xff8a80);
     const blind = this.registry.get('colorBlindRange') === true;
     this.ghostRange.lineStyle(6, ok ? (blind ? 0x00bcd4 : 0x2e7d32) : (blind ? 0xff9800 : 0xc62828), 0.9);
-    this.ghostRange.strokeCircle(this.ghostPoint.x, this.ghostPoint.y, tower.baseAttack.range);
+    this.ghostRange.strokeCircle(this.ghostPoint.x, this.ghostPoint.y, range);
     const left = this.ghostPoint.x + 80 > 1240;
     const m = this.markSize;
     const x = left ? this.ghostPoint.x - 80 - m * 2 : this.ghostPoint.x + 80;
@@ -658,7 +802,7 @@ export class HudScene extends Phaser.Scene {
         pops += 1;
         if (pops <= 3) audioBus.play('pop');
       } else if (event.type === 'enemyLeaked') audioBus.play('leak');
-      else if (event.type === 'towerPlaced') audioBus.play('place');
+      else if (event.type === 'towerPlaced' || event.type === 'towerMoved') audioBus.play('place');
       else if (event.type === 'towerUpgraded') audioBus.play('upgrade');
       else if (event.type === 'victory') audioBus.play('win');
       else if (event.type === 'defeat') audioBus.play('lose');

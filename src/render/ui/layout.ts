@@ -15,7 +15,9 @@ export const ROUND_BOX: HudBox = { x: 1366, y: 10, w: 124, h: 90 };
 export const PAUSE_BOX: HudBox = { x: 1490, y: 0, w: 110, h: 110 };
 export const PLAY_BOX: HudBox = { x: 1380, y: 995, w: 200, h: 190 };
 export const CONFIRM_SIZE = 110;
-export const BACK_BOX: HudBox = { x: 1365, y: 125, w: 230, h: 110 };
+export const BACK_BOX: HudBox = { x: 1365, y: 125, w: 116, h: 110 };
+/** Sits right of Back on the same row: pick the selected friend up and put it somewhere else. */
+export const MOVE_BOX: HudBox = { x: 1485, y: 125, w: 110, h: 110 };
 export const PANEL_HEADER: HudBox = { x: 1365, y: 240, w: 230, h: 110 };
 export const TARGET_BOX: HudBox = { x: 1365, y: 355, w: 230, h: 110 };
 const SKIP_DESIGN = { x: 20, y: 215, w: 120, h: 120 };
@@ -41,6 +43,7 @@ export function interactiveBoxes(): HudBox[] {
     shopCardBox(4),
     { x: 0, y: 0, w: CONFIRM_SIZE, h: CONFIRM_SIZE },
     BACK_BOX,
+    MOVE_BOX,
     TARGET_BOX,
     SELL_BOX,
     upgradeBox(0),
@@ -69,6 +72,7 @@ export interface HudLayout {
   pause: HudSlot;
   play: HudSlot;
   back: HudSlot;
+  move: HudSlot;
   header: HudSlot;
   target: HudSlot;
   sell: HudSlot;
@@ -122,6 +126,7 @@ export function hudLayout(view: ViewRect, u = 1): HudLayout {
       pause: slot(PAUSE_BOX, dx, dy),
       play,
       back: slot(BACK_BOX, dx, dy),
+      move: slot(MOVE_BOX, dx, dy),
       header: slot(PANEL_HEADER, dx, dy),
       target: slot(TARGET_BOX, dx, dy),
       sell: slot(SELL_BOX, dx, dy),
@@ -146,7 +151,8 @@ export function hudLayout(view: ViewRect, u = 1): HudLayout {
     round: box(view.right - (110 + 124) * s, top + 10 * s, 124, 90),
     pause: box(view.right - 110 * s, top, 110, 110),
     play: box(view.right - 220 * s, view.bottom - (PLAY_RESERVE - 10) * s, 200, 190),
-    back: box(c0, y0, COL_W, 110),
+    back: box(c0, y0, 116, 110),
+    move: box(c0 + 120 * s, y0, 110, 110),
     header: box(c0, y0 + PANEL_ROW * s, COL_W, 110),
     target: box(c0, y0 + 2 * PANEL_ROW * s, COL_W, 110),
     sell: box(c0, y0 + 3 * PANEL_ROW * s, COL_W, 110),

@@ -146,6 +146,7 @@ export class ActorView {
   private syncFriends(world: World, rangeUid: number): void {
     const live = new Set<number>();
     this.range.clear();
+    const lifted = Number(this.scene.registry.get('movingUid') ?? 0);
     for (const tower of world.towers) {
       live.add(tower.uid);
       const def = world.towersById.get(tower.towerId);
@@ -154,6 +155,7 @@ export class ActorView {
       sprite.setPosition(tower.x, tower.y);
       const [sx, sy] = this.pulses.squashFor(tower.uid, world.time);
       sprite.setDisplaySize(size * sx, size * sy);
+      sprite.setAlpha(tower.uid === lifted ? 0.3 : 1); // a lifted friend leaves a faint mark where it will spring back to
       const dots = tower.tiers[0] + tower.tiers[1] + tower.tiers[2];
       if (tower.uid === rangeUid) {
         const blind = this.scene.registry.get('colorBlindRange') === true;

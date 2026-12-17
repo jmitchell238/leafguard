@@ -6,8 +6,11 @@ import type { CommandResult, TowerState } from '../types';
 import { canBuyUpgrade } from '../upgrades';
 import type { World } from '../world';
 
-/** True when the friend's footprint may sit at this spot. */
-export function canPlace(world: World, tower: TowerDef, x: number, y: number): boolean {
+/**
+ * True when the friend's footprint may sit at this spot.
+ * `ignoreUid` skips one placed friend, so a friend being moved does not block its own new spot.
+ */
+export function canPlace(world: World, tower: TowerDef, x: number, y: number, ignoreUid?: number): boolean {
   const area = world.map.playArea;
   const radius = tower.footprint;
   if (x - radius < area.x || y - radius < area.y) return false;
@@ -22,6 +25,7 @@ export function canPlace(world: World, tower: TowerDef, x: number, y: number): b
     for (const water of world.map.water) if (circleTouchesPolygon(x, y, radius, water)) return false;
   }
   for (const other of world.towers) {
+    if (other.uid === ignoreUid) continue;
     const otherDef = world.towersById.get(other.towerId);
     const reach = radius + (otherDef?.footprint ?? 0);
     const dx = x - other.x;
@@ -96,4 +100,17 @@ export function sellTower(world: World, towerUid: number): CommandResult {
   world.towers.splice(index, 1);
   world.events.push({ type: 'towerSold', towerUid, refund });
   return { ok: true };
+}
+
+/** Move a placed friend for free. It keeps its upgrades, targeting, pops and cooldowns. */
+export function moveFriend(world: World, towerUid: number, x: number, y: number): CommandResult {
+  const tower = findTower(world, towerUid);
+  if (!tower) return { ok: false, reason: 'unknown_tower' };
+  const def = world.towersById.get(tower.towerId);
+  if (!def) return { ok: false, reason: 'unknown_tower' };
+  if (!canPlace(world, def, x, y, towerUid)) return { ok: false, reason: 'bad_spot' };
+  tower.x = x;
+  tower.y = y;
+  world.events.push({ type: 'towerMoved', towerUid });
+  return { ok: true, towerUid };
 }

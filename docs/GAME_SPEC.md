@@ -100,7 +100,7 @@ The upgrade panel replaces the shop cards in the right strip. A Back button at t
       +--------------+
       | 3 / 10  [||] |   round counter + pause
       +--------------+
-      | [ Back       ] |   returns to the shop                   (110 tall)
+      | [Back] [Move] |   Back returns to the shop; Move lifts the friend (110 tall)
       | [face] Name  |   header: friend picture and name       (110 tall)
       | [ First  > ] |   targeting button, tap to cycle        (110 tall)
       | +----------+ |
@@ -129,7 +129,8 @@ The friend's range circle is drawn on the board while it is selected.
 | Pause button | 1490, 0, 110, 110 | gear or double-bar icon |
 | Shop card i (i = 0..4) | 1375, 130 + 162 * i, 210, 150 | picture and price. Greyed out if too expensive |
 | Upgrade panel | 1365, 125, 230, 830 | replaces the shop cards |
-| Back button | 1365, 125, 230, 110 | shown only while a friend is selected |
+| Back button | 1365, 125, 116, 110 | shown only while a friend is selected; a leaf arrow, no word |
+| Move button | 1485, 125, 110, 110 | next to Back; four arrows pointing out |
 | Panel header | 1365, 240, 230, 110 | |
 | Targeting button | 1365, 355, 230, 110 | |
 | Upgrade button j (j = 0..2) | 1365, 470 + 125 * j, 230, 120 | |
@@ -143,6 +144,7 @@ The friend's range circle is drawn on the board while it is selected.
   - *confirm*: tap a shop card, then tap the board. A see-through copy of the friend (the ghost) appears there with its range circle. A big green check and a big red X appear next to it (each 110 x 110). Tap the check to place, the X to cancel. The player can tap another spot to move the ghost first. The ghost and circle are red if the spot is not allowed, and the check is disabled.
   - *drag*: press a shop card and drag onto the board; lift the finger to place. If the spot is not allowed, nothing is bought.
 - **Select a friend**: tap a placed friend. Tap Back, or tap empty ground, to deselect. The shop cards come back.
+- **Move button**: tap it to pick the selected friend up and put it somewhere else. It is free and works any time, including during a round. The panel closes and the friend lifts: a see-through copy with its range circle follows the finger (or the mouse pointer), green if the spot is allowed and red if not, while a faint mark stays where the friend was. Press the board and drag, then let go on an allowed spot to put it down (the friend's own old spot does not block it, so it can land right next to where it was). A check and X also appear: the check puts it down at the copy's current spot, the X cancels. Letting go on a spot that is not allowed, tapping the X, or tapping out in the shop strip cancels, and the friend springs back to where it was. The friend keeps everything: upgrades, targeting, pops and cooldowns. The move is a `moveFriend` command, and saves store the new spot.
 - **Targeting button**: tap to cycle First, Last, Close, Strong, back to First. Each mode has an icon and a word.
 - **Upgrade button**: shows the next upgrade on that path (picture, name, price, three dots with filled dots for tiers owned). Tap to buy. Greyed if too expensive or if the crosspath rule forbids it (Section 8.2). A finished path shows "MAX".
 - **Sell button**: returns 70% of the seeds spent on that friend (Section 6). On Easy it sells at once. On Normal the player must hold it for 0.6 seconds.

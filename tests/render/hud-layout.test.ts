@@ -3,6 +3,7 @@ import { viewFor } from '../../src/render/view/viewport';
 import { expect, test } from 'vitest';
 import {
   BACK_BOX,
+  MOVE_BOX,
   PANEL_HEADER,
   PAUSE_BOX,
   PLAY_BOX,
@@ -33,6 +34,12 @@ test('the selected friend panel stacks Back above Play without overlap', () => {
   expect(SELL_BOX.y + SELL_BOX.h).toBeLessThanOrEqual(PLAY_BOX.y);
 });
 
+test('Back and Move share a row inside the strip and do not overlap', () => {
+  expect(BACK_BOX.x + BACK_BOX.w).toBeLessThanOrEqual(MOVE_BOX.x);
+  expect(MOVE_BOX.x + MOVE_BOX.w).toBeLessThanOrEqual(1600);
+  expect(MOVE_BOX.y).toBe(BACK_BOX.y);
+});
+
 test('shop cards sit in the right strip and do not overlap each other', () => {
   const cards = [0, 1, 2, 3, 4].map(shopCardBox);
   for (const card of cards) {
@@ -52,7 +59,7 @@ test('the round tag sits left of the pause button and inside the shop strip', ()
 });
 
 const slots = (l: ReturnType<typeof hudLayout>): HudSlot[] => [
-  l.round, l.pause, l.play, l.back, l.header, l.target, l.sell, ...l.cards, ...l.upgrades,
+  l.round, l.pause, l.play, l.back, l.move, l.header, l.target, l.sell, ...l.cards, ...l.upgrades,
 ];
 const apart = (a: HudSlot, b: HudSlot): boolean =>
   a.x + a.w <= b.x + 0.5 || b.x + b.w <= a.x + 0.5 || a.y + a.h <= b.y + 0.5 || b.y + b.h <= a.y + 0.5;
@@ -64,6 +71,7 @@ test('on a 4:3 screen the layout is exactly the original boxes', () => {
   expect(l.pause).toMatchObject(PAUSE_BOX);
   expect(l.play).toMatchObject(PLAY_BOX);
   expect(l.back).toMatchObject(BACK_BOX);
+  expect(l.move).toMatchObject(MOVE_BOX);
   expect(l.cards[3]).toMatchObject(shopCardBox(3));
   expect(l.upgrades[2]).toMatchObject(upgradeBox(2));
   expect(l.frame).toMatchObject({ x: 1346, y: -60, w: 300, h: 1320 });
@@ -105,7 +113,7 @@ test('a phone gets two columns of bigger buttons that fit and do not overlap', (
     }
     // Shop cards and the friend panel share the strip, so they are checked as two sets, each against Play and the top row.
     const shop = [...l.cards, l.pause, l.round, l.play];
-    const panel = [l.back, l.header, l.target, l.sell, ...l.upgrades, l.pause, l.round, l.play];
+    const panel = [l.back, l.move, l.header, l.target, l.sell, ...l.upgrades, l.pause, l.round, l.play];
     for (const set of [shop, panel]) {
       for (let i = 0; i < set.length; i++) for (let j = i + 1; j < set.length; j++) expect(apart(set[i]!, set[j]!)).toBe(true);
     }

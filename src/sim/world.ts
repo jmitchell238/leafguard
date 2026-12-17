@@ -10,7 +10,7 @@ import { stepBosses } from './systems/boss';
 import { regrowEnemies } from './systems/regrow';
 import { bossSchedule, liveGroups, spawnDue, type LiveGroup } from './systems/spawn';
 import { fireArc, firePulse, fireRing, fireStraight } from './systems/attack';
-import { placeTower, sellTower, upgradeTower } from './systems/commands';
+import { moveFriend, placeTower, sellTower, upgradeTower } from './systems/commands';
 import { stepProjectiles } from './systems/projectile';
 import { pickTarget } from './systems/target';
 import type { Command, CommandResult, Phase, SimEvent, TowerState } from './types';
@@ -114,6 +114,7 @@ export class World {
     if (cmd.type === 'placeTower') return placeTower(this, cmd.towerId, cmd.x, cmd.y);
     if (cmd.type === 'upgradeTower') return upgradeTower(this, cmd.towerUid, cmd.path);
     if (cmd.type === 'sellTower') return sellTower(this, cmd.towerUid);
+    if (cmd.type === 'moveFriend') return moveFriend(this, cmd.towerUid, cmd.x, cmd.y);
     if (cmd.type === 'setTargetMode') {
       const tower = this.towers.find((entry) => entry.uid === cmd.towerUid);
       if (!tower) return { ok: false, reason: 'unknown_tower' };

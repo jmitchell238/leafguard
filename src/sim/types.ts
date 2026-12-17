@@ -6,6 +6,7 @@ export type Command =
   | { type: 'placeTower'; towerId: string; x: number; y: number }
   | { type: 'upgradeTower'; towerUid: number; path: 0 | 1 | 2 }
   | { type: 'sellTower'; towerUid: number }
+  | { type: 'moveFriend'; towerUid: number; x: number; y: number }
   | { type: 'setTargetMode'; towerUid: number; mode: TargetMode }
   | { type: 'setSpeed'; speed: 0 | 1 | 2 | 3 } // 0 = paused
   | { type: 'setAutoStart'; on: boolean };
@@ -33,6 +34,7 @@ export type SimEvent =
   | { type: 'bossMove'; uid: number; enemyId: string; move: 'shed' | 'hide' | 'reveal' | 'hop' | 'phase' | 'shell' | 'unshell' | 'heal' | 'dash' | 'dashEnd'; x: number; y: number; toX: number; toY: number }
   | { type: 'towerPlaced'; towerUid: number }
   | { type: 'towerUpgraded'; towerUid: number; path: 0 | 1 | 2; tier: number }
+  | { type: 'towerMoved'; towerUid: number }
   | { type: 'towerSold'; towerUid: number; refund: number }
   | { type: 'towerFired'; towerUid: number; kind: string; targetX: number; targetY: number }
   | { type: 'projectileHit'; x: number; y: number; damageType: DamageType }
