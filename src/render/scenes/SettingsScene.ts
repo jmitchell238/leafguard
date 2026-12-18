@@ -80,6 +80,7 @@ export class SettingsScene extends Phaser.Scene {
     ];
     specs.forEach((spec, index) => this.addRow(spec, 34 + index * 112));
     this.addBack();
+    this.addInfo();
     this.redraw();
   }
 
@@ -134,6 +135,25 @@ export class SettingsScene extends Phaser.Scene {
     hit.setInteractive({ useHandCursor: false });
     root.add(hit);
     hit.on('pointerdown', () => this.scene.stop());
+  }
+
+  /** A small round "i" that opens About. */
+  private addInfo(): void {
+    const size = 120;
+    const root = this.add.container(1300, 1105);
+    const pen = this.add.graphics();
+    pen.fillStyle(0x1e88e5, 1);
+    pen.fillCircle(0, 0, size / 2);
+    pen.lineStyle(8, 0xffffff, 1);
+    pen.strokeCircle(0, 0, size / 2 - 4);
+    const mark = this.add.text(0, 0, 'i', { fontFamily: 'Georgia, serif', fontSize: '84px', fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5);
+    const hit = this.add.rectangle(0, 0, size, size, 0xffffff, 0.001);
+    hit.setInteractive({ useHandCursor: false });
+    root.add([pen, mark, hit]);
+    hit.on('pointerdown', () => {
+      audioBus.play('tap');
+      if (!this.scene.isActive('About')) this.scene.launch('About');
+    });
   }
 
   /** Apply a switch flip. The switch already played the tap sound. */

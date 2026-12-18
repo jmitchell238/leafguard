@@ -707,6 +707,10 @@ All buttons are at least 110 x 110 units. Words are short and always paired with
 ### 12.9 Settings screen (from the title and the pause overlay)
 See Section 13.
 
+### 12.9a About screen (from a small round "i" on the Settings screen)
+- Opens over Settings; the Back arrow returns to Settings. Scrollable (drag or wheel) panel of readable text with these sections: **About** (free to play, made for Arcade Hub by 238 Apps, version), **Copyright & License** (all rights reserved by 238 Apps; third-party parts keep their own licenses: Phaser MIT, Kenney UI icons CC0, and each runtime library), **Terms of Use** (as-is, for fun, no warranty), **Privacy** (no accounts, ads, purchases or tracking; progress saved only on this device), **Credits** (AI-generated painted art, Kenney icons, music and sounds generated in code, libraries with licenses).
+- The words and the library list live in `src/about/credits.ts`; a test checks the list against `package.json`. The same text is in the `LICENSE` file.
+
 ### 12.10 Parent screen (press and hold on the title screen)
 - **Reset progress** (hold for 3 seconds). Clears stars and autosave. Keeps settings.
 - **About**: version, credits (art, sound, and font licenses), "no ads, no purchases".

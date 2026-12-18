@@ -8,6 +8,7 @@ import { DifficultyScene } from './render/scenes/DifficultyScene';
 import { GameScene } from './render/scenes/GameScene';
 import { HudScene } from './render/scenes/HudScene';
 import { MapSelectScene } from './render/scenes/MapSelectScene';
+import { AboutScene } from './render/scenes/AboutScene';
 import { ParentScene } from './render/scenes/ParentScene';
 import { RotateScene } from './render/scenes/RotateScene';
 import { PauseScene } from './render/scenes/PauseScene';
@@ -34,6 +35,7 @@ const config: Phaser.Types.Core.GameConfig = {
     HudScene,
     PauseScene,
     SettingsScene,
+    AboutScene,
     VictoryScene,
     DefeatScene,
     ParentScene,
