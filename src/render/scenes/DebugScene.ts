@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { audioBus } from '../../audio/audio';
 import { debugNow, defaultDebug, setDebug, type DebugOption, type DebugSettings } from '../../save/debug';
 import { gameSave } from '../../save/device';
+import { giftReadyNow } from '../../save/dailyGift';
+import { today } from '../../platform/today';
 import { fullPowerups } from '../../save/powerups';
 import { defaultSave, type SaveData } from '../../save/types';
 import { inkText, woodText } from '../ui/menu';
@@ -75,12 +77,17 @@ export class DebugScene extends Phaser.Scene {
       this.draw?.();
     });
     const eraseLabel = this.action(COL_X[1]!, actionY, 'Erase save', () => this.erase());
-    const fillLabel = this.action(COL_X[0]!, actionY + 190, 'Fill backpack', () => {
+    const fillLabel = this.action(60, actionY + 190, 'Fill backpack', () => {
       this.fillBackpack();
       fillLabel.setText('Backpack full!');
       this.time.delayedCall(1500, () => fillLabel.setText('Fill backpack'));
-    });
-    this.action(COL_X[1]!, actionY + 190, 'Back', () => this.scene.start('Title'));
+    }, 480);
+    const giftLabel = this.action(580, actionY + 190, 'Gift ready now', () => {
+      this.giftReady();
+      giftLabel.setText('Gift ready!');
+      this.time.delayedCall(1500, () => giftLabel.setText('Gift ready now'));
+    }, 480);
+    this.action(1100, actionY + 190, 'Back', () => this.scene.start('Title'), 440);
 
     this.draw = (): void => {
       const settings = debugNow();
@@ -120,6 +127,14 @@ export class DebugScene extends Phaser.Scene {
     void gameSave().then((store) => store.save(next));
   }
 
+  /** Make the daily gift ready again today, keeping the streak going. */
+  private giftReady(): void {
+    const current = (this.registry.get('save') as SaveData | undefined) ?? defaultSave();
+    const next: SaveData = { ...current, gift: giftReadyNow(current.gift, today()) };
+    this.registry.set('save', next);
+    void gameSave().then((store) => store.save(next));
+  }
+
   /** Erase the progress (stars, bests, the resume point). The first tap arms it; the second does it. */
   private erase(): void {
     if (!this.armedErase) {
@@ -134,7 +149,7 @@ export class DebugScene extends Phaser.Scene {
     this.armedErase = false;
     const current = this.registry.get('save') as SaveData | undefined;
     const fresh = defaultSave();
-    const next: SaveData = current ? { ...fresh, settings: current.settings } : fresh;
+    const next: SaveData = current ? { ...fresh, settings: current.settings, gift: current.gift } : fresh;
     this.registry.set('save', next);
     void gameSave().then((store) => store.save(next));
     this.draw?.();

@@ -27,7 +27,6 @@ export class DifficultyScene extends Phaser.Scene {
     this.choice('easy', backdrop.signX, 260, 300 * f, 'ui/btn_easy', data.difficulties.find((entry) => entry.id === 'easy')?.lives ?? 200);
     this.choice('normal', backdrop.signX, 720, 200 * f, 'ui/btn_normal', data.difficulties.find((entry) => entry.id === 'normal')?.lives ?? 150);
     const back = pictureSign(this, view.left + 140, view.bottom - 160, 180, 'ui/btn_back', () => this.scene.start('Map'));
-    back.setFlipX(true);
   }
 
   private choice(id: 'easy' | 'normal', x: number, y: number, height: number, key: string, hearts: number): void {

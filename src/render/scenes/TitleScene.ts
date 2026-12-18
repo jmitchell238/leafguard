@@ -10,6 +10,10 @@ import { anyDebug, debugNow } from '../../save/debug';
 import { nextTap } from '../../save/debugTaps';
 import { goHub } from '../../platform/hub';
 import type { SaveData } from '../../save/types';
+import { claimGift, giftReady } from '../../save/dailyGift';
+import { gameSave } from '../../save/device';
+import { today } from '../../platform/today';
+import { bouncingGift, openGiftOverlay } from '../ui/GiftBox';
 
 /** The front door: a painted meadow, wooden signs, and the parent corner. */
 export class TitleScene extends Phaser.Scene {
@@ -42,6 +46,7 @@ export class TitleScene extends Phaser.Scene {
       this.scene.start('Map');
     });
     this.drawContinue(back.signX, 800, 200 * f);
+    this.drawGift(view, back.signX);
     pictureSign(this, view.left + 140, view.bottom - 160, 180, 'ui/btn_home', () => goHub());
     pictureSign(this, view.right - 140, view.bottom - 160, 180, 'ui/btn_settings', () => this.openSettings());
 
@@ -93,6 +98,25 @@ export class TitleScene extends Phaser.Scene {
     if (this.taps.count < 5) return;
     this.taps = { count: 0, at: 0 };
     this.scene.start('Debug');
+  }
+
+  /** The daily present, above PLAY (Home, Settings, the version tag and the parent corner are all elsewhere). */
+  private drawGift(view: ViewContext['view'], x: number): void {
+    const save = this.registry.get('save') as SaveData | undefined;
+    if (!save || !giftReady(save.gift, today())) return;
+    const y = view.top + 185;
+    bouncingGift(this, x, y, 200, () => this.claim(view, x, y));
+  }
+
+  private claim(view: ViewContext['view'], x: number, y: number): void {
+    const save = this.registry.get('save') as SaveData | undefined;
+    if (!save) return;
+    const claim = claimGift(save.gift, today(), save.powerups);
+    if (!claim) return;
+    const next: SaveData = { ...save, gift: claim.state, powerups: claim.backpack };
+    this.registry.set('save', next);
+    void gameSave().then((store) => store.save(next));
+    openGiftOverlay(this, view, claim, x, y, () => this.scene.restart());
   }
 
   private drawContinue(x: number, y: number, height: number): void {

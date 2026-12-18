@@ -13,7 +13,7 @@ from PIL import Image, ImageFilter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GEN = os.path.join(ROOT, 'art', 'gen')
 OUT = os.path.join(ROOT, 'public', 'assets', 'ui', 'powerups')
-NAMES = ['backpack', 'snail_shell', 'golden_acorn', 'seed_rain', 'heart_berry', 'leaf_storm']
+NAMES = ['backpack', 'snail_shell', 'golden_acorn', 'seed_rain', 'heart_berry', 'leaf_storm', 'gift']
 SIZE = 230
 
 

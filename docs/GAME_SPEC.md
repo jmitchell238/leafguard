@@ -703,6 +703,13 @@ All buttons are at least 110 x 110 units. Words are short and always paired with
 - Using one saves the new counts to the device (`powerups` in the save). Runs with debug switches on that change play do not save the counts. The debug menu has a Fill backpack button that sets all to 5.
 - In the sim it is the command `usePowerup { powerupId, towerUid? }`; the World holds `backpack` counts and emits `powerupUsed`.
 
+### 12.5b Daily gift
+- Once per calendar day (the device's local date, read in the render layer only and handed to pure code in `src/save/dailyGift.ts`) a painted present box bounces above the PLAY sign on the title screen. When today's gift is already taken there is no box.
+- Tap it: it pops open with confetti, a happy sound and the spoken words "A present!". The power-ups won are shown big, then fly into a backpack picture, and a row of 7 small boxes shows the streak (past days ticked, today's gold). Tap anywhere to close. Nothing to read.
+- Days and rewards are in `data/dailyGift.json`: day 1 Seed Rain, day 2 Heart Berry, day 3 Snail Shell and Seed Rain, day 4 Leaf Storm, day 5 Snail Shell, day 6 Heart Berry, day 7 Golden Acorn and Leaf Storm. Rewards go into the backpack, each capped at 5 (extra is lost).
+- Rules: ready when never claimed or when today is later than the last claim date. A claim the day after the last one advances the streak (after day 7 it wraps to day 1); a missed day, or a first claim, starts at day 1. One claim per date. A clock set back to a date before the last claim gives nothing until the date passes it, so changing the clock cannot farm gifts.
+- Saved as `gift { lastClaimDate, streakDay }` in the save; older saves load as not yet claimed (ready). The debug menu has "Gift ready now": it forgets today's claim but keeps the streak, so pressing it walks through the seven days.
+
 ### 12.6 Pause overlay (from the pause button)
 - **Resume** (big)
 - **Restart** (asks "Start over?" with a big check and X)
@@ -755,7 +762,7 @@ Not in the MVP: voice volume, language, hotkeys, account settings. Never add acc
 - Saved: settings, stars per map and difficulty, and one autosave (the state at the start of the current round: map, difficulty, round number, seeds, hearts, each friend with its position, upgrade tiers, targeting, and total seeds paid).
 - An autosave whose map is unknown, or whose round is outside that map's rounds (for example an old 40-round meadow save past round 10), is dropped when the game loads. Stars are kept.
 - A won map clears the autosave.
-- The save also holds the power-up backpack (`powerups`, a count per power-up id, 0 to 5). An older save without it loads with 1 of each.
+- The save also holds the power-up backpack (`powerups`, a count per power-up id, 0 to 5). An older save without it loads with 1 of each. The save also holds the daily gift (`gift`); an older save without it has no gift claimed yet.
 - Autosave is written when a round starts being waited on (the moment a round ends and the counter moves to N+1), and when the player changes settings.
 - The save has a `version` number. Loading an older version must run a migration or, if there is none, ignore the save safely. It must never crash on a bad save.
 

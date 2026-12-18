@@ -56,7 +56,7 @@ export class PreloadScene extends Phaser.Scene {
     this.load.image('ui/star_off', `${base}assets/ui/star_off.png`);
     this.load.image(HAND_KEY, `${base}assets/ui/icons/hand_point.png`);
     for (const name of GLYPHS) this.load.image(glyphKey(name), `${base}assets/ui/icons/icon_${name}.png`);
-    for (const id of ['backpack', ...powerupsData.items.map((item) => item.id)]) {
+    for (const id of ['backpack', 'gift', ...powerupsData.items.map((item) => item.id)]) {
       this.load.image(powerupKey(id), `${base}assets/ui/powerups/${id}.png`);
     }
     for (const art of Object.values(HUD_ART)) this.load.image(art.key, `${base}assets/ui/hud/${art.file}`);

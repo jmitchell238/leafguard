@@ -1,4 +1,5 @@
 import type { Autosave } from '../sim/snapshot';
+import { defaultGift, type GiftState } from './dailyGift';
 import { defaultPowerups, type Backpack } from './powerups';
 
 /** Saved choices from GAME_SPEC section 13. */
@@ -24,6 +25,8 @@ export interface SaveData {
   autosave: Autosave | null;
   /** Power-ups in the backpack, by id (max `cap` of each; data/powerups.json). */
   powerups: Backpack;
+  /** The daily gift: last claim date and streak day. */
+  gift: GiftState;
 }
 
 export function defaultSettings(): Settings {
@@ -48,5 +51,6 @@ export function defaultSave(): SaveData {
     tutorialDone: false,
     autosave: null,
     powerups: defaultPowerups(),
+    gift: defaultGift(),
   };
 }

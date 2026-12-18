@@ -39,7 +39,6 @@ export class MapSelectScene extends Phaser.Scene {
     });
 
     const back = pictureSign(this, view.left + 140, view.bottom - 160, 180, 'ui/btn_back', () => this.scene.start('Title'));
-    back.setFlipX(true);
   }
 
   private drawCard(map: MapDef, cx: number, cy: number, w: number, h: number, unlocked: boolean, earned: number): void {

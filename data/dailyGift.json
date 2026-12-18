@@ -1,0 +1,11 @@
+{
+  "days": [
+    { "rewards": [{ "id": "seed_rain", "count": 1 }] },
+    { "rewards": [{ "id": "heart_berry", "count": 1 }] },
+    { "rewards": [{ "id": "snail_shell", "count": 1 }, { "id": "seed_rain", "count": 1 }] },
+    { "rewards": [{ "id": "leaf_storm", "count": 1 }] },
+    { "rewards": [{ "id": "snail_shell", "count": 1 }] },
+    { "rewards": [{ "id": "heart_berry", "count": 1 }] },
+    { "rewards": [{ "id": "golden_acorn", "count": 1 }, { "id": "leaf_storm", "count": 1 }] }
+  ]
+}
