@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { audioBus } from '../../audio/audio';
 import { loadGameData } from '../../data/load';
 import type { MapDef } from '../../data/schema';
 import { unlockedMapIds } from '../../save/migrate';
@@ -20,6 +21,7 @@ export class MapSelectScene extends Phaser.Scene {
   }
 
   create(): void {
+    audioBus.setTrack('menu');
     this.cameras.main.setBackgroundColor('#f3d7a4');
     bindView(this, { rebuild: (ctx) => this.build(ctx) });
   }

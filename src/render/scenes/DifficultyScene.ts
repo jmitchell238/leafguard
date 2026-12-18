@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { audioBus } from '../../audio/audio';
 import { loadGameData } from '../../data/load';
 import { drawBackdrop } from '../ui/backdrop';
 import { pictureSign } from '../ui/menu';
@@ -13,6 +14,7 @@ export class DifficultyScene extends Phaser.Scene {
   }
 
   create(): void {
+    audioBus.setTrack('menu');
     this.cameras.main.setBackgroundColor('#f3d7a4');
     bindView(this, { rebuild: (ctx) => this.build(ctx) });
   }

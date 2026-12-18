@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { loadGameData } from '../../data/load';
+import { audioBus } from '../../audio/audio';
 import { gameSave } from '../../save/device';
 import { fitSaveToLevels } from '../../save/migrate';
 import { defaultSave, type SaveData } from '../../save/types';
@@ -65,6 +66,9 @@ export class PreloadScene extends Phaser.Scene {
     this.registry.set('settings', save.settings);
     this.registry.set('effectsScale', save.settings.effectsScale);
     this.registry.set('colorBlindRange', save.settings.colorBlindRange);
+    audioBus.setMusicVolume(save.settings.musicVolume);
+    audioBus.setEffectsVolume(save.settings.effectsVolume);
+    audioBus.setTrack('menu');
     this.scene.start('Title');
     // After the title opens, so the rotate card only ever holds scenes that stay.
     this.scene.launch('Rotate');

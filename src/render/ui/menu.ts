@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { audioBus } from '../../audio/audio';
 import { HUD_ART, glyphKey } from './icons';
 import type { Glyph, HudArt } from './icons';
 import { insetRect, opticalY } from './place';
@@ -18,7 +19,10 @@ export function pictureSign(
   const width = height * (frame.width / frame.height);
   image.setDisplaySize(Math.max(width, 110), Math.max(height, 110));
   image.setInteractive({ useHandCursor: false });
-  image.on('pointerdown', onPress);
+  image.on('pointerdown', () => {
+    audioBus.play('tap');
+    onPress();
+  });
   return image;
 }
 
@@ -39,7 +43,10 @@ export function menuButton(
   const hit = scene.add.rectangle(w / 2, h / 2, w, h, 0xffffff, 0.001);
   hit.setInteractive({ useHandCursor: false });
   root.add(hit);
-  hit.on('pointerdown', onPress);
+  hit.on('pointerdown', () => {
+    audioBus.play('tap');
+    onPress();
+  });
   return root;
 }
 
@@ -127,6 +134,7 @@ export function roundButton(
   const root = scene.add.container(x, y, [shade, disc, mark, hit]);
   hit.on('pointerdown', () => {
     root.setScale(0.94);
+    audioBus.play('tap');
     onPress();
   });
   hit.on('pointerup', () => root.setScale(1));

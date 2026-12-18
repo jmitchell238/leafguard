@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { audioBus } from '../../audio/audio';
 import { loadGameData } from '../../data/load';
 import { devHeartOverride } from '../../platform/dev';
 import { changesRun, debugNow, EXTRA_SPEED, simDebugOf } from '../../save/debug';
@@ -27,6 +28,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
+    audioBus.setTrack('play');
     // Phaser reuses this scene object for every map, so each new run must start these afresh.
     // Without this, a second map never showed its win or lose screen.
     this.announced = false;

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { audioBus } from './audio/audio';
 import { registerSW } from 'virtual:pwa-register';
 import { DebugScene } from './render/scenes/DebugScene';
 import { DefeatScene } from './render/scenes/DefeatScene';
@@ -41,5 +42,12 @@ const config: Phaser.Types.Core.GameConfig = {
 };
 
 const game = new Phaser.Game(config);
+// Any tap wakes the sound (iPad Safari only allows it after a gesture).
+for (const name of ['pointerdown', 'pointerup', 'touchend', 'click']) {
+  window.addEventListener(name, () => audioBus.unlock(), { passive: true });
+}
 // Dev server only: lets the browser checks find where things are on screen. Not in the build.
-if (import.meta.env.DEV) (window as unknown as { __leafguard: Phaser.Game }).__leafguard = game;
+if (import.meta.env.DEV) {
+  (window as unknown as { __leafguard: Phaser.Game }).__leafguard = game;
+  (window as unknown as { __audio: typeof audioBus }).__audio = audioBus;
+}

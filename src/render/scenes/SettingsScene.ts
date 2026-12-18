@@ -4,10 +4,11 @@ import type { ViewContext } from '../view/viewport';
 import { audioBus } from '../../audio/audio';
 import { releasePlayInput } from '../flow';
 import { gameSave } from '../../save/device';
+import { isOn, toggled, type AudioSwitch } from '../../save/audioSettings';
 import { defaultSettings, type SaveData, type Settings } from '../../save/types';
 import type { World } from '../../sim/world';
 
-type SliderKey = 'musicVolume' | 'effectsVolume' | 'effectsScale';
+type SliderKey = 'effectsScale';
 type BoolKey = 'autoStart' | 'gameHints' | 'colorBlindRange' | 'bigButtons';
 
 interface Row {
@@ -15,9 +16,19 @@ interface Row {
   slider: SliderKey | null;
   bool: BoolKey | null;
   placement: boolean;
+  audio: AudioSwitch | null;
+  icon?: Phaser.GameObjects.Graphics;
   label: Phaser.GameObjects.Text;
   value: Phaser.GameObjects.Text;
   knob: Phaser.GameObjects.Graphics;
+}
+
+interface Spec {
+  label: string;
+  slider: SliderKey | null;
+  bool: BoolKey | null;
+  placement: boolean;
+  audio: AudioSwitch | null;
 }
 
 const TRACK_X = 860;
@@ -57,30 +68,27 @@ export class SettingsScene extends Phaser.Scene {
     panel.lineStyle(8, 0x2e7d32, 1);
     panel.strokeRoundedRect(80, 20, 1440, 1160, 36);
 
-    const specs: { label: string; slider: SliderKey | null; bool: BoolKey | null; placement: boolean }[] = [
-      { label: 'Music', slider: 'musicVolume', bool: null, placement: false },
-      { label: 'Sounds', slider: 'effectsVolume', bool: null, placement: false },
-      { label: 'Sparkles', slider: 'effectsScale', bool: null, placement: false },
-      { label: 'Place', slider: null, bool: null, placement: true },
-      { label: 'Auto', slider: null, bool: 'autoStart', placement: false },
-      { label: 'Hints', slider: null, bool: 'gameHints', placement: false },
-      { label: 'Colors', slider: null, bool: 'colorBlindRange', placement: false },
-      { label: 'Big', slider: null, bool: 'bigButtons', placement: false },
+    const specs: Spec[] = [
+      { label: 'Music', slider: null, bool: null, placement: false, audio: 'musicVolume' },
+      { label: 'Sounds', slider: null, bool: null, placement: false, audio: 'effectsVolume' },
+      { label: 'Sparkles', slider: 'effectsScale', bool: null, placement: false, audio: null },
+      { label: 'Place', slider: null, bool: null, placement: true, audio: null },
+      { label: 'Auto', slider: null, bool: 'autoStart', placement: false, audio: null },
+      { label: 'Hints', slider: null, bool: 'gameHints', placement: false, audio: null },
+      { label: 'Colors', slider: null, bool: 'colorBlindRange', placement: false, audio: null },
+      { label: 'Big', slider: null, bool: 'bigButtons', placement: false, audio: null },
     ];
     specs.forEach((spec, index) => this.addRow(spec, 50 + index * 118));
     this.addBack();
     this.redraw();
   }
 
-  private addRow(
-    spec: { label: string; slider: SliderKey | null; bool: BoolKey | null; placement: boolean },
-    y: number,
-  ): void {
+  private addRow(spec: Spec, y: number): void {
     const plate = this.add.graphics();
     plate.fillStyle(0xffffff, 1);
     plate.fillRoundedRect(120, y, 1360, 110, 24);
     const picture = this.add.graphics();
-    this.drawPicture(picture, spec.label, 160, y + 55);
+    if (!spec.audio) this.drawPicture(picture, spec.label, 160, y + 55);
     const label = this.add.text(230, y + 55, spec.label, {
       fontFamily: 'Arial, sans-serif',
       fontSize: '40px',
@@ -95,7 +103,7 @@ export class SettingsScene extends Phaser.Scene {
     const hit = this.add.rectangle(800, y + 55, 1360, 110, 0xffffff, 0.001);
     hit.setInteractive({ useHandCursor: false });
     hit.on('pointerdown', (pointer: Phaser.Input.Pointer) => this.press(spec, pointer));
-    this.rows.push({ y, slider: spec.slider, bool: spec.bool, placement: spec.placement, label, value, knob });
+    this.rows.push({ icon: spec.audio ? picture : undefined, y, slider: spec.slider, bool: spec.bool, placement: spec.placement, audio: spec.audio, label, value, knob });
   }
 
   private addBack(): void {
@@ -116,10 +124,14 @@ export class SettingsScene extends Phaser.Scene {
     hit.on('pointerdown', () => this.scene.stop());
   }
 
-  private press(
-    spec: { slider: SliderKey | null; bool: BoolKey | null; placement: boolean },
-    pointer: Phaser.Input.Pointer,
-  ): void {
+  private press(spec: Spec, pointer: Phaser.Input.Pointer): void {
+    if (spec.audio) {
+      const next = toggled(this.current(), spec.audio);
+      this.commit(next);
+      audioBus.play('tap');
+      return;
+    }
+    audioBus.play('tap');
     if (spec.slider) {
       this.dragging = spec.slider;
       this.drag(pointer);
@@ -169,7 +181,11 @@ export class SettingsScene extends Phaser.Scene {
     const settings = (this.registry.get('settings') as Settings | undefined) ?? this.current();
     for (const row of this.rows) {
       row.knob.clear();
-      if (row.slider) {
+      if (row.audio) {
+        const on = isOn(settings, row.audio);
+        row.value.setText('');
+        this.drawBigSwitch(row, on);
+      } else if (row.slider) {
         const amount = settings[row.slider];
         row.value.setText(String(amount));
         row.knob.fillStyle(0xc8e6c9, 1);
@@ -185,6 +201,58 @@ export class SettingsScene extends Phaser.Scene {
         row.value.setText(on ? 'On' : 'Off');
         this.drawSwitch(row.knob, row.y, on);
       }
+    }
+  }
+
+  /** A big ON/OFF switch: green with ON, grey with OFF. The picture on the left changes too. */
+  private drawBigSwitch(row: Row, on: boolean): void {
+    const pen = row.knob;
+    const x = 1080;
+    const y = row.y;
+    pen.fillStyle(on ? 0x43a047 : 0x9e9e9e, 1);
+    pen.fillRoundedRect(x, y + 10, 340, 90, 45);
+    pen.lineStyle(6, on ? 0x1b5e20 : 0x616161, 1);
+    pen.strokeRoundedRect(x, y + 10, 340, 90, 45);
+    pen.fillStyle(0xffffff, 1);
+    pen.fillCircle(on ? x + 295 : x + 45, y + 55, 34);
+    row.value.setText(on ? 'ON' : 'OFF');
+    row.value.setColor('#ffffff');
+    row.value.setFontStyle('bold');
+    row.value.setFontSize(46);
+    row.value.setPosition(on ? x + 125 : x + 215, y + 55);
+    row.value.setDepth(5);
+    const mark = row.audio === 'musicVolume' ? 'note' : 'speaker';
+    this.drawIcon(row.icon, mark, 160, y + 55, on);
+  }
+
+  private drawIcon(pen: Phaser.GameObjects.Graphics | undefined, mark: 'note' | 'speaker', x: number, y: number, on: boolean): void {
+    if (!pen) return;
+    pen.clear();
+    pen.fillStyle(on ? 0x2e7d32 : 0x9e9e9e, 1);
+    pen.lineStyle(7, on ? 0x2e7d32 : 0x9e9e9e, 1);
+    if (mark === 'note') {
+      pen.fillCircle(x - 6, y + 18, 16);
+      pen.fillRect(x + 4, y - 30, 8, 48);
+      pen.fillRect(x + 4, y - 30, 26, 10);
+    } else {
+      pen.fillRect(x - 28, y - 10, 14, 20);
+      pen.fillTriangle(x - 14, y - 10, x - 14, y + 10, x + 6, y + 28);
+      pen.fillTriangle(x - 14, y - 10, x + 6, y - 28, x + 6, y + 28);
+      if (on) {
+        pen.beginPath();
+        pen.arc(x + 6, y, 16, -0.9, 0.9);
+        pen.strokePath();
+        pen.beginPath();
+        pen.arc(x + 6, y, 30, -0.9, 0.9);
+        pen.strokePath();
+      }
+    }
+    if (!on) {
+      pen.lineStyle(9, 0xe53935, 1);
+      pen.beginPath();
+      pen.moveTo(x - 32, y - 32);
+      pen.lineTo(x + 32, y + 32);
+      pen.strokePath();
     }
   }
 

@@ -286,6 +286,8 @@ export class HudScene extends Phaser.Scene {
         break;
       }
     }
+    if (found >= 0) audioBus.setTrack('boss');
+    else if (world.phase !== 'victory' && world.phase !== 'defeat') audioBus.setTrack('play');
     if (found < 0) {
       bar.root.setVisible(false);
       bar.uid = 0;
@@ -817,8 +819,15 @@ export class HudScene extends Phaser.Scene {
       } else if (event.type === 'enemyLeaked') audioBus.play('leak');
       else if (event.type === 'towerPlaced' || event.type === 'towerMoved') audioBus.play('place');
       else if (event.type === 'towerUpgraded') audioBus.play('upgrade');
-      else if (event.type === 'victory') audioBus.play('win');
-      else if (event.type === 'defeat') audioBus.play('lose');
+      else if (event.type === 'roundStarted') audioBus.play('roundStart');
+      else if (event.type === 'bossSpawned') audioBus.play('boss');
+      else if (event.type === 'victory') {
+        audioBus.play('win');
+        audioBus.setTrack('menu', 3);
+      } else if (event.type === 'defeat') {
+        audioBus.play('lose');
+        audioBus.setTrack('menu', 3);
+      }
     }
   }
 

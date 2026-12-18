@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { audioBus } from '../../audio/audio';
 import { debugNow, defaultDebug, setDebug, type DebugOption, type DebugSettings } from '../../save/debug';
 import { gameSave } from '../../save/device';
 import { defaultSave, type SaveData } from '../../save/types';
@@ -35,6 +36,7 @@ export class DebugScene extends Phaser.Scene {
   }
 
   create(): void {
+    audioBus.setTrack('menu');
     this.cameras.main.setBackgroundColor('#f3d7a4');
     this.armedErase = false;
     bindView(this, { rebuild: (ctx) => this.build(ctx) });
