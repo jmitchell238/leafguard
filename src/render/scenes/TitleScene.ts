@@ -45,17 +45,21 @@ export class TitleScene extends Phaser.Scene {
     pictureSign(this, view.left + 140, view.bottom - 160, 180, 'ui/btn_home', () => goHub());
     pictureSign(this, view.right - 140, view.bottom - 160, 180, 'ui/btn_settings', () => this.openSettings());
 
-    // The game version, small in the bottom-right corner under Settings.
+    // The game version on a dark tag, left of Settings, big enough to read and tap.
+    const versionX = view.right - 330;
+    const versionY = view.bottom - 50;
     this.add
-      .text(view.right - 16, view.bottom - 12, `v${__APP_VERSION__}`, {
+      .text(versionX, versionY, `v${__APP_VERSION__}`, {
         fontFamily: 'Arial, sans-serif',
-        fontSize: '28px',
-        color: '#5d3a1a',
+        fontSize: '40px',
+        fontStyle: 'bold',
+        color: '#fff8e7',
+        backgroundColor: '#5d3a1acc',
+        padding: { x: 18, y: 8 },
       })
-      .setOrigin(1, 1)
-      .setAlpha(0.8);
-    // A wide invisible patch over the version: five quick taps in a row open the parent's debug menu.
-    const tap = this.add.rectangle(view.right - 90, view.bottom - 40, 180, 80, 0xffffff, 0.001);
+      .setOrigin(0.5);
+    // A wide patch around the version: five quick taps in a row open the parent's debug menu.
+    const tap = this.add.rectangle(versionX, versionY, 260, 110, 0xffffff, 0.001);
     tap.setInteractive({ useHandCursor: false });
     tap.on('pointerdown', () => this.tapVersion());
     if (anyDebug(debugNow())) {
