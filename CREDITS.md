@@ -14,5 +14,6 @@ Leafguard's pictures and sounds are original to this game.
 | Five more boss jellies (Shell Shock, Spore Splat, Petal Puff, Rocky Roll, Storm Squish) in `public/assets/gloops.png`, source `art/gen/bosses_b.png` | Leafguard | Generated with an AI image model, original, cut by `tools/cut-bosses.py` | Original | 2026-12-17 |
 | Map-select pictures for maps 5 to 10 (`public/assets/ui/map_<id>.jpg`) | Leafguard | Screenshots of the game's own boards | Original | 2026-12-17 |
 | Painted UI kit (wood board, plank, parchment, frame, round buttons, icons) and pointing hand in `public/assets/ui/hud/` and `public/assets/ui/icons/`, sources in `art/gen/` | Leafguard | Generated with an AI image model, original, cut by `tools/cut-hud-art.py` | Original | 2026-12-15 |
+| Regenerated round buttons `btn_settings.png` (sunflower shaped like a gear), `btn_back.png` (leaf-arrow pointing left), `btn_home.png` (treehouse door, arrow and the word EXIT), sources `art/gen/btn_*.png` | Leafguard | Generated with an AI image model (Figma image generator), original, cut by `tools/cut-btn-art.py` | Original | 2026-12-18 |
 
 No third-party sound files are shipped. The tones stay quiet, and nothing plays until the first tap.

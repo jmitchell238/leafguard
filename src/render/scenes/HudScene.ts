@@ -401,7 +401,7 @@ export class HudScene extends Phaser.Scene {
     const body = contentOf('plank', BACK_BOX.w - 4, BACK_BOX.h - 4);
     const c = centerOf(body);
     const disc = 76;
-    const leaf = this.add.image(2 + c.x, 2 + c.y, 'ui/btn_back').setDisplaySize(disc, disc).setFlipX(true);
+    const leaf = this.add.image(2 + c.x, 2 + c.y, 'ui/btn_back').setDisplaySize(disc, disc);
     const hit = this.add.rectangle(BACK_BOX.w / 2, BACK_BOX.h / 2, BACK_BOX.w, BACK_BOX.h, 0xffffff, 0.001);
     hit.setInteractive({ useHandCursor: false });
     hit.on('pointerdown', () => {
