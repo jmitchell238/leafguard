@@ -18,7 +18,8 @@ export default defineConfig({
   },
   plugins: [
     VitePWA({
-      registerType: 'autoUpdate',
+      // 'prompt': a new version waits until the title screen switches it on (src/platform/update.ts).
+      registerType: 'prompt',
       includeAssets: ['icons/apple-touch-icon-180.png'],
       manifest: {
         name: 'Leafguard: Treehouse Defenders',

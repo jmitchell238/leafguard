@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { audioBus } from '../../audio/audio';
 import { friendFrame } from '../art';
+import { setOnTitle } from '../../platform/update';
 import { drawBackdrop } from '../ui/backdrop';
 import { pictureSign, woodText } from '../ui/menu';
 import { bindView } from '../view/viewport';
@@ -21,6 +22,9 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     audioBus.setTrack('menu');
+    // A new version waiting to go on is switched on here, never during a map.
+    setOnTitle(true);
+    this.events.once('shutdown', () => setOnTitle(false));
     this.cameras.main.setBackgroundColor('#f3d7a4');
     bindView(this, { rebuild: (ctx) => this.build(ctx) });
   }

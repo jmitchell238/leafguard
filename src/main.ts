@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { audioBus } from './audio/audio';
-import { registerSW } from 'virtual:pwa-register';
+import { startUpdates } from './platform/update';
 import { DebugScene } from './render/scenes/DebugScene';
 import { DefeatScene } from './render/scenes/DefeatScene';
 import { DifficultyScene } from './render/scenes/DifficultyScene';
@@ -16,17 +16,7 @@ import { TitleScene } from './render/scenes/TitleScene';
 import { VictoryScene } from './render/scenes/VictoryScene';
 import { fillScale } from './render/scale';
 
-// autoUpdate reloads the page as soon as a new version takes over. The iPad only looks for one
-// when the app is opened fresh, so also look each time the game comes back to the screen and every 10 minutes.
-registerSW({
-  immediate: true,
-  onRegisteredSW(_url, registration) {
-    if (!registration) return;
-    const check = (): void => { void registration.update().catch(() => undefined); };
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
-    setInterval(check, 10 * 60 * 1000);
-  },
-});
+startUpdates();
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
