@@ -25,7 +25,9 @@ function migrateFromZero(raw: Record<string, unknown>): SaveData {
 
 function asSave(raw: Record<string, unknown>): SaveData {
   const save = raw as unknown as SaveData;
-  return { ...save, settings: { ...defaultSettings(), ...save.settings }, best: bestFrom(raw.best, save.stars) };
+  // Older saves also carry a `placement` choice; tap and drag now always both work, so it is dropped.
+  const { placement: _placement, ...settings } = save.settings as SaveData['settings'] & { placement?: unknown };
+  return { ...save, settings: { ...defaultSettings(), ...settings }, best: bestFrom(raw.best, save.stars) };
 }
 
 /**
@@ -59,7 +61,6 @@ function isSettings(raw: Record<string, unknown>): boolean {
     volume(raw.musicVolume) &&
     volume(raw.effectsVolume) &&
     volume(raw.effectsScale) &&
-    (raw.placement === 'confirm' || raw.placement === 'drag') &&
     typeof raw.autoStart === 'boolean' &&
     typeof raw.gameHints === 'boolean' &&
     typeof raw.colorBlindRange === 'boolean' &&
@@ -72,7 +73,6 @@ function settingsFrom(raw: Record<string, unknown>): Settings {
   if (volume(raw.musicVolume)) base.musicVolume = raw.musicVolume;
   if (volume(raw.effectsVolume)) base.effectsVolume = raw.effectsVolume;
   if (volume(raw.effectsScale)) base.effectsScale = raw.effectsScale;
-  if (raw.placement === 'confirm' || raw.placement === 'drag') base.placement = raw.placement;
   if (typeof raw.autoStart === 'boolean') base.autoStart = raw.autoStart;
   if (typeof raw.gameHints === 'boolean') base.gameHints = raw.gameHints;
   if (typeof raw.colorBlindRange === 'boolean') base.colorBlindRange = raw.colorBlindRange;

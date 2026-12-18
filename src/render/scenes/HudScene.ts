@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { audioBus } from '../../audio/audio';
 import { anyDebug, debugNow } from '../../save/debug';
+import { placementData } from '../../data/placement';
 import type { Settings } from '../../save/types';
 import { bossPicture, friendFrame } from '../art';
 import { SEED_KEY, glyphKey } from '../ui/icons';
@@ -10,6 +11,7 @@ import { centerGroup, centerOf, insetRect, opticalY, stackTops } from '../ui/pla
 import { MOD_HELMET, MOD_SNEAKY } from '../../sim/pools';
 import { layerHp } from '../../sim/stats';
 import { canPlace } from '../../sim/systems/commands';
+import { nearestValidSpot } from '../../sim/systems/snap';
 import { priceOf } from '../../sim/systems/economy';
 import type { World } from '../../sim/world';
 import {
@@ -92,6 +94,9 @@ export class HudScene extends Phaser.Scene {
   private ghostPoint: Ghost | null = null;
   private ghostImage!: Phaser.GameObjects.Image;
   private ghostRange!: Phaser.GameObjects.Graphics;
+  /** Soft green dots over every spot the picked friend may stand on. Redrawn only when the picture would change. */
+  private glow!: Phaser.GameObjects.Graphics;
+  private glowKey = '';
   private checkRoot!: Phaser.GameObjects.Container;
   private cancelRoot!: Phaser.GameObjects.Container;
   private seenHearts = 0;
@@ -459,6 +464,8 @@ export class HudScene extends Phaser.Scene {
   }
 
   private drawGhost(): void {
+    this.glow = this.add.graphics().setDepth(17);
+    this.glowKey = '';
     this.ghostRange = this.add.graphics().setDepth(18);
     this.ghostImage = this.add.image(0, 0, friendFrame('acorn_squirrel', 'base', 'idle', 0)).setDepth(19).setVisible(false);
     this.checkRoot = this.mark(true);
@@ -503,6 +510,13 @@ export class HudScene extends Phaser.Scene {
       this.followPointer(pointer);
       return;
     }
+    if (this.pickedId && this.ghostPoint?.dragging && !this.pressed) {
+      if (pointer.isDown) {
+        this.ghostPoint.x = pointer.worldX;
+        this.ghostPoint.y = pointer.worldY;
+      }
+      return;
+    }
     if (!this.pressed || !pointer.isDown) return;
     const dx = pointer.worldX - this.pressed.x;
     const dy = pointer.worldY - this.pressed.y;
@@ -518,19 +532,26 @@ export class HudScene extends Phaser.Scene {
       return;
     }
     if (this.ghostPoint?.dragging) {
-      this.ghostPoint = { x: pointer.worldX, y: pointer.worldY, dragging: true };
-      if (this.placement() === 'drag') this.confirmGhost();
-      else if (this.ghostPoint) this.ghostPoint.dragging = false;
+      // Let go: the ghost stays out (nothing is bought until the check), snapped to a good spot nearby.
+      if (this.overBoard(pointer)) this.setGhost(pointer.worldX, pointer.worldY);
+      else this.ghostPoint = null;
       this.pressed = null;
       return;
     }
     if (this.pressed) {
-      if (this.placement() === 'confirm') {
-        this.pickedId = this.pressed.id;
-        this.ghostPoint = null;
-      }
+      this.pickedId = this.pressed.id;
       this.pressed = null;
     }
+  }
+
+  /** Put the ghost down at a spot, sliding it to the nearest allowed spot when this one is not. */
+  private setGhost(x: number, y: number): void {
+    const def = this.world.towersById.get(this.pickedId ?? '');
+    const spot = def
+      ? nearestValidSpot(this.world, def, x, y, placementData.snapRadius, placementData.snapStep)
+      : null;
+    this.ghostPoint = { x: spot?.x ?? x, y: spot?.y ?? y, dragging: false };
+    this.registry.set('rangeUid', 0);
   }
 
   private onBoard(pointer: Phaser.Input.Pointer): void {
@@ -543,7 +564,8 @@ export class HudScene extends Phaser.Scene {
     if (this.overMark(pointer.worldX, pointer.worldY)) return;
     if (this.help?.overSkip(pointer.worldX, pointer.worldY)) return;
     if (this.pickedId) {
-      this.ghostPoint = { x: pointer.worldX, y: pointer.worldY, dragging: false };
+      // A press on the board puts the ghost there (and a drag moves it); it settles when the finger lifts.
+      this.ghostPoint = { x: pointer.worldX, y: pointer.worldY, dragging: true };
       this.registry.set('rangeUid', 0);
       return;
     }
@@ -559,11 +581,7 @@ export class HudScene extends Phaser.Scene {
       return;
     }
     if (!this.pickedId || !this.ghostPoint) return;
-    if (!this.spotOk()) {
-      if (!this.ghostPoint.dragging) return;
-      this.clearPick();
-      return;
-    }
+    if (!this.spotOk()) return;
     const result = this.world.dispatch({
       type: 'placeTower',
       towerId: this.pickedId,
@@ -629,8 +647,17 @@ export class HudScene extends Phaser.Scene {
       this.ghostPoint.y = pointer.worldY;
     }
     if (!this.moveSpotOk()) {
-      this.endMove();
-      return;
+      const tower = this.world.towers.find((entry) => entry.uid === this.movingUid);
+      const def = tower ? this.world.towersById.get(tower.towerId) : undefined;
+      const spot = tower && def
+        ? nearestValidSpot(this.world, def, this.ghostPoint.x, this.ghostPoint.y, placementData.snapRadius, placementData.snapStep, tower.uid)
+        : null;
+      if (!spot) {
+        this.endMove();
+        return;
+      }
+      this.ghostPoint.x = spot.x;
+      this.ghostPoint.y = spot.y;
     }
     const uid = this.movingUid;
     const result = this.world.dispatch({ type: 'moveFriend', towerUid: uid, x: this.ghostPoint.x, y: this.ghostPoint.y });
@@ -754,17 +781,20 @@ export class HudScene extends Phaser.Scene {
   private refreshGhost(): void {
     const moving = this.movingUid !== 0;
     const show = (this.pickedId !== null || moving) && this.ghostPoint !== null;
-    const confirm = moving || this.placement() === 'confirm';
     const idle = !this.ghostPoint?.dragging && !this.springing;
     this.ghostImage.setVisible(show);
     this.ghostRange.clear();
-    this.checkRoot.setVisible(show && confirm && idle);
-    this.cancelRoot.setVisible(show && confirm && idle);
-    if (!show || !this.ghostPoint) return;
+    this.checkRoot.setVisible(show && idle);
+    this.cancelRoot.setVisible(show && idle);
+    if (!show || !this.ghostPoint) {
+      this.drawGlow(null);
+      return;
+    }
     const carried = moving ? this.world.towers.find((entry) => entry.uid === this.movingUid) : undefined;
     const def = this.world.towersById.get(carried?.towerId ?? this.pickedId ?? '');
     if (!def) return;
     const ok = moving ? this.moveSpotOk() : this.spotOk();
+    this.drawGlow(def, carried?.uid);
     const range = carried?.attack.range ?? def.baseAttack.range;
     this.ghostImage.setTexture(friendFrame(def.id, 'base', 'idle', 0));
     this.ghostImage.setPosition(this.ghostPoint.x, this.ghostPoint.y);
@@ -800,9 +830,22 @@ export class HudScene extends Phaser.Scene {
     }
   }
 
-  private placement(): 'confirm' | 'drag' {
-    const settings = this.registry.get('settings') as Settings | undefined;
-    return settings?.placement ?? 'confirm';
+  /** Dots on every open spot for this friend, so the player can see where it may go. Redrawn only when the picture would change. */
+  private drawGlow(def: { id: string } | null, ignoreUid?: number): void {
+    const tower = def ? this.world.towersById.get(def.id) : undefined;
+    const key = tower ? `${tower.id}|${this.world.towers.length}|${ignoreUid ?? 0}|${this.world.map.id}` : '';
+    if (key === this.glowKey) return;
+    this.glowKey = key;
+    this.glow.clear();
+    if (!tower) return;
+    const area = this.world.map.playArea;
+    const step = placementData.glowStep;
+    this.glow.fillStyle(0x66e06a, 0.45);
+    for (let y = area.y + step / 2; y < area.y + area.height; y += step) {
+      for (let x = area.x + step / 2; x < area.x + area.width; x += step) {
+        if (canPlace(this.world, tower, x, y, ignoreUid)) this.glow.fillCircle(x, y, step * 0.26);
+      }
+    }
   }
 
   private applyButtonSize(): void {

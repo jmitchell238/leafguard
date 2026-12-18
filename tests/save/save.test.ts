@@ -48,7 +48,7 @@ test('an empty store loads the defaults', async () => {
   expect(save.settings.musicVolume).toBe(70);
   expect(save.settings.effectsVolume).toBe(80);
   expect(save.settings.effectsScale).toBe(100);
-  expect(save.settings.placement).toBe('confirm');
+  expect('placement' in save.settings).toBe(false);
   expect(save.settings.autoStart).toBe(false);
 });
 
@@ -90,7 +90,7 @@ test('version 0 runs the migration stub and keeps a known volume', async () => {
   const loaded = await createSaveStore(primary, memory()).load();
   expect(loaded.version).toBe(1);
   expect(loaded.settings.musicVolume).toBe(40);
-  expect(loaded.settings.placement).toBe('drag');
+  expect('placement' in loaded.settings).toBe(false);
   expect(loaded.settings.effectsVolume).toBe(80);
   expect(loaded.autosave).toBeNull();
 });

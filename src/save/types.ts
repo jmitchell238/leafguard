@@ -5,7 +5,6 @@ export interface Settings {
   musicVolume: number;
   effectsVolume: number;
   effectsScale: number;
-  placement: 'confirm' | 'drag';
   autoStart: boolean;
   gameHints: boolean;
   colorBlindRange: boolean;
@@ -29,7 +28,6 @@ export function defaultSettings(): Settings {
     musicVolume: 70,
     effectsVolume: 80,
     effectsScale: 100,
-    placement: 'confirm',
     autoStart: false,
     gameHints: true,
     colorBlindRange: false,

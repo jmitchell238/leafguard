@@ -16,7 +16,6 @@ interface Row {
   y: number;
   slider: SliderKey | null;
   bool: BoolKey | null;
-  placement: boolean;
   audio: AudioSwitch | null;
   icon?: Phaser.GameObjects.Graphics;
   label: Phaser.GameObjects.Text;
@@ -29,7 +28,6 @@ interface Spec {
   label: string;
   slider: SliderKey | null;
   bool: BoolKey | null;
-  placement: boolean;
   audio: AudioSwitch | null;
 }
 
@@ -71,15 +69,14 @@ export class SettingsScene extends Phaser.Scene {
     panel.strokeRoundedRect(80, 20, 1440, 1160, 36);
 
     const specs: Spec[] = [
-      { label: 'Music', slider: null, bool: null, placement: false, audio: 'musicVolume' },
-      { label: 'Sounds', slider: null, bool: null, placement: false, audio: 'effectsVolume' },
-      { label: 'Sparkles', slider: 'effectsScale', bool: null, placement: false, audio: null },
-      { label: 'Place', slider: null, bool: null, placement: true, audio: null },
-      { label: 'Auto', slider: null, bool: 'autoStart', placement: false, audio: null },
-      { label: 'Hints', slider: null, bool: 'gameHints', placement: false, audio: null },
-      { label: 'Colors', slider: null, bool: 'colorBlindRange', placement: false, audio: null },
-      { label: 'Big', slider: null, bool: 'bigButtons', placement: false, audio: null },
-      { label: 'Grown-up: show aim choice', slider: null, bool: 'showAimChoice', placement: false, audio: null },
+      { label: 'Music', slider: null, bool: null, audio: 'musicVolume' },
+      { label: 'Sounds', slider: null, bool: null, audio: 'effectsVolume' },
+      { label: 'Sparkles', slider: 'effectsScale', bool: null, audio: null },
+      { label: 'Auto', slider: null, bool: 'autoStart', audio: null },
+      { label: 'Hints', slider: null, bool: 'gameHints', audio: null },
+      { label: 'Colors', slider: null, bool: 'colorBlindRange', audio: null },
+      { label: 'Big', slider: null, bool: 'bigButtons', audio: null },
+      { label: 'Grown-up: show aim choice', slider: null, bool: 'showAimChoice', audio: null },
     ];
     specs.forEach((spec, index) => this.addRow(spec, 34 + index * 112));
     this.addBack();
@@ -105,11 +102,11 @@ export class SettingsScene extends Phaser.Scene {
     const knob = this.add.graphics();
     const hit = this.add.rectangle(800, y + 55, 1360, 110, 0xffffff, 0.001);
     hit.setInteractive({ useHandCursor: false });
-    const row: Row = { icon: spec.audio ? picture : undefined, y, slider: spec.slider, bool: spec.bool, placement: spec.placement, audio: spec.audio, label, value, knob };
+    const row: Row = { icon: spec.audio ? picture : undefined, y, slider: spec.slider, bool: spec.bool, audio: spec.audio, label, value, knob };
     if (!spec.slider) {
       const settings = this.current();
-      const on = spec.audio ? isOn(settings, spec.audio) : spec.placement ? settings.placement === 'confirm' : settings[spec.bool!];
-      row.sw = slideSwitch(this, 1250, y + 55, 340, 90, on, () => this.press(spec), spec.placement ? { on: 'TAP', off: 'DRAG' } : undefined);
+      const on = spec.audio ? isOn(settings, spec.audio) : settings[spec.bool!];
+      row.sw = slideSwitch(this, 1250, y + 55, 340, 90, on, () => this.press(spec));
       hit.on('pointerdown', () => row.sw!.toggle());
     } else {
       hit.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
@@ -146,9 +143,7 @@ export class SettingsScene extends Phaser.Scene {
       return;
     }
     const settings = this.current();
-    if (spec.placement) {
-      settings.placement = settings.placement === 'confirm' ? 'drag' : 'confirm';
-    } else if (spec.bool) {
+    if (spec.bool) {
       settings[spec.bool] = !settings[spec.bool];
     }
     this.commit(settings);
@@ -200,8 +195,6 @@ export class SettingsScene extends Phaser.Scene {
         row.knob.fillRoundedRect(TRACK_X, row.y + 46, TRACK_W, 18, 9);
         row.knob.fillStyle(0x2e7d32, 1);
         row.knob.fillCircle(TRACK_X + (amount / 100) * TRACK_W, row.y + 55, 22);
-      } else if (row.placement) {
-        row.sw?.set(settings.placement === 'confirm');
       } else if (row.bool) {
         row.sw?.set(settings[row.bool]);
       }
@@ -250,8 +243,6 @@ export class SettingsScene extends Phaser.Scene {
       pen.fillCircle(x, y, 8);
       pen.fillCircle(x - 18, y + 10, 5);
       pen.fillCircle(x + 16, y - 12, 5);
-    } else if (label === 'Place') {
-      pen.fillCircle(x, y + 8, 16);
     } else if (label === 'Auto') {
       pen.fillTriangle(x - 12, y - 16, x - 12, y + 16, x + 16, y);
     } else if (label === 'Colors') {

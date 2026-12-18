@@ -140,9 +140,7 @@ The friend's range circle is drawn on the board while it is selected.
 ### 4.4 Behavior of each control
 
 - **Shop card**: tap it to pick that friend. It is dimmed and shakes if the player cannot afford it (seeds < price). Prices shown are for the current difficulty.
-- **Placing a friend** has two styles (set in Settings; default is "confirm"):
-  - *confirm*: tap a shop card, then tap the board. A see-through copy of the friend (the ghost) appears there with its range circle. A big green check and a big red X appear next to it (each 110 x 110). Tap the check to place, the X to cancel. The player can tap another spot to move the ghost first. The ghost and circle are red if the spot is not allowed, and the check is disabled.
-  - *drag*: press a shop card and drag onto the board; lift the finger to place. If the spot is not allowed, nothing is bought.
+- **Placing a friend**: dragging and tapping always both work together (there is no setting for it). Either press a shop card and drag onto the board, or tap a shop card and then tap the board. Either way, a see-through copy of the friend (the ghost) stays on the board with its range circle when the finger lifts; nothing is bought yet. More taps on the board move the ghost there, and dragging the ghost moves it. A big green check and a big red X (each 110 x 110) show whenever a ghost is out: the check places the friend, the X cancels. While a friend is picked, every spot where it may stand is marked with soft green dots. The ghost and circle are red if the spot is not allowed, and the check is disabled. When the finger lifts on a spot that is not allowed, the ghost slides to the nearest allowed spot within `snapRadius` (data/placement.json, 64 units, about two footprints), if there is one. Tapping a placed friend while a ghost is out just moves the ghost.
 - **Select a friend**: tap a placed friend. Tap Back, or tap empty ground, to deselect. The shop cards come back.
 - **Move button**: tap it to pick the selected friend up and put it somewhere else. It is free and works any time, including during a round. The panel closes and the friend lifts: a see-through copy with its range circle follows the finger (or the mouse pointer), green if the spot is allowed and red if not, while a faint mark stays where the friend was. Press the board and drag, then let go on an allowed spot to put it down (the friend's own old spot does not block it, so it can land right next to where it was). A check and X also appear: the check puts it down at the copy's current spot, the X cancels. Letting go on a spot that is not allowed, tapping the X, or tapping out in the shop strip cancels, and the friend springs back to where it was. The friend keeps everything: upgrades, targeting, pops and cooldowns. The move is a `moveFriend` command, and saves store the new spot.
 - **Targeting button**: tap to cycle First, Last, Close, Strong, back to First. Each mode has an icon and a word.
@@ -725,7 +723,6 @@ Saved in the save file (Section 17). Defaults in brackets.
 | Music volume | slider 0-100 | 70 | |
 | Effects volume | slider 0-100 | 80 | |
 | Effects scale | slider 0-100% | 100 | Scales particles and flashes. 0 shows no particles and no screen flashes. Gameplay is identical |
-| Placement style | confirm or drag | confirm | Section 4.4 |
 | Auto Start | on or off | off | Starts the next round 1.5 s after a round ends |
 | Game hints | on or off | on | Shows round hints |
 | Color-blind range circle | on or off | off | Range circles use cyan (valid) and orange (invalid) instead of blue and red |
