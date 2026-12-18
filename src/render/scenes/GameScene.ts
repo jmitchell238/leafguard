@@ -47,7 +47,15 @@ export class GameScene extends Phaser.Scene {
     this.registry.set('rangeUid', 0);
     // A theme that does not ship with the game loads its picture kit first (a moment, once).
     ensureKit(this, map.theme, () => {
-      drawBoard(this, this.world, map);
+      let board = drawBoard(this, this.world, map);
+      // A baked picture lives only in graphics memory. When the iPad drops that memory (for example after
+      // switching apps), the map went plain green: bake it again once the graphics come back.
+      const rebake = (): void => {
+        board.destroy();
+        board = drawBoard(this, this.world, map);
+      };
+      this.game.renderer.on(Phaser.Renderer.Events.RESTORE_WEBGL, rebake);
+      this.events.once('shutdown', () => this.game.renderer.off(Phaser.Renderer.Events.RESTORE_WEBGL, rebake));
       this.actors = new ActorView(this);
       this.scene.launch('Hud');
     });

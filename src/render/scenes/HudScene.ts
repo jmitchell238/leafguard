@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { audioBus } from '../../audio/audio';
 import type { Settings } from '../../save/types';
-import { bossFrame, friendFrame } from '../art';
+import { bossPicture, friendFrame } from '../art';
 import { SEED_KEY, glyphKey } from '../ui/icons';
 import type { Glyph } from '../ui/icons';
 import { contentOf, inkText, roundButton, slice, woodText } from '../ui/menu';
@@ -254,7 +254,7 @@ export class HudScene extends Phaser.Scene {
     const fill = this.add.rectangle(trackX, cy, trackW, track, 0xe53935).setOrigin(0, 0.5);
     const shine = this.add.rectangle(trackX, cy - track * 0.22, trackW, track * 0.28, 0xffffff, 0.35).setOrigin(0, 0.5);
     const notch = this.add.rectangle(trackX, cy, 5, track + 8, 0xfff8e1).setOrigin(0.5).setVisible(false);
-    const face = this.add.image(portrait / 2 - 4, h / 2, bossFrame(this.world.source.enemies.find((e) => e.boss)?.id ?? 'big_berry'));
+    const face = this.add.image(portrait / 2 - 4, h / 2, bossPicture(this.textures, this.world.source.enemies.find((e) => e.boss)?.id ?? 'big_berry'));
     const root = this.add.container(left, lay.left.y + 4 * u, [plank, slot, empty, fill, shine, notch, face]).setScale(scale).setDepth(12);
     root.setVisible(false);
     this.bossBar = { root, portrait: face, fill, shine, notch, trackW, scale, uid: 0, shown: 1, enemyId: '' };
@@ -300,7 +300,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   private introduceBoss(bar: BossBar, enemyId: string, color: string): void {
-    bar.portrait.setTexture(bossFrame(enemyId));
+    bar.portrait.setTexture(bossPicture(this.textures, enemyId));
     const size = BOSS_BAR.portrait * 1.05;
     const frame = bar.portrait.frame;
     const fit = size / Math.max(frame.width, frame.height);

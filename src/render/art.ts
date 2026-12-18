@@ -31,6 +31,12 @@ export function bossFrame(enemyId: string): string {
   return `boss/${enemyId}`;
 }
 
+/** The boss's picture, or a big berry gloop if that picture is missing, so a boss is never a blank box. */
+export function bossPicture(textures: { exists(key: string): boolean }, enemyId: string): string {
+  const key = bossFrame(enemyId);
+  return textures.exists(key) ? key : gloopFrame('berry', 'idle', 0);
+}
+
 export function gloopModFrame(name: string): string {
   return `gloop/mod/${name}`;
 }

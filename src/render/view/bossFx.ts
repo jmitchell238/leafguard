@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { bossFrame, confettiFrame, gloopFrame, gloopModFrame, kitFrame } from '../art';
+import { bossPicture, confettiFrame, gloopFrame, gloopModFrame, kitFrame } from '../art';
 import { particleCount } from '../fx';
 import { entryFade } from './actors';
 import { MOD_HELMET } from '../../sim/pools';
@@ -132,7 +132,8 @@ export class BossView {
         squashY *= 0.88;
       }
       const swing = wobbleOn ? Math.sin(world.time * 3 + uid * 1.7) * 0.04 : 0;
-      const base = (def.radius * BOSS_SIZE) / BOSS_PX;
+      // Sized from the picture itself, so the fallback gloop comes out as big as a real boss.
+      const base = (def.radius * BOSS_SIZE) / Math.max(piece.body.frame.height, BOSS_PX * 0.25);
       const grow = (1 - 0.5 * piece.cover) * (1 - 0.18 * piece.shell);
       piece.body.setPosition(x, y + def.radius * 0.1 * piece.shell);
       piece.body.setScale(base * grow * squashX * (1 + swing) * (piece.left ? -1 : 1), base * grow * squashY * (1 - swing));
@@ -178,7 +179,7 @@ export class BossView {
     if (piece) return piece;
     const leaf = this.scene.textures.exists(kitFrame('autumn_leaves')) ? kitFrame('autumn_leaves') : kitFrame('bush_round');
     piece = {
-      body: this.scene.add.image(0, 0, bossFrame(enemyId)).setDepth(3),
+      body: this.scene.add.image(0, 0, bossPicture(this.scene.textures, enemyId)).setDepth(3),
       pile: this.scene.add.image(0, 0, leaf).setDepth(4).setVisible(false),
       helmet: this.scene.add.image(0, 0, gloopModFrame('helmet_large')).setDepth(5).setTint(enemyId === 'storm_squish' ? 0xffe082 : 0xe6f3ff).setVisible(false),
       cover: 0,

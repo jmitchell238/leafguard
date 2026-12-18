@@ -54,7 +54,7 @@ const THEMES: Record<string, MapTheme> = {
  * Grass, road, trees, rocks, flowers and the treehouse are stamped into a single texture,
  * so the iPad draws one image. Gloops and friends are sprites on top.
  */
-export function drawBoard(scene: Phaser.Scene, world: World, map: MapDef): void {
+export function drawBoard(scene: Phaser.Scene, world: World, map: MapDef): Phaser.GameObjects.Image {
   const theme = THEMES[(map as { theme?: string }).theme ?? map.id] ?? MEADOW_THEME;
   ensureShadowTexture(scene);
   const ex = BOARD_EXTENT;
@@ -95,6 +95,7 @@ export function drawBoard(scene: Phaser.Scene, world: World, map: MapDef): void 
   scene.events.once('shutdown', () => {
     if (scene.textures.exists(BOARD_KEY)) scene.textures.remove(BOARD_KEY);
   });
+  return image;
 }
 
 /** A spot where the smallest friend could stand, ignoring friends already placed. */
