@@ -54,6 +54,10 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg,json,webmanifest,woff2}'],
         // scenery.png is about 2.5 MB. The default cap would leave it out of the install.
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        // Only Vite's own hashed code files may skip the version check. Left to the default, every file in
+        // assets/ (our atlases too) was treated as never changing, so an installed iPad kept the old pictures
+        // forever: new code asked for boss pictures the old atlas did not have.
+        dontCacheBustURLsMatching: /-[A-Za-z0-9_-]{8}\.(?:js|css)$/,
       },
     }),
   ],
