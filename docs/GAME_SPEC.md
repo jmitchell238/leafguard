@@ -691,6 +691,18 @@ All buttons are at least 110 x 110 units. Words are short and always paired with
 ### 12.5 In-game
 - The HUD in Section 4.
 
+### 12.5a Power-ups backpack
+- A backpack picture button sits bottom-left of the screen (110 units, scaled with the HUD). Tapping it opens a row of five big pictures, each with a count badge; a picture is greyed at 0. Tapping a picture uses it, speaks its name and plays a chime. Tapping the backpack again closes the row.
+- The numbers live in `data/powerups.json`: cap 5 of each, start with 1 of each (new saves and older saves with no backpack).
+- **Snail Shell**: every gloop, blimps and bosses included, walks at 0.5 speed for 10 seconds of game time. Only while a round is running.
+- **Golden Acorn**: asks the player to tap a friend (every friend glows gold; tapping the backpack again cancels). That friend is instantly at tiers 3, 3, 3. It is a gift: the friend's `paid` is unchanged, so selling refunds only what was really spent. Refused for a friend already fully upgraded.
+- **Seed Rain**: +300 seeds.
+- **Heart Berry**: +5 hearts, never above the difficulty's full hearts. Refused (and kept) when hearts are full.
+- **Leaf Storm**: pops every gloop on the board except bosses, each paying the seeds of all its layers. Only while a round is running, and only when there is something to pop.
+- A refused power-up is not used up and the game says "Not now". Power-ups are allowed in boss rounds and do not change stars (stars are still hearts kept).
+- Using one saves the new counts to the device (`powerups` in the save). Runs with debug switches on that change play do not save the counts. The debug menu has a Fill backpack button that sets all to 5.
+- In the sim it is the command `usePowerup { powerupId, towerUid? }`; the World holds `backpack` counts and emits `powerupUsed`.
+
 ### 12.6 Pause overlay (from the pause button)
 - **Resume** (big)
 - **Restart** (asks "Start over?" with a big check and X)
@@ -743,6 +755,7 @@ Not in the MVP: voice volume, language, hotkeys, account settings. Never add acc
 - Saved: settings, stars per map and difficulty, and one autosave (the state at the start of the current round: map, difficulty, round number, seeds, hearts, each friend with its position, upgrade tiers, targeting, and total seeds paid).
 - An autosave whose map is unknown, or whose round is outside that map's rounds (for example an old 40-round meadow save past round 10), is dropped when the game loads. Stars are kept.
 - A won map clears the autosave.
+- The save also holds the power-up backpack (`powerups`, a count per power-up id, 0 to 5). An older save without it loads with 1 of each.
 - Autosave is written when a round starts being waited on (the moment a round ends and the counter moves to N+1), and when the player changes settings.
 - The save has a `version` number. Loading an older version must run a migration or, if there is none, ignore the save safely. It must never crash on a bad save.
 

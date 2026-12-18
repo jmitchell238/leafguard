@@ -5,7 +5,7 @@ import { audioBus } from '../../audio/audio';
 import { releasePlayInput } from '../flow';
 import { gameSave } from '../../save/device';
 import { isOn, toggled, type AudioSwitch } from '../../save/audioSettings';
-import { defaultSettings, type SaveData, type Settings } from '../../save/types';
+import { defaultSave, defaultSettings, type SaveData, type Settings } from '../../save/types';
 import { slideSwitch, type SlideSwitch } from '../ui/slideSwitch';
 import type { World } from '../../sim/world';
 
@@ -187,7 +187,7 @@ export class SettingsScene extends Phaser.Scene {
     const save = this.registry.get('save') as SaveData | undefined;
     const next: SaveData = save
       ? { ...save, settings }
-      : { version: 1, settings, stars: {}, best: {}, tutorialDone: false, autosave: null };
+      : { ...defaultSave(), settings };
     this.registry.set('save', next);
     this.registry.set('settings', settings);
     this.registry.set('effectsScale', settings.effectsScale);

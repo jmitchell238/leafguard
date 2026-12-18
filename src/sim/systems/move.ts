@@ -14,6 +14,8 @@ export function moveEnemies(world: World, dt: number): void {
     if (pool.hidden[index] === 1 && def.boss?.move === 'hide') speed *= def.boss.hiddenSpeedMult;
     // A rolling boss goes faster for a few seconds.
     if (pool.bossActive[index] === 1 && def.boss?.move === 'dash') speed *= def.boss.dashSpeedMult;
+    // Snail Shell: everyone, bosses too, walks slower for a while.
+    if (world.time < world.snailUntil) speed *= world.snailFactor;
     const distance = pool.distance[index]! + speed * dt;
     const road = world.paths[pool.pathIndex[index]!] ?? world.path;
     if (distance >= road.length) {

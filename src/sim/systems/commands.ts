@@ -66,7 +66,7 @@ function findTower(world: World, towerUid: number): TowerState | undefined {
   return world.towers.find((tower) => tower.uid === towerUid);
 }
 
-function ownedUpgrades(def: TowerDef, tiers: readonly [number, number, number]): UpgradeDef[] {
+export function ownedUpgrades(def: TowerDef, tiers: readonly [number, number, number]): UpgradeDef[] {
   return def.upgrades.filter((upgrade) => upgrade.tier <= tiers[upgrade.path]);
 }
 

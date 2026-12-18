@@ -1,0 +1,12 @@
+{
+  "cap": 5,
+  "startCount": 1,
+  "notNowSay": "Not now",
+  "items": [
+    { "id": "snail_shell", "name": "Snail Shell", "say": "Snail Shell", "effect": "slow", "factor": 0.5, "seconds": 10 },
+    { "id": "golden_acorn", "name": "Golden Acorn", "say": "Golden Acorn. Tap a friend!", "effect": "maxFriend" },
+    { "id": "seed_rain", "name": "Seed Rain", "say": "Seed Rain", "effect": "seeds", "amount": 300 },
+    { "id": "heart_berry", "name": "Heart Berry", "say": "Heart Berry", "effect": "hearts", "amount": 5 },
+    { "id": "leaf_storm", "name": "Leaf Storm", "say": "Leaf Storm", "effect": "popAll" }
+  ]
+}

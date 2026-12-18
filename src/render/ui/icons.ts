@@ -52,6 +52,11 @@ export function glyphKey(name: Glyph): string {
 /** The seed picture used everywhere (counters, prices, sell): the painted acorn icon. */
 export const SEED_KEY = glyphKey('acorn');
 
+/** Painted power-up pictures (and 'backpack'), loaded from public/assets/ui/powerups/. */
+export function powerupKey(id: string): string {
+  return `ui/powerup_${id}`;
+}
+
 export const HAND_KEY = 'ui/hand_point';
 /** Pointing hand, 420 x 246 px. The fingertip is at this fraction of its width and height (read from the alpha mask). */
 export const HAND_TIP = { x: 0.998, y: 0.1721, ratio: 246 / 420 } as const;

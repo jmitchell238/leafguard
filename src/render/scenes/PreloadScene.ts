@@ -7,7 +7,8 @@ import { defaultSave, type SaveData } from '../../save/types';
 import { promoteAtlas } from '../kitLoad';
 import { generatePlaceholders } from '../placeholders';
 import { bindView } from '../view/viewport';
-import { GLYPHS, HAND_KEY, HUD_ART, glyphKey } from '../ui/icons';
+import { powerupsData } from '../../data/powerups';
+import { GLYPHS, HAND_KEY, HUD_ART, glyphKey, powerupKey } from '../ui/icons';
 
 /** Packed pictures that load with the game. Each frame gets its own key so the views can keep asking art.ts for a key. The later themes' kits load with their map (kitLoad.ts). */
 const ATLASES = ['friends', 'gloops', 'fx', 'scenery', 'kit', 'kit_autumn', 'kit_pond', 'kit_snow'] as const;
@@ -55,6 +56,9 @@ export class PreloadScene extends Phaser.Scene {
     this.load.image('ui/star_off', `${base}assets/ui/star_off.png`);
     this.load.image(HAND_KEY, `${base}assets/ui/icons/hand_point.png`);
     for (const name of GLYPHS) this.load.image(glyphKey(name), `${base}assets/ui/icons/icon_${name}.png`);
+    for (const id of ['backpack', ...powerupsData.items.map((item) => item.id)]) {
+      this.load.image(powerupKey(id), `${base}assets/ui/powerups/${id}.png`);
+    }
     for (const art of Object.values(HUD_ART)) this.load.image(art.key, `${base}assets/ui/hud/${art.file}`);
   }
 

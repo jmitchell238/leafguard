@@ -1,4 +1,4 @@
-import { hudLayout, type HudSlot } from '../../src/render/ui/layout';
+import { backpackSlots, hudLayout, type HudSlot } from '../../src/render/ui/layout';
 import { viewFor } from '../../src/render/view/viewport';
 import { expect, test } from 'vitest';
 import {
@@ -125,4 +125,23 @@ test('a window too narrow for two columns falls back to one column at the normal
   expect(l.columns).toBe(1);
   expect(l.s).toBe(1);
   expect(l.left.s).toBe(1);
+});
+
+test('the backpack and power-up row are at least 110 wide, in the bottom-left, and clear of the shop strip', () => {
+  for (const [w, h, u] of [[1600, 1200, 1], [2600, 1200, 1.8], [2100, 1200, 1.2]] as const) {
+    const view = viewFor(w, h);
+    const lay = hudLayout(view, u);
+    const slots = [lay.backpack, ...lay.powerups];
+    for (const slot of slots) {
+      expect(slot.w).toBeGreaterThanOrEqual(110 * u - 1e-6);
+      expect(slot.h).toBeGreaterThanOrEqual(110 * u - 1e-6);
+      expect(slot.x).toBeGreaterThanOrEqual(view.left);
+      expect(slot.y + slot.h).toBeLessThanOrEqual(view.bottom);
+    }
+    for (let i = 0; i < slots.length - 1; i++) expect(slots[i]!.x + slots[i]!.w).toBeLessThanOrEqual(slots[i + 1]!.x);
+    const last = lay.powerups[lay.powerups.length - 1]!;
+    expect(last.x + last.w).toBeLessThanOrEqual(lay.stripLeft);
+    expect(lay.powerups).toHaveLength(5);
+    expect(backpackSlots(view, u).backpack).toEqual(lay.backpack);
+  }
 });

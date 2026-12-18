@@ -1,3 +1,4 @@
+import type { PowerupsData } from '../data/powerups';
 import type { DifficultyDef, EnemyDef, MapDef, RoundDef, TowerDef } from '../data/schema';
 import { fromAutosave, toAutosave, type Autosave } from './snapshot';
 import { bake, type BakedPath } from './path';
@@ -12,6 +13,7 @@ import { bossSchedule, liveGroups, spawnDue, type LiveGroup } from './systems/sp
 import { fireArc, firePulse, fireRing, fireStraight } from './systems/attack';
 import { moveFriend, placeTower, sellTower, upgradeTower } from './systems/commands';
 import { stepProjectiles } from './systems/projectile';
+import { usePowerup } from './systems/powerups';
 import { pickTarget } from './systems/target';
 import type { Command, CommandResult, Phase, SimEvent, TowerState } from './types';
 
@@ -23,6 +25,7 @@ export interface WorldData {
   rounds: RoundDef[];
   difficulties: DifficultyDef[];
   maps: MapDef[];
+  powerups: PowerupsData;
 }
 
 /** Test switches handed in as plain data by the parent's debug menu. All off in normal play. */
@@ -48,6 +51,8 @@ export interface WorldOptions {
   hearts?: number;
   seeds?: number;
   debug?: Partial<SimDebug>;
+  /** How many of each power-up the backpack holds. Defaults to the data's startCount of each. */
+  backpack?: Record<string, number>;
 }
 
 export class World {
@@ -90,6 +95,11 @@ export class World {
   /** This round's bosses that have not walked in yet, soonest first, each with the second it arrives. */
   bossQueue: { id: string; at: number }[] = [];
   roundStartedAt = 0;
+  /** Power-ups in the backpack, by id. The outside world saves this after a power-up is used. */
+  backpack: Record<string, number> = {};
+  /** Snail Shell: until this sim time every gloop walks at snailFactor of its speed. */
+  snailUntil = -1;
+  snailFactor = 1;
   debug: SimDebug = noDebug();
 
   private readonly rounds: RoundDef[];
@@ -126,9 +136,21 @@ export class World {
     this.seeds = options.seeds ?? (typeof start === 'number' ? start : start[difficulty.id]);
     this.rng = mulberry32(options.seed ?? 1);
     this.debug = { ...noDebug(), ...options.debug };
+    this.setBackpack(options.backpack);
     if (this.debug.bossesOnly) this.round = this.lastRound;
     this.holdSeeds();
     this.autosave = toAutosave(this);
+  }
+
+  /** Fill the backpack from counts: unknown ids dropped, each clamped to 0..cap. Missing ids get startCount. */
+  setBackpack(counts?: Record<string, number>): void {
+    const { items, cap, startCount } = this.source.powerups;
+    const next: Record<string, number> = {};
+    for (const item of items) {
+      const have = counts?.[item.id];
+      next[item.id] = typeof have === 'number' && Number.isFinite(have) ? Math.max(0, Math.min(cap, Math.floor(have))) : startCount;
+    }
+    this.backpack = next;
   }
 
   /** With infinite seeds on, top the purse back up. */
@@ -151,6 +173,7 @@ export class World {
       this.autoStart = cmd.on;
       return { ok: true };
     }
+    if (cmd.type === 'usePowerup') return usePowerup(this, cmd.powerupId, cmd.towerUid);
     if (cmd.type === 'startRound') return this.startRound();
     if (cmd.type === 'placeTower') return placeTower(this, cmd.towerId, cmd.x, cmd.y);
     if (cmd.type === 'upgradeTower') return upgradeTower(this, cmd.towerUid, cmd.path);
@@ -209,6 +232,8 @@ export class World {
     this.bossQueue = [];
     this.time = 0;
     this.roundStartedAt = 0;
+    this.snailUntil = -1;
+    this.snailFactor = 1;
     this.autosave = restored.autosave;
     for (const index of [...this.enemies.aliveIndices]) this.enemies.free(index);
     for (const index of [...this.projectiles.aliveIndices]) this.projectiles.free(index);

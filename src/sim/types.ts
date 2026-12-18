@@ -9,7 +9,9 @@ export type Command =
   | { type: 'moveFriend'; towerUid: number; x: number; y: number }
   | { type: 'setTargetMode'; towerUid: number; mode: TargetMode }
   | { type: 'setSpeed'; speed: 0 | 1 | 2 | 3 } // 0 = paused
-  | { type: 'setAutoStart'; on: boolean };
+  | { type: 'setAutoStart'; on: boolean }
+  // Spend one power-up from the backpack. towerUid is needed only by the Golden Acorn.
+  | { type: 'usePowerup'; powerupId: string; towerUid?: number };
 
 export type FailReason =
   | 'not_enough_seeds'
@@ -18,7 +20,11 @@ export type FailReason =
   | 'locked_path'
   | 'path_maxed'
   | 'unknown_tower'
-  | 'game_over';
+  | 'game_over'
+  | 'unknown_powerup'
+  | 'none_left'
+  | 'not_running'
+  | 'not_needed';
 export type CommandResult = { ok: true; towerUid?: number } | { ok: false; reason: FailReason };
 
 // The sim tells the outside world what happened by emitting events. The renderer and audio
@@ -36,6 +42,7 @@ export type SimEvent =
   | { type: 'towerUpgraded'; towerUid: number; path: 0 | 1 | 2; tier: number }
   | { type: 'towerMoved'; towerUid: number }
   | { type: 'towerSold'; towerUid: number; refund: number }
+  | { type: 'powerupUsed'; powerupId: string; towerUid?: number }
   | { type: 'towerFired'; towerUid: number; kind: string; targetX: number; targetY: number }
   | { type: 'projectileHit'; x: number; y: number; damageType: DamageType }
   | { type: 'victory' }

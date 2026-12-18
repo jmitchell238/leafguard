@@ -42,6 +42,7 @@ export class GameScene extends Phaser.Scene {
       : new World(data, run?.mapId ?? 'meadow', run?.difficultyId ?? 'easy', { debug: simDebugOf(debug) });
     this.world.debug = simDebugOf(debug);
     this.world.holdSeeds();
+    this.world.setBackpack((this.registry.get('save') as SaveData | undefined)?.powerups);
     this.stepper.boost = debug.extraSpeed ? EXTRA_SPEED : 1;
     const map = this.world.map;
     const extraHearts = devHeartOverride(window.location.search, import.meta.env.DEV);
@@ -75,6 +76,7 @@ export class GameScene extends Phaser.Scene {
     const steps = this.stepper.advance(delta / 1000);
     for (let n = 0; n < steps; n++) this.world.tick(STEP);
     this.rememberSave();
+    this.rememberBackpack();
     this.announceEnd();
     const rangeUid = Number(this.registry.get('rangeUid') ?? 0);
     this.actors.sync(this.world, rangeUid);
@@ -114,6 +116,17 @@ export class GameScene extends Phaser.Scene {
     }
     this.registry.set('save', next);
     askToPersist();
+    void gameSave().then((store) => store.save(next));
+  }
+
+  /** A used power-up leaves the backpack for good: save the counts. A run with test switches on keeps its own. */
+  private rememberBackpack(): void {
+    if (!this.world.events.some((event) => event.type === 'powerupUsed')) return;
+    if (changesRun(debugNow())) return;
+    const current = this.registry.get('save') as SaveData | undefined;
+    if (!current) return;
+    const next: SaveData = { ...current, powerups: { ...this.world.backpack } };
+    this.registry.set('save', next);
     void gameSave().then((store) => store.save(next));
   }
 

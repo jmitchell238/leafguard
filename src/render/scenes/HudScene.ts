@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { audioBus } from '../../audio/audio';
+import { speak } from '../../audio/speech';
+import { powerupsData } from '../../data/powerups';
 import { anyDebug, debugNow } from '../../save/debug';
 import { placementData } from '../../data/placement';
 import type { Settings } from '../../save/types';
@@ -28,6 +30,7 @@ import type { HudLayout } from '../ui/layout';
 import { bindView } from '../view/viewport';
 import type { ViewContext } from '../view/viewport';
 import { UpgradePanel } from '../ui/UpgradePanel';
+import { PowerupBar } from '../ui/PowerupBar';
 import { HelpHand, markTutorialDone } from '../ui/HelpHand';
 import { helpStartStep } from '../ui/helpSteps';
 import type { HelpStep } from '../ui/helpSteps';
@@ -121,6 +124,10 @@ export class HudScene extends Phaser.Scene {
   private strip!: Phaser.GameObjects.Container;
   private markSize = CONFIRM_SIZE;
   private bossBar: BossBar | null = null;
+  private powerBar: PowerupBar | null = null;
+  /** The power-up waiting for a friend to be tapped (the Golden Acorn), or null. */
+  private waitingFor: string | null = null;
+  private friendGlow!: Phaser.GameObjects.Graphics;
 
   constructor() {
     super({ key: 'Hud', active: false });
@@ -165,6 +172,7 @@ export class HudScene extends Phaser.Scene {
     this.drawCards();
     this.drawBack();
     this.drawGhost();
+    this.drawPowerups();
     this.panel = new UpgradePanel(this, this.lay);
     this.strip.add(this.panel.root);
     this.strip.add(this.backRoot);
@@ -188,6 +196,8 @@ export class HudScene extends Phaser.Scene {
     this.refreshHint();
     this.refreshBossBar(dt);
     this.updateHelp();
+    this.powerBar?.sync(this.world, dt);
+    this.refreshFriendGlow();
     this.applyButtonSize();
     this.world.events.length = 0;
   }
@@ -496,6 +506,7 @@ export class HudScene extends Phaser.Scene {
   private pressCard(id: string, pointer: Phaser.Input.Pointer): void {
     if (this.blocked()) return;
     if (this.movingUid !== 0) this.endMove();
+    this.cancelPowerup();
     const price = this.priceOf(id);
     if (this.world.seeds < price) {
       const card = this.cards.find((entry) => entry.id === id);
@@ -563,6 +574,11 @@ export class HudScene extends Phaser.Scene {
     if (pointer.worldX >= BOARD_TAP.right || pointer.worldY < BOARD_TAP.top) return;
     if (this.overMark(pointer.worldX, pointer.worldY)) return;
     if (this.help?.overSkip(pointer.worldX, pointer.worldY)) return;
+    if (this.powerBar?.covers(pointer.worldX, pointer.worldY)) return;
+    if (this.waitingFor) {
+      this.giveToFriend(pointer.worldX, pointer.worldY);
+      return;
+    }
     if (this.pickedId) {
       // A press on the board puts the ghost there (and a drag moves it); it settles when the finger lifts.
       this.ghostPoint = { x: pointer.worldX, y: pointer.worldY, dragging: true };
@@ -848,6 +864,102 @@ export class HudScene extends Phaser.Scene {
     }
   }
 
+  private drawPowerups(): void {
+    this.friendGlow = this.add.graphics().setDepth(16);
+    this.powerBar = new PowerupBar(
+      this,
+      this.lay,
+      powerupsData.items,
+      () => this.onBackpack(),
+      (id) => this.usePowerup(id),
+    );
+    this.powerBar.setActive(this.waitingFor);
+  }
+
+  /** Tap the backpack: open or close the row. While a power-up waits for a friend, tapping it again cancels. */
+  private onBackpack(): void {
+    if (this.blocked()) return;
+    const bar = this.powerBar;
+    if (!bar) return;
+    if (this.waitingFor) {
+      this.cancelPowerup();
+      bar.setOpen(false);
+      return;
+    }
+    if (!bar.isOpen()) this.clearPick();
+    bar.setOpen(!bar.isOpen());
+  }
+
+  /** Stop waiting for a friend to be tapped. */
+  private cancelPowerup(): void {
+    this.waitingFor = null;
+    this.powerBar?.setActive(null);
+  }
+
+  /** Tap a power-up picture. Speak its name inside the tap; most work at once, the Golden Acorn then asks for a friend. */
+  private usePowerup(id: string): void {
+    if (this.blocked()) return;
+    const item = powerupsData.items.find((entry) => entry.id === id);
+    if (!item) return;
+    const refuse = (): void => {
+      speak(powerupsData.notNowSay);
+      this.powerBar?.shake(id);
+    };
+    if ((this.world.backpack[id] ?? 0) <= 0) {
+      refuse();
+      return;
+    }
+    if (item.effect === 'maxFriend') {
+      if (this.world.towers.length === 0) {
+        refuse();
+        return;
+      }
+      this.clearPick();
+      this.registry.set('rangeUid', 0);
+      this.waitingFor = id;
+      this.powerBar?.setActive(id);
+      this.powerBar?.setOpen(false);
+      speak(item.say);
+      return;
+    }
+    const result = this.world.dispatch({ type: 'usePowerup', powerupId: id });
+    if (!result.ok) {
+      refuse();
+      return;
+    }
+    speak(item.say);
+    this.powerBar?.setOpen(false);
+  }
+
+  /** The Golden Acorn is waiting: a tap on a friend gives it. A tap on empty grass does nothing. */
+  private giveToFriend(x: number, y: number): void {
+    const id = this.waitingFor;
+    const tower = this.towerAt(x, y);
+    if (!id || !tower) return;
+    const result = this.world.dispatch({ type: 'usePowerup', powerupId: id, towerUid: tower.uid });
+    if (!result.ok) {
+      speak(powerupsData.notNowSay);
+      return;
+    }
+    this.cancelPowerup();
+    this.registry.set('rangeUid', tower.uid);
+  }
+
+  /** While the Golden Acorn waits, every friend wears a soft pulsing gold ring (about 1.5 pulses a second). */
+  private refreshFriendGlow(): void {
+    const pen = this.friendGlow;
+    pen.clear();
+    if (!this.waitingFor) return;
+    const pulse = 0.55 + 0.35 * Math.sin((this.time.now / 1000) * Math.PI * 3);
+    for (const tower of this.world.towers) {
+      const reach = (this.world.towersById.get(tower.towerId)?.footprint ?? 28) + 22;
+      pen.lineStyle(10, 0xffd24a, pulse);
+      pen.strokeCircle(tower.x, tower.y, reach);
+      pen.fillStyle(0xffd24a, pulse * 0.25);
+      pen.fillCircle(tower.x, tower.y, reach);
+    }
+  }
+
   private applyButtonSize(): void {
     const settings = this.registry.get('settings') as Settings | undefined;
     const scale = settings?.bigButtons === false ? 0.8 : 1;
@@ -864,6 +976,7 @@ export class HudScene extends Phaser.Scene {
       } else if (event.type === 'enemyLeaked') audioBus.play('leak');
       else if (event.type === 'towerPlaced' || event.type === 'towerMoved') audioBus.play('place');
       else if (event.type === 'towerUpgraded') audioBus.play('upgrade');
+      else if (event.type === 'powerupUsed') audioBus.play('powerup');
       else if (event.type === 'roundStarted') audioBus.play('roundStart');
       else if (event.type === 'bossSpawned') audioBus.play('boss');
       else if (event.type === 'victory') {
@@ -877,8 +990,11 @@ export class HudScene extends Phaser.Scene {
   }
 
   private floatPops(): void {
+    let floats = 0;
     for (const event of this.world.events) {
       if (event.type !== 'enemyPopped') continue;
+      if (++floats > 40) break; // a Leaf Storm pops everything at once
+
       const label = this.add.text(event.x, event.y, `+${event.seeds}`, woodText(34)).setOrigin(0.5).setDepth(20);
       this.tweens.add({
         targets: label,

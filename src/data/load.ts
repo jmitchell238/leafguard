@@ -2,6 +2,7 @@ import difficultiesJson from '../../data/difficulties.json';
 import enemiesJson from '../../data/enemies.json';
 import roundsJson from '../../data/rounds.json';
 import towersJson from '../../data/towers.json';
+import { powerupsData, type PowerupsData } from './powerups';
 import type { DifficultyDef, EnemyDef, MapDef, RoundDef, TowerDef } from './schema';
 import { validateGameFiles } from './validators';
 
@@ -11,6 +12,7 @@ export interface GameData {
   rounds: RoundDef[];
   difficulties: DifficultyDef[];
   maps: MapDef[];
+  powerups: PowerupsData;
   towersById: ReadonlyMap<string, TowerDef>;
   enemiesById: ReadonlyMap<string, EnemyDef>;
   roundsByNumber: ReadonlyMap<number, RoundDef>;
@@ -40,6 +42,7 @@ export function loadGameData(): GameData {
     enemies: files.enemies,
     rounds: files.rounds,
     difficulties: files.difficulties,
+    powerups: powerupsData,
     maps: [...files.maps].sort((a, b) => a.level.order - b.level.order),
     towersById: new Map(files.towers.map((tower) => [tower.id, tower])),
     enemiesById: new Map(files.enemies.map((enemy) => [enemy.id, enemy])),

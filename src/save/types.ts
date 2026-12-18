@@ -1,4 +1,5 @@
 import type { Autosave } from '../sim/snapshot';
+import { defaultPowerups, type Backpack } from './powerups';
 
 /** Saved choices from GAME_SPEC section 13. */
 export interface Settings {
@@ -21,6 +22,8 @@ export interface SaveData {
   best: Record<string, 1 | 2 | 3>;
   tutorialDone: boolean;
   autosave: Autosave | null;
+  /** Power-ups in the backpack, by id (max `cap` of each; data/powerups.json). */
+  powerups: Backpack;
 }
 
 export function defaultSettings(): Settings {
@@ -44,5 +47,6 @@ export function defaultSave(): SaveData {
     best: {},
     tutorialDone: false,
     autosave: null,
+    powerups: defaultPowerups(),
   };
 }

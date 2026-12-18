@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { audioBus } from '../../audio/audio';
 import { debugNow, defaultDebug, setDebug, type DebugOption, type DebugSettings } from '../../save/debug';
 import { gameSave } from '../../save/device';
+import { fullPowerups } from '../../save/powerups';
 import { defaultSave, type SaveData } from '../../save/types';
 import { inkText, woodText } from '../ui/menu';
 import { slideSwitch, type SlideSwitch } from '../ui/slideSwitch';
@@ -74,7 +75,12 @@ export class DebugScene extends Phaser.Scene {
       this.draw?.();
     });
     const eraseLabel = this.action(COL_X[1]!, actionY, 'Erase save', () => this.erase());
-    this.action(600, actionY + 190, 'Back', () => this.scene.start('Title'), 400);
+    const fillLabel = this.action(COL_X[0]!, actionY + 190, 'Fill backpack', () => {
+      this.fillBackpack();
+      fillLabel.setText('Backpack full!');
+      this.time.delayedCall(1500, () => fillLabel.setText('Fill backpack'));
+    });
+    this.action(COL_X[1]!, actionY + 190, 'Back', () => this.scene.start('Title'));
 
     this.draw = (): void => {
       const settings = debugNow();
@@ -104,6 +110,14 @@ export class DebugScene extends Phaser.Scene {
     hit.setInteractive({ useHandCursor: false });
     hit.on('pointerdown', onPress);
     return text;
+  }
+
+  /** Put every power-up at its cap and save it. */
+  private fillBackpack(): void {
+    const current = (this.registry.get('save') as SaveData | undefined) ?? defaultSave();
+    const next: SaveData = { ...current, powerups: fullPowerups() };
+    this.registry.set('save', next);
+    void gameSave().then((store) => store.save(next));
   }
 
   /** Erase the progress (stars, bests, the resume point). The first tap arms it; the second does it. */

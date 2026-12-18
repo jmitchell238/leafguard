@@ -82,6 +82,34 @@ export interface HudLayout {
   left: { x: number; y: number; s: number };
   /** The help hand's skip X. */
   skip: HudSlot;
+  /** The backpack button, bottom-left of the screen. */
+  backpack: HudSlot;
+  /** The five power-up buttons, in a row that opens to the right of the backpack. */
+  powerups: HudSlot[];
+}
+
+/** Power-up buttons in the open row, in design units. At least 110 wide, with a gap. */
+export const POWERUP_SIZE = 120;
+export const POWERUP_GAP = 12;
+export const BACKPACK_SIZE = 110;
+export const BACKPACK_MARGIN = 16;
+export const POWERUP_COUNT = 5;
+
+/** The backpack button and the row it opens, pinned to the bottom-left corner. `u` is the screen's UI scale. */
+export function backpackSlots(view: ViewRect, u = 1): { backpack: HudSlot; powerups: HudSlot[] } {
+  const size = BACKPACK_SIZE * u;
+  const backpack: HudSlot = { x: view.left + BACKPACK_MARGIN * u, y: view.bottom - size - BACKPACK_MARGIN * u, w: size, h: size, s: u };
+  const step = (POWERUP_SIZE + POWERUP_GAP) * u;
+  const first = backpack.x + size + POWERUP_GAP * u;
+  const rowSize = POWERUP_SIZE * u;
+  const powerups = Array.from({ length: POWERUP_COUNT }, (_, n): HudSlot => ({
+    x: first + n * step,
+    y: view.bottom - rowSize - BACKPACK_MARGIN * u,
+    w: rowSize,
+    h: rowSize,
+    s: u,
+  }));
+  return { backpack, powerups };
 }
 
 /** The board's own tap area: the sim's play area. Taps outside it cannot place a friend. */
@@ -133,6 +161,7 @@ export function hudLayout(view: ViewRect, u = 1): HudLayout {
       cards: [0, 1, 2, 3, 4].map((n) => slot(shopCardBox(n), dx, dy)),
       upgrades: [0, 1, 2].map((n) => slot(upgradeBox(n), dx, dy)),
       left: { ...left, s: 1 },
+      ...backpackSlots(view, u),
       skip: { ...skip, x: view.left + SKIP_DESIGN.x, y: view.top + SKIP_DESIGN.y, w: SKIP_DESIGN.w, h: SKIP_DESIGN.h, s: 1 },
     };
   }
@@ -162,5 +191,6 @@ export function hudLayout(view: ViewRect, u = 1): HudLayout {
     upgrades: [0, 1, 2].map((n) => box(c1, y0 + n * PANEL_ROW * s, COL_W, 120)),
     left,
     skip,
+    ...backpackSlots(view, u),
   };
 }
