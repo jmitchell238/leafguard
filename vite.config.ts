@@ -2,12 +2,14 @@ import { defineConfig } from 'vite';
 import { readFileSync } from 'node:fs';
 import { VitePWA } from 'vite-plugin-pwa';
 
-const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as { version: string };
+// One version for the whole game, in the same place and form as the other arcade games: public/js/config.js.
+const versionFile = readFileSync(new URL('./public/js/config.js', import.meta.url), 'utf-8');
+const gameVersion = /GAME_VERSION\s*=\s*'([^']+)'/.exec(versionFile)?.[1] ?? '0.0.000';
 
 export default defineConfig({
   base: '/leafguard/',
   define: {
-    __APP_VERSION__: JSON.stringify(pkg.version),
+    __APP_VERSION__: JSON.stringify(gameVersion),
   },
   server: {
     headers: {

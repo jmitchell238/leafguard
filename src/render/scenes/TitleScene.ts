@@ -36,6 +36,16 @@ export class TitleScene extends Phaser.Scene {
     pictureSign(this, view.left + 140, view.bottom - 160, 180, 'ui/btn_home', () => goHub());
     pictureSign(this, view.right - 140, view.bottom - 160, 180, 'ui/btn_settings', () => this.openSettings());
 
+    // The game version, small in the bottom-right corner under Settings.
+    this.add
+      .text(view.right - 16, view.bottom - 12, `v${__APP_VERSION__}`, {
+        fontFamily: 'Arial, sans-serif',
+        fontSize: '28px',
+        color: '#5d3a1a',
+      })
+      .setOrigin(1, 1)
+      .setAlpha(0.8);
+
     const corner = this.add.rectangle(view.right - 55, view.top + 55, 110, 110, 0xffffff, 0.001);
     corner.setInteractive({ useHandCursor: false });
     corner.on('pointerdown', () => {
