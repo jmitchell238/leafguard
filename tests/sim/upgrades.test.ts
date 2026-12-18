@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { loadGameData } from '../../src/data/load';
 import { applyUpgrades } from '../../src/sim/stats';
-import { canBuyUpgrade } from '../../src/sim/upgrades';
+import { canBuyUpgrade, maxedTiers } from '../../src/sim/upgrades';
 import { World } from '../../src/sim/world';
 
 const data = loadGameData();
@@ -41,40 +41,25 @@ test('keen eyes sees sneaky gloops and reaches 240', () => {
   expect(world.towers[0]?.attack.range).toBe(240);
 });
 
-test('crosspath rules allow 3-2-0 and 3-0-1 and reject the rest', () => {
-  const legal = squirrelWorld();
-  expect(buy(legal, 0).ok).toBe(true);
-  expect(buy(legal, 0).ok).toBe(true);
-  expect(buy(legal, 0).ok).toBe(true);
-  expect(buy(legal, 1).ok).toBe(true);
-  expect(buy(legal, 1).ok).toBe(true);
-  expect(legal.towers[0]?.tiers).toEqual([3, 2, 0]);
+test('every path can reach tier 3, in any order', () => {
+  const world = squirrelWorld();
+  for (const path of [2, 0, 1, 2, 1, 0, 1, 0, 2] as const) expect(buy(world, path).ok).toBe(true);
+  expect(world.towers[0]?.tiers).toEqual([3, 3, 3]);
+});
 
-  const cross = squirrelWorld();
-  expect(buy(cross, 0).ok).toBe(true);
-  expect(buy(cross, 0).ok).toBe(true);
-  expect(buy(cross, 0).ok).toBe(true);
-  expect(buy(cross, 2).ok).toBe(true);
-  expect(cross.towers[0]?.tiers).toEqual([3, 0, 1]);
-
-  const twoTops = squirrelWorld();
-  for (let n = 0; n < 3; n++) expect(buy(twoTops, 0).ok).toBe(true);
-  expect(buy(twoTops, 1).ok).toBe(true);
-  expect(buy(twoTops, 1).ok).toBe(true);
-  expect(buy(twoTops, 1)).toEqual({ ok: false, reason: 'locked_path' });
-  expect(twoTops.towers[0]?.tiers).toEqual([3, 2, 0]);
-
-  const threePaths = squirrelWorld();
-  expect(buy(threePaths, 0).ok).toBe(true);
-  expect(buy(threePaths, 1).ok).toBe(true);
-  expect(buy(threePaths, 2)).toEqual({ ok: false, reason: 'locked_path' });
-  expect(threePaths.towers[0]?.tiers).toEqual([1, 1, 0]);
-
+test('a fourth tier, a skipped tier and a maxed path are refused', () => {
+  const world = squirrelWorld();
+  for (let n = 0; n < 3; n++) expect(buy(world, 0).ok).toBe(true);
+  expect(buy(world, 0)).toEqual({ ok: false, reason: 'path_maxed' });
+  expect(canBuyUpgrade({ tiers: [3, 0, 0] }, 0, 4)).toBe(false);
   expect(canBuyUpgrade({ tiers: [0, 0, 0] }, 0, 2)).toBe(false);
+  expect(canBuyUpgrade({ tiers: [3, 3, 0] }, 2, 1)).toBe(true);
+  expect(canBuyUpgrade({ tiers: [3, 3, 2] }, 2, 3)).toBe(true);
+  expect(world.towers[0]?.tiers).toEqual([3, 0, 0]);
+});
 
-  const maxed = squirrelWorld();
-  for (let n = 0; n < 3; n++) expect(buy(maxed, 0).ok).toBe(true);
-  expect(buy(maxed, 0)).toEqual({ ok: false, reason: 'path_maxed' });
+test('maxedTiers is 3-3-3 for every friend', () => {
+  for (const def of data.towers) expect(maxedTiers(def)).toEqual([3, 3, 3]);
 });
 
 test('recomputing from the base matches applying upgrades one at a time', () => {

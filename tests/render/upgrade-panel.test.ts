@@ -26,16 +26,17 @@ test('three buys on one path fill the dots and then show MAX', () => {
   expect(three.buyable).toBe(false);
 });
 
-test('a tier-3 path locks the other tier-3 and the unused path', () => {
+test('a tier-3 path does not lock any other path', () => {
   const maxed = upgradeFace([3, 2, 0], 0, squirrel.upgrades, easy, 5000);
   const second = upgradeFace([3, 2, 0], 1, squirrel.upgrades, easy, 5000);
   const third = upgradeFace([3, 2, 0], 2, squirrel.upgrades, easy, 5000);
   expect(maxed.maxed).toBe(true);
   expect(second.maxed).toBe(false);
-  expect(second.locked).toBe(true);
-  expect(second.buyable).toBe(false);
-  expect(third.locked).toBe(true);
-  expect(third.buyable).toBe(false);
+  expect(second.locked).toBe(false);
+  expect(second.buyable).toBe(true);
+  expect(third.locked).toBe(false);
+  expect(third.buyable).toBe(true);
+  expect(upgradeFace([3, 3, 3], 1, squirrel.upgrades, easy, 5000).maxed).toBe(true);
 });
 
 test('a poor upgrade is shown and cannot be bought', () => {

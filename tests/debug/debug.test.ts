@@ -94,12 +94,10 @@ test("can't lose: leaks cost nothing and the run is never lost", () => {
   expect(normal.hearts).toBeLessThan(start);
 });
 
-test('friends maxed: every friend in the data is placed at legal top tiers', () => {
+test('friends maxed: every friend in the data is placed at tiers 3-3-3', () => {
   for (const def of data.towers) {
     const tiers = maxedTiers(def);
-    expect(tiers.filter((t) => t > 0).length).toBeLessThanOrEqual(2);
-    expect(tiers.filter((t) => t === 3).length).toBe(1);
-    expect(tiers.reduce((a, b) => a + b, 0)).toBe(5);
+    expect(tiers).toEqual([3, 3, 3]);
     const owned: [number, number, number] = [0, 0, 0];
     for (const path of [0, 1, 2] as const) {
       for (let tier = 1; tier <= tiers[path]; tier++) {
@@ -112,7 +110,7 @@ test('friends maxed: every friend in the data is placed at legal top tiers', () 
   const placed = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 360 });
   expect(placed.ok).toBe(true);
   const tower = world.towers[0]!;
-  expect(tower.tiers.reduce((a, b) => a + b, 0)).toBe(5);
+  expect(tower.tiers).toEqual([3, 3, 3]);
   const plain = new World(data, 'meadow', 'easy');
   plain.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 360 });
   expect(tower.attack).not.toEqual(plain.towers[0]!.attack);

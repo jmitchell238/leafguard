@@ -50,7 +50,7 @@ leafguard/
       spatialHash.ts            uniform grid for fast range queries
       pools.ts                  EnemyPool and ProjectilePool (typed arrays)
       stats.ts                  applyUpgrades(base, effects), prices, sell value
-      upgrades.ts               canBuyUpgrade, crosspath rules
+      upgrades.ts               canBuyUpgrade (every path to tier 3)
       damage.ts                 applyHit(): layers, children, immunity, slow
       systems/
         commands.ts  spawn.ts  move.ts  regrow.ts  target.ts
