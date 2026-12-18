@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { facingToward, frameIndexAt, mirrorLaunch, pickAttack } from './animMath';
+import { attackRate, facingToward, frameIndexAt, launchWorld, pickAttack } from './animMath';
 import type { AttackAction } from './animMath';
 
 /** Where the projectile leaves the paw: pixels from the feet, in the atlas, for a right-facing frame (y is negative above the ground). */
@@ -30,6 +30,10 @@ export type Facing = 'left' | 'right';
 export interface PlayOptions {
   /** Overrides the action's own looping. */
   loop?: boolean;
+  /** Plays faster (above 1) or slower (below 1) than the action's own speed. Default 1. */
+  rate?: number;
+  /** For a throw: seconds until the next shot. Plays fast enough to finish in time and to release quickly (see attackRate). */
+  fireSeconds?: number;
 }
 
 /**
@@ -43,6 +47,7 @@ export class AnimalSprite {
   private action = 'idle';
   private loop = true;
   private elapsed = 0;
+  private rate = 1;
   private facing: Facing = 'right';
   private released = false;
   private lastFrame = -1;
@@ -77,6 +82,11 @@ export class AnimalSprite {
     if (!def) return;
     this.action = action;
     this.loop = options.loop ?? def.loop;
+    this.rate = options.rate && options.rate > 0 ? options.rate : 1;
+    if (options.fireSeconds != null) {
+      const info = this.def.anchors.actions[action];
+      this.rate = attackRate(info?.frames ?? 1, info?.release ?? null, def.fps, options.fireSeconds);
+    }
     this.elapsed = 0;
     this.released = false;
     this.lastFrame = -1;
@@ -101,24 +111,29 @@ export class AnimalSprite {
    * side-throw paw (a steady reference point), not from the feet, so low targets pick attack_down.
    * (Measuring from each pose's own paw would flip-flop: the down paw sits lower, which flattens the angle.)
    */
-  aimAtPoint(x: number, y: number): AttackAction {
+  aimAtPoint(x: number, y: number, options: PlayOptions = {}): AttackAction {
     this.face(facingToward(x - this.image.x, this.facing));
     const paw = this.launchPoint('attack_side');
     const action = pickAttack(x - paw.x, y - paw.y);
-    this.play(action);
+    this.play(action, options);
     return action;
+  }
+
+  /** Jumps the clock ahead, so a crowd of animals does not breathe in step. */
+  seek(ms: number): void {
+    this.elapsed = Math.max(0, ms);
+    this.show();
   }
 
   /** The world position where the projectile leaves the paw in the current pose (the release frame of a throw). */
   launchPoint(action: string = this.action): { x: number; y: number } {
     const info = this.def.anchors.actions[action];
     const n = Math.max(0, info?.release ?? Math.max(0, this.frameNumber()));
-    const p = mirrorLaunch(info?.launch[n] ?? { x: 0, y: 0 }, this.facing);
-    return { x: this.image.x + p.x * this.scale, y: this.image.y + p.y * this.scale };
+    return launchWorld({ x: this.image.x, y: this.image.y }, info?.launch[n] ?? { x: 0, y: 0 }, this.scale, this.facing);
   }
 
   update(deltaMs: number): void {
-    this.elapsed += deltaMs;
+    this.elapsed += deltaMs * this.rate;
     const seq = this.sequence();
     const def = this.def.actions[this.action];
     if (!def) return;

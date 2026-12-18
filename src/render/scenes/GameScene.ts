@@ -79,7 +79,8 @@ export class GameScene extends Phaser.Scene {
     this.rememberBackpack();
     this.announceEnd();
     const rangeUid = Number(this.registry.get('rangeUid') ?? 0);
-    this.actors.sync(this.world, rangeUid);
+    // Animations run on game time: x2/x3 and the debug speed-up speed them up, and pause (speed 0) freezes them.
+    this.actors.sync(this.world, rangeUid, delta * this.stepper.speed * this.stepper.boost);
     if (this.world.autoStart && this.world.phase === 'idle') {
       this.idleFor += delta / 1000;
       if (this.idleFor >= 1.5) {

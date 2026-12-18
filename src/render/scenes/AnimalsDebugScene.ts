@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { loadGameData } from '../../data/load';
 import { audioBus } from '../../audio/audio';
 import { AnimalSprite } from '../anim/AnimalSprite';
-import { ANIMALS, animalAtlasFiles, animalById } from '../anim/animalDefs';
+import { animalById } from '../anim/animalDefs';
 import type { AnimalInfo, ProjectileStyle } from '../anim/animalDefs';
 import { REACH, volleyParts } from '../anim/volley';
 import { scaledDelta } from '../anim/animMath';
@@ -57,14 +57,6 @@ export class AnimalsDebugScene extends Phaser.Scene {
 
   constructor() {
     super('AnimalsDebug');
-  }
-
-  preload(): void {
-    for (const info of ANIMALS) {
-      if (this.textures.exists(info.key)) continue;
-      const files = animalAtlasFiles(import.meta.env.BASE_URL, info);
-      this.load.atlas(info.key, files.png, files.json);
-    }
   }
 
   init(data: { selected?: string }): void {

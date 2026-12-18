@@ -1,14 +1,32 @@
 import type Phaser from 'phaser';
-import { GLOOP_LOOKS, confettiFrame, friendFrame, gloopBodyPx, gloopFrame, gloopModFrame, projectileFrame } from '../art';
+import { GLOOP_LOOKS, confettiFrame, gloopBodyPx, gloopFrame, gloopModFrame, projectileFrame } from '../art';
+import { AnimalSprite } from '../anim/AnimalSprite';
+import { animalById } from '../anim/animalDefs';
+import type { AnimalInfo } from '../anim/animalDefs';
+import { BOARD_FEET_DROP, boardScale, facingToward, idleStartMs, isSpecialShot, shotBlend } from '../anim/animMath';
 import { particleCount } from '../fx';
 import { BossView } from './bossFx';
 import { PulseFx } from './pulseFx';
-import { MOD_BOUNCY, MOD_HELMET, MOD_SNEAKY } from '../../sim/pools';
+import { MOD_BOUNCY, MOD_HELMET, MOD_SNEAKY, PROJECTILE_CAPACITY } from '../../sim/pools';
 import type { SimEvent } from '../../sim/types';
 import type { World } from '../../sim/world';
 
 /** How much of a gloop's box the painted body fills, so small gloops stay about as wide as the road. */
 const GLOOP_BODY_SHARE = 0.6;
+
+/** A shot leaves the paw and slides to its true flight line over this many units of travel (looks only; the sim is unchanged). */
+const SHOT_BLEND_UNITS = 140;
+/** A new shot belongs to the friend whose centre is within this many units of where the shot started. */
+const SHOT_OWNER_RADIUS = 60;
+
+/** One placed friend: its animated picture, how many times it has fired, and where its last shot left the paw (relative to its centre). */
+interface Rig {
+  sprite: AnimalSprite;
+  info: AnimalInfo;
+  shots: number;
+  offX: number;
+  offY: number;
+}
 
 /** Every road starts 80 units past a board edge (left, top, right or bottom). Gloops fade in over their first 60 units of road. */
 const GLOOP_FADE_WIDTH = 60;
@@ -33,8 +51,10 @@ export class ActorView {
   private readonly facing = new Map<number, { x: number; left: boolean }>();
   private readonly spareGloops: Phaser.GameObjects.Image[] = [];
   private readonly spareMods: Phaser.GameObjects.Image[] = [];
-  private readonly friends = new Map<number, Phaser.GameObjects.Image>();
-  private readonly spareFriends: Phaser.GameObjects.Image[] = [];
+  private readonly rigs = new Map<number, Rig>();
+  /** Paw offsets (from the friend's centre) for each live shot, set when the shot first appears. */
+  private readonly shotOffX = new Float32Array(PROJECTILE_CAPACITY);
+  private readonly shotOffY = new Float32Array(PROJECTILE_CAPACITY);
   private readonly shots = new Map<number, Phaser.GameObjects.Image>();
   private readonly spareShots: Phaser.GameObjects.Image[] = [];
   private readonly pops: Pop[] = [];
@@ -53,11 +73,14 @@ export class ActorView {
     this.bosses = new BossView(scene);
   }
 
-  sync(world: World, rangeUid: number): void {
+  /** `animMs` is how much animation time passed: real milliseconds times the game speed (zero while paused). */
+  sync(world: World, rangeUid: number, animMs = 0): void {
     this.syncGloops(world);
     this.bosses.sync(world);
     this.startPulses(world);
     this.syncFriends(world, rangeUid);
+    this.fireFriends(world);
+    for (const rig of this.rigs.values()) rig.sprite.update(animMs);
     this.syncShots(world);
     this.pulses.step(world.time);
     this.burst(world.events);
@@ -147,15 +170,18 @@ export class ActorView {
     const live = new Set<number>();
     this.range.clear();
     const lifted = Number(this.scene.registry.get('movingUid') ?? 0);
+    const size = 128;
     for (const tower of world.towers) {
       live.add(tower.uid);
-      const def = world.towersById.get(tower.towerId);
-      const sprite = this.take(this.friends, this.spareFriends, tower.uid, friendFrame(tower.towerId, 'base', 'idle', 0), 2);
-      const size = 128;
-      sprite.setPosition(tower.x, tower.y);
-      const [sx, sy] = this.pulses.squashFor(tower.uid, world.time);
-      sprite.setDisplaySize(size * sx, size * sy);
-      sprite.setAlpha(tower.uid === lifted ? 0.3 : 1); // a lifted friend leaves a faint mark where it will spring back to
+      let rig = this.rigs.get(tower.uid);
+      if (!rig) {
+        rig = this.makeRig(tower.uid, tower.towerId, tower.x, tower.y);
+        if (rig) this.rigs.set(tower.uid, rig);
+      }
+      if (rig) {
+        rig.sprite.image.setPosition(tower.x, tower.y + BOARD_FEET_DROP);
+        rig.sprite.image.setAlpha(tower.uid === lifted ? 0.3 : 1); // a lifted friend leaves a faint mark where it will spring back to
+      }
       const dots = tower.tiers[0] + tower.tiers[1] + tower.tiers[2];
       if (tower.uid === rangeUid) {
         const blind = this.scene.registry.get('colorBlindRange') === true;
@@ -169,7 +195,51 @@ export class ActorView {
         }
       }
     }
-    this.drop(this.friends, this.spareFriends, live);
+    for (const [uid, rig] of this.rigs) {
+      if (live.has(uid)) continue;
+      rig.sprite.destroy();
+      this.rigs.delete(uid);
+    }
+  }
+
+  private makeRig(uid: number, towerId: string, x: number, y: number): Rig | undefined {
+    const info = animalById(towerId);
+    if (!info || !this.scene.textures.exists(info.key)) return undefined;
+    const sprite = new AnimalSprite(this.scene, x, y + BOARD_FEET_DROP, boardScale(info.bodyPx, info.boardBodyHeight), info.def);
+    sprite.image.setDepth(2);
+    const idle = info.def.actions.idle;
+    const frames = idle?.sequence?.length ?? info.def.anchors.actions.idle?.frames ?? 1;
+    // Each friend starts its idle loop at its own point, so a crowd does not breathe in step.
+    if (idle) sprite.seek(idleStartMs(uid, (frames / idle.fps) * 1000));
+    return { sprite, info, shots: 0, offX: 0, offY: 0 };
+  }
+
+  /**
+   * A friend that fires faces its target and throws up, side or down by angle; every 4th shot of a friend with a
+   * tier-3 upgrade is its special pose instead. A new fire restarts the throw (never queues), played fast enough to finish
+   * before the next shot. The shot's paw position is remembered so the drawn projectile can leave from there.
+   */
+  private fireFriends(world: World): void {
+    for (const event of world.events) {
+      if (event.type !== 'towerFired') continue;
+      const rig = this.rigs.get(event.towerUid);
+      const tower = rig ? world.towers.find((t) => t.uid === event.towerUid) : undefined;
+      if (!rig || !tower) continue;
+      rig.shots++;
+      const tier = Math.max(tower.tiers[0], tower.tiers[1], tower.tiers[2]);
+      const options = { fireSeconds: tower.attack.rate };
+      let action: string;
+      if (isSpecialShot(rig.shots, tier)) {
+        rig.sprite.face(facingToward(event.targetX - rig.sprite.image.x, rig.sprite.facingSide));
+        rig.sprite.play('special', options);
+        action = 'special';
+      } else {
+        action = rig.sprite.aimAtPoint(event.targetX, event.targetY, options);
+      }
+      const paw = rig.sprite.launchPoint(action);
+      rig.offX = paw.x - tower.x;
+      rig.offY = paw.y - tower.y;
+    }
   }
 
   /** Pulse friends (the penguin) have no shot to draw, so each pulse gets a snowball burst. */
@@ -188,11 +258,38 @@ export class ActorView {
     for (const index of pool.aliveIndices) {
       live.add(index);
       const key = shotKey(pool.damageType[index] ?? 'poke', pool.radius[index] ?? 12);
+      const fresh = !this.shots.has(index);
       const sprite = this.take(this.shots, this.spareShots, index, key, 4);
-      sprite.setPosition(pool.x[index]!, pool.y[index]!);
+      const px = pool.x[index]!;
+      const py = pool.y[index]!;
+      if (fresh) this.claimShot(world, index, px, py);
+      // Visual only: a new shot starts at the paw and slides onto its real line; the sim position is unchanged.
+      const blend = shotBlend(pool.traveled[index]!, SHOT_BLEND_UNITS);
+      sprite.setPosition(px + this.shotOffX[index]! * blend, py + this.shotOffY[index]! * blend);
       sprite.setDisplaySize(36, 36);
     }
     this.drop(this.shots, this.spareShots, live);
+  }
+
+  /** Finds which friend threw a new shot (the one whose centre it started at) and keeps that friend's paw offset for it. */
+  private claimShot(world: World, index: number, x: number, y: number): void {
+    const pool = world.projectiles;
+    const speed = Math.hypot(pool.vx[index]!, pool.vy[index]!);
+    const back = speed > 0 ? pool.traveled[index]! / speed : 0;
+    const ox = x - pool.vx[index]! * back;
+    const oy = y - pool.vy[index]! * back;
+    let best: Rig | undefined;
+    let bestDist = SHOT_OWNER_RADIUS;
+    for (const tower of world.towers) {
+      const d = Math.hypot(tower.x - ox, tower.y - oy);
+      const rig = this.rigs.get(tower.uid);
+      if (rig && d <= bestDist) {
+        best = rig;
+        bestDist = d;
+      }
+    }
+    this.shotOffX[index] = best ? best.offX : 0;
+    this.shotOffY[index] = best ? best.offY : 0;
   }
 
   private burst(events: readonly SimEvent[]): void {

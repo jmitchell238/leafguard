@@ -27,6 +27,10 @@ export interface AnimalInfo {
   /** Atlas file stem under `public/assets/anim/`. */
   file: string;
   def: AnimalDef;
+  /** Visible (non-transparent) height of idle_0 in the atlas, in atlas pixels. Measured once from the PNG. */
+  bodyPx: number;
+  /** Visible body height of the friend's old static picture as drawn on the board (128-unit square), so friends keep their old relative sizes. */
+  boardBodyHeight: number;
   /** How big to draw it on the Debug stage (atlas pixels are scaled by this). */
   stageScale: number;
 }
@@ -42,6 +46,8 @@ function make(
   anchors: unknown,
   idle: ActionDef,
   stageScale: number,
+  bodyPx: number,
+  boardBodyHeight: number,
   specialFps = 9,
 ): AnimalInfo {
   return {
@@ -50,6 +56,8 @@ function make(
     key: `anim_${id}`,
     file,
     stageScale,
+    bodyPx,
+    boardBodyHeight,
     def: {
       key: `anim_${id}`,
       origin: atlas.meta.origin,
@@ -66,12 +74,12 @@ function make(
 }
 
 export const ANIMALS: readonly AnimalInfo[] = [
-  make('acorn_squirrel', 'squirrel', 'acorn', squirrelAtlas, squirrelAnchors, { fps: 3, loop: true, sequence: BOB }, 2.4),
-  make('porcupine_pal', 'porcupine_pal', 'quill', porcupineAtlas, porcupineAnchors, { fps: 3, loop: true, sequence: BOB }, 2.3),
-  make('thunderclap_bear', 'thunderclap_bear', 'shockwave', bearAtlas, bearAnchors, { fps: 3, loop: true, sequence: BOB }, 2.3),
-  make('snowball_penguin', 'snowball_penguin', 'snowball', penguinAtlas, penguinAnchors, { fps: 3, loop: true, sequence: BOB }, 2.2),
+  make('acorn_squirrel', 'squirrel', 'acorn', squirrelAtlas, squirrelAnchors, { fps: 3, loop: true, sequence: BOB }, 2.4, 211, 109.25),
+  make('porcupine_pal', 'porcupine_pal', 'quill', porcupineAtlas, porcupineAnchors, { fps: 3, loop: true, sequence: BOB }, 2.3, 209, 97.25),
+  make('thunderclap_bear', 'thunderclap_bear', 'shockwave', bearAtlas, bearAnchors, { fps: 3, loop: true, sequence: BOB }, 2.3, 202, 109.75),
+  make('snowball_penguin', 'snowball_penguin', 'snowball', penguinAtlas, penguinAnchors, { fps: 3, loop: true, sequence: BOB }, 2.2, 224, 104.75),
   // The bee hovers: its idle is a quicker wing-flap loop.
-  make('honey_bee', 'honey_bee', 'honey', honeyBeeAtlas, honeyBeeAnchors, { fps: 8, loop: true, sequence: [0, 1, 3, 1] }, 2.3),
+  make('honey_bee', 'honey_bee', 'honey', honeyBeeAtlas, honeyBeeAnchors, { fps: 8, loop: true, sequence: [0, 1, 3, 1] }, 2.3, 201, 96),
 ];
 
 export function animalById(id: string): AnimalInfo | undefined {

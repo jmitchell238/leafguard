@@ -4,6 +4,7 @@ import { audioBus } from '../../audio/audio';
 import { gameSave } from '../../save/device';
 import { fitSaveToLevels } from '../../save/migrate';
 import { defaultSave, type SaveData } from '../../save/types';
+import { ANIMALS, animalAtlasFiles } from '../anim/animalDefs';
 import { promoteAtlas } from '../kitLoad';
 import { generatePlaceholders } from '../placeholders';
 import { bindView } from '../view/viewport';
@@ -39,6 +40,11 @@ export class PreloadScene extends Phaser.Scene {
     const base = import.meta.env.BASE_URL;
     for (const name of ATLASES) {
       this.load.atlas(name, `${base}assets/${name}.png`, `${base}assets/${name}.json`);
+    }
+    // The animated friends: one sprite sheet each (about 1 MB), used on the board and in Debug > Animals.
+    for (const info of ANIMALS) {
+      const files = animalAtlasFiles(base, info);
+      this.load.atlas(info.key, files.png, files.json);
     }
     this.load.image('ui/title_wide', `${base}assets/ui/title_wide.jpg`);
     this.load.image('ui/btn_play', `${base}assets/ui/btn_play.png`);

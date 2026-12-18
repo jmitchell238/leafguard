@@ -833,3 +833,9 @@ Ask James before deciding any of these (the spec does not say):
 - The exact look of menus beyond the wireframes.
 - Anything about Wonder friends, heroes, or later maps.
 - Whether a rule should change because it feels wrong in play. (Report it; do not change data on your own. Balance changes are made by James.)
+
+---
+
+## 19. Animated friends (v0.2.020, looks only)
+
+Placed friends are animated sprites (idle loop, throw up/side/down, special), flipped to face their target. The shot leaves from the friend's paw. A friend with any tier-3 upgrade plays its special pose on every 4th shot (the shot itself is the normal one). Animations run on game speed and freeze when paused. The simulation is unchanged: no numbers, timing or rules moved.
