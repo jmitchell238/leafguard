@@ -1,16 +1,17 @@
 import { expect, test } from 'vitest';
 import {
-  ATTACK_MS,
-  REGRAB_AT,
-  RELEASE_AT,
   SLOW_FACTOR,
-  attackPose,
+  THROW_DOWN_DEG,
+  THROW_UP_DEG,
+  facingToward,
   frameIndexAt,
-  idlePose,
+  mirrorLaunch,
+  pickThrow,
   scaledDelta,
 } from '../../src/render/anim/animMath';
-import sheet from '../../public/assets/anim/squirrel_sheet.json';
-import rig from '../../public/assets/anim/squirrel_rig.json';
+import atlas from '../../public/assets/anim/squirrel.json';
+import anchors from '../../public/assets/anim/squirrel_anchors.json';
+import { SQUIRREL, SQUIRREL_ACTIONS } from '../../src/render/anim/squirrelDef';
 
 test('Slow plays at a quarter speed', () => {
   expect(SLOW_FACTOR).toBe(0.25);
@@ -27,55 +28,76 @@ test('frameIndexAt loops a clip and ends a one-shot clip', () => {
   expect(frameIndexAt(10, 0, 4, true)).toBe(-1);
 });
 
-test('the idle pose breathes and sways but stays small', () => {
-  for (let ms = 0; ms < 6000; ms += 100) {
-    const pose = idlePose(ms);
-    expect(Math.abs(pose.bodyScaleY - 1)).toBeLessThan(0.02);
-    expect(Math.abs(pose.tailAngle)).toBeLessThanOrEqual(7);
-    expect(pose.holdingAcorn).toBe(true);
-    expect(pose.flight).toBe(0);
-  }
+test('pickThrow chooses up, side or down by the angle to the target', () => {
+  expect(pickThrow(100, 0)).toBe('throw_side');
+  expect(pickThrow(100, -100)).toBe('throw_up');
+  expect(pickThrow(100, 100)).toBe('throw_down');
+  expect(pickThrow(0, -50)).toBe('throw_up');
+  expect(pickThrow(0, 50)).toBe('throw_down');
+  expect(pickThrow(0, 0)).toBe('throw_side');
+  // a target on the left gets the same pose as the mirror image on the right
+  expect(pickThrow(-100, -100)).toBe('throw_up');
+  expect(pickThrow(-100, 100)).toBe('throw_down');
+  expect(pickThrow(-100, 10)).toBe('throw_side');
 });
 
-test('the throw winds up, lets go of the acorn, and ends back at rest', () => {
-  expect(ATTACK_MS).toBeGreaterThan(0);
-  const start = attackPose(0, 0);
-  expect(start.armFrontAngle).toBeCloseTo(idlePose(0).armFrontAngle, 5);
-  expect(attackPose(0.45, 0).armFrontAngle).toBeLessThan(-60);
-  expect(attackPose(0.6, 0).armFrontAngle).toBeGreaterThan(0);
-  expect(attackPose(RELEASE_AT - 0.01, 0).holdingAcorn).toBe(true);
-  const flying = attackPose((RELEASE_AT + REGRAB_AT) / 2, 0);
-  expect(flying.holdingAcorn).toBe(false);
-  expect(flying.flight).toBeGreaterThan(0);
-  expect(flying.flight).toBeLessThan(1);
-  const end = attackPose(1, 0);
-  expect(end.holdingAcorn).toBe(true);
-  expect(end.flight).toBe(0);
-  expect(end.armFrontAngle).toBeCloseTo(idlePose(0).armFrontAngle, 5);
-  expect(end.armFrontScale).toBe(1);
+test('pickThrow thresholds sit exactly at the limits', () => {
+  const at = (deg: number) => [Math.cos((deg * Math.PI) / 180) * 100, -Math.sin((deg * Math.PI) / 180) * 100] as const;
+  expect(pickThrow(...at(THROW_UP_DEG - 1))).toBe('throw_side');
+  expect(pickThrow(...at(THROW_UP_DEG + 1))).toBe('throw_up');
+  expect(pickThrow(...at(-(THROW_DOWN_DEG - 1)))).toBe('throw_side');
+  expect(pickThrow(...at(-(THROW_DOWN_DEG + 1)))).toBe('throw_down');
 });
 
-test('every sprite sheet frame has the same size, so the squirrel does not jitter', () => {
-  const frames = Object.entries(sheet.frames);
-  expect(frames.map(([name]) => name)).toEqual([...Array(4).keys()].map((n) => `idle_${n}`).concat([...Array(4).keys()].map((n) => `throw_${n}`)));
+test('facingToward turns toward the target and keeps the facing when the target is straight above or below', () => {
+  expect(facingToward(50, 'left')).toBe('right');
+  expect(facingToward(-50, 'right')).toBe('left');
+  expect(facingToward(0, 'left')).toBe('left');
+  expect(facingToward(0.4, 'right')).toBe('right');
+});
+
+test('mirrorLaunch flips x only when facing left', () => {
+  expect(mirrorLaunch({ x: 80, y: -120 }, 'right')).toEqual({ x: 80, y: -120 });
+  expect(mirrorLaunch({ x: 80, y: -120 }, 'left')).toEqual({ x: -80, y: -120 });
+});
+
+test('the squirrel atlas has every action, four frames each, all the same size, so the squirrel does not jitter', () => {
+  const frames = Object.entries(atlas.frames);
+  const expected = SQUIRREL_ACTIONS.flatMap((a) => [0, 1, 2, 3].map((n) => `${a}_${n}`));
+  expect(frames.map(([name]) => name)).toEqual(expected);
   const first = frames[0]![1].frame;
   for (const [, f] of frames) {
     expect(f.frame.w).toBe(first.w);
     expect(f.frame.h).toBe(first.h);
-    expect(f.frame.x + f.frame.w).toBeLessThanOrEqual(sheet.meta.size.w);
-    expect(f.frame.y + f.frame.h).toBeLessThanOrEqual(sheet.meta.size.h);
+    expect(f.frame.x + f.frame.w).toBeLessThanOrEqual(atlas.meta.size.w);
+    expect(f.frame.y + f.frame.h).toBeLessThanOrEqual(atlas.meta.size.h);
   }
-  expect(sheet.meta.origin.x).toBe(0.5);
-  expect(sheet.meta.origin.y).toBeGreaterThan(0.5);
-  expect(sheet.meta.origin.y).toBeLessThanOrEqual(1);
+  expect(atlas.meta.origin.x).toBe(0.5);
+  expect(atlas.meta.origin.y).toBeGreaterThan(0.5);
+  expect(atlas.meta.origin.y).toBeLessThanOrEqual(1);
+  expect(anchors.cell).toEqual({ w: first.w, h: first.h });
 });
 
-test('the rig lists the six cut parts with joints inside each part', () => {
-  expect(rig.parts.map((p) => p.name).sort()).toEqual(['acorn', 'arm_back', 'arm_front', 'body', 'head', 'tail']);
-  for (const part of rig.parts) {
-    expect(part.ox).toBeGreaterThanOrEqual(0);
-    expect(part.ox).toBeLessThanOrEqual(1);
-    expect(part.oy).toBeGreaterThanOrEqual(0);
-    expect(part.oy).toBeLessThanOrEqual(1);
+test('every action has a launch point per frame and a release frame for the throws', () => {
+  for (const action of SQUIRREL_ACTIONS) {
+    const a = anchors.actions[action];
+    expect(a.frames).toBe(4);
+    expect(a.launch).toHaveLength(4);
+    expect(SQUIRREL.actions[action]).toBeDefined();
+    if (action === 'idle') expect(a.release).toBeNull();
+    else expect(a.release).toBeGreaterThanOrEqual(0);
   }
+});
+
+test('the paw sits in front of the feet for every throw, higher for throw up than throw down', () => {
+  const at = (action: 'throw_side' | 'throw_up' | 'throw_down' | 'special') => {
+    const a = anchors.actions[action];
+    return a.launch[a.release!]!;
+  };
+  for (const action of ['throw_side', 'throw_up', 'throw_down', 'special'] as const) {
+    expect(at(action).x).toBeGreaterThan(20);
+    expect(at(action).y).toBeLessThan(0);
+  }
+  expect(at('throw_up').y).toBeLessThan(at('throw_side').y);
+  expect(at('throw_down').y).toBeGreaterThan(at('throw_side').y);
 });
