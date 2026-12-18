@@ -25,6 +25,11 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
+    // Phaser reuses this scene object for every map, so each new run must start these afresh.
+    // Without this, a second map never showed its win or lose screen.
+    this.announced = false;
+    this.idleFor = 0;
+    this.actors = undefined;
     const data = loadGameData();
     const run = this.registry.get('run') as RunRequest | undefined;
     this.world = run?.autosave
