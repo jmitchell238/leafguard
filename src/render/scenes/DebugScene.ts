@@ -3,7 +3,8 @@ import { audioBus } from '../../audio/audio';
 import { debugNow, defaultDebug, setDebug, type DebugOption, type DebugSettings } from '../../save/debug';
 import { gameSave } from '../../save/device';
 import { defaultSave, type SaveData } from '../../save/types';
-import { FONT, inkText, woodText } from '../ui/menu';
+import { inkText, woodText } from '../ui/menu';
+import { slideSwitch, type SlideSwitch } from '../ui/slideSwitch';
 import { bindView } from '../view/viewport';
 import type { ViewContext } from '../view/viewport';
 
@@ -47,22 +48,23 @@ export class DebugScene extends Phaser.Scene {
     this.add.rectangle((view.left + view.right) / 2, (view.top + view.bottom) / 2, view.width + 8, view.height + 8, 0xfff8e8);
     this.add.text(800, 80, 'DEBUG MENU', woodText(70)).setOrigin(0.5);
     const pen = this.add.graphics();
-    const states: Phaser.GameObjects.Text[] = [];
+    const switches: SlideSwitch[] = [];
 
     TOGGLES.forEach((toggle, n) => {
       const x = COL_X[n % 2]!;
       const y = 170 + Math.floor(n / 2) * (BTN_H + 30);
       this.add.text(x + 30, y + 52, toggle.label, inkText(46)).setOrigin(0, 0.5);
       this.add.text(x + 30, y + 118, toggle.hint, inkText(28, { fontStyle: 'normal' })).setOrigin(0, 0.5);
-      states.push(this.add.text(x + BTN_W - 40, y + BTN_H / 2, '', { fontFamily: FONT, fontStyle: 'bold', fontSize: '52px', color: '#ffffff' }).setOrigin(1, 0.5));
       const hit = this.add.rectangle(x + BTN_W / 2, y + BTN_H / 2, BTN_W, BTN_H, 0xffffff, 0.001);
       hit.setInteractive({ useHandCursor: false });
-      hit.on('pointerdown', () => {
+      const flip = (): void => {
         const next: DebugSettings = { ...debugNow() };
         next[toggle.key] = !next[toggle.key];
         setDebug(next);
         this.draw?.();
-      });
+      };
+      hit.on('pointerdown', () => switches[n]!.toggle());
+      switches.push(slideSwitch(this, x + BTN_W - 40 - 110, y + BTN_H / 2, 220, 100, debugNow()[toggle.key], flip));
     });
 
     const actionY = 170 + 3 * (BTN_H + 30) + 20;
@@ -85,9 +87,7 @@ export class DebugScene extends Phaser.Scene {
         pen.fillRoundedRect(x, y, BTN_W, BTN_H, 28);
         pen.lineStyle(8, on ? 0x2e7d32 : 0xb0bec5, 1);
         pen.strokeRoundedRect(x, y, BTN_W, BTN_H, 28);
-        pen.fillStyle(on ? 0x43a047 : 0x90a4ae, 1);
-        pen.fillRoundedRect(x + BTN_W - 230, y + 30, 200, BTN_H - 60, 40);
-        states[n]!.setText(on ? 'ON' : 'OFF');
+        switches[n]!.set(on);
       });
       eraseLabel.setText(this.armedErase ? 'Tap again to erase' : 'Erase save');
     };
