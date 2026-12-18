@@ -1,0 +1,10 @@
+{
+  "parts": [
+    { "name": "tail", "file": "tail", "x": -70, "y": -80, "ox": 0.88, "oy": 0.9, "z": 0 },
+    { "name": "arm_back", "file": "arm_back", "x": -62, "y": -285, "ox": 0.5, "oy": 0.12, "z": 4 },
+    { "name": "body", "file": "body", "x": 0, "y": 0, "ox": 0.5, "oy": 1, "z": 2 },
+    { "name": "head", "file": "head", "x": 6, "y": -340, "ox": 0.5, "oy": 0.88, "z": 3 },
+    { "name": "arm_front", "file": "arm_front", "x": 24, "y": -190, "ox": 0.15, "oy": 0.8, "z": 4 },
+    { "name": "acorn", "file": "acorn", "x": 70, "y": -235, "ox": 0.5, "oy": 0.5, "z": 5 }
+  ]
+}

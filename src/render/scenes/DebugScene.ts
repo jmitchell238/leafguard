@@ -81,13 +81,14 @@ export class DebugScene extends Phaser.Scene {
       this.fillBackpack();
       fillLabel.setText('Backpack full!');
       this.time.delayedCall(1500, () => fillLabel.setText('Fill backpack'));
-    }, 480);
-    const giftLabel = this.action(580, actionY + 190, 'Gift ready now', () => {
+    }, 360, 38);
+    const giftLabel = this.action(440, actionY + 190, 'Gift ready now', () => {
       this.giftReady();
       giftLabel.setText('Gift ready!');
       this.time.delayedCall(1500, () => giftLabel.setText('Gift ready now'));
-    }, 480);
-    this.action(1100, actionY + 190, 'Back', () => this.scene.start('Title'), 440);
+    }, 360, 38);
+    this.action(820, actionY + 190, 'Animals', () => this.scene.start('AnimalsDebug'), 360, 38);
+    this.action(1200, actionY + 190, 'Back', () => this.scene.start('Title'), 340, 38);
 
     this.draw = (): void => {
       const settings = debugNow();
@@ -108,11 +109,11 @@ export class DebugScene extends Phaser.Scene {
   }
 
   /** A big plain button with a label; its press runs `onPress`. */
-  private action(x: number, y: number, label: string, onPress: () => void, width = BTN_W): Phaser.GameObjects.Text {
+  private action(x: number, y: number, label: string, onPress: () => void, width = BTN_W, size = 48): Phaser.GameObjects.Text {
     const pen = this.add.graphics();
     pen.fillStyle(0x6d4c41, 1);
     pen.fillRoundedRect(x, y, width, 150, 28);
-    const text = this.add.text(x + width / 2, y + 75, label, woodText(48)).setOrigin(0.5);
+    const text = this.add.text(x + width / 2, y + 75, label, woodText(size)).setOrigin(0.5);
     const hit = this.add.rectangle(x + width / 2, y + 75, width, 150, 0xffffff, 0.001);
     hit.setInteractive({ useHandCursor: false });
     hit.on('pointerdown', onPress);

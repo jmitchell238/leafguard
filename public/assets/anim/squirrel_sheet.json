@@ -1,0 +1,178 @@
+{
+  "frames": {
+    "idle_0": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 441,
+        "h": 296
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 441,
+        "h": 296
+      },
+      "sourceSize": {
+        "w": 441,
+        "h": 296
+      }
+    },
+    "idle_1": {
+      "frame": {
+        "x": 441,
+        "y": 0,
+        "w": 441,
+        "h": 296
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 441,
+        "h": 296
+      },
+      "sourceSize": {
+        "w": 441,
+        "h": 296
+      }
+    },
+    "idle_2": {
+      "frame": {
+        "x": 882,
+        "y": 0,
+        "w": 441,
+        "h": 296
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 441,
+        "h": 296
+      },
+      "sourceSize": {
+        "w": 441,
+        "h": 296
+      }
+    },
+    "idle_3": {
+      "frame": {
+        "x": 1323,
+        "y": 0,
+        "w": 441,
+        "h": 296
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 441,
+        "h": 296
+      },
+      "sourceSize": {
+        "w": 441,
+        "h": 296
+      }
+    },
+    "throw_0": {
+      "frame": {
+        "x": 0,
+        "y": 296,
+        "w": 441,
+        "h": 296
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 441,
+        "h": 296
+      },
+      "sourceSize": {
+        "w": 441,
+        "h": 296
+      }
+    },
+    "throw_1": {
+      "frame": {
+        "x": 441,
+        "y": 296,
+        "w": 441,
+        "h": 296
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 441,
+        "h": 296
+      },
+      "sourceSize": {
+        "w": 441,
+        "h": 296
+      }
+    },
+    "throw_2": {
+      "frame": {
+        "x": 882,
+        "y": 296,
+        "w": 441,
+        "h": 296
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 441,
+        "h": 296
+      },
+      "sourceSize": {
+        "w": 441,
+        "h": 296
+      }
+    },
+    "throw_3": {
+      "frame": {
+        "x": 1323,
+        "y": 296,
+        "w": 441,
+        "h": 296
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 441,
+        "h": 296
+      },
+      "sourceSize": {
+        "w": 441,
+        "h": 296
+      }
+    }
+  },
+  "meta": {
+    "app": "leafguard",
+    "image": "squirrel_sheet.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1764,
+      "h": 592
+    },
+    "scale": "1",
+    "origin": {
+      "x": 0.5,
+      "y": 0.9628
+    }
+  }
+}
