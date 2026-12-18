@@ -1022,12 +1022,13 @@ export class HudScene extends Phaser.Scene {
   private towerAt(x: number, y: number): { uid: number } | undefined {
     let best: { uid: number; d: number } | undefined;
     for (const tower of this.world.towers) {
-      const def = this.world.towersById.get(tower.towerId);
-      const reach = (def?.footprint ?? 28) + 20;
+      // A tall box over the whole drawn animal (head to feet), at least 120 wide,
+      // so small friends like the bee and bear are as easy to tap as the rest.
       const dx = x - tower.x;
       const dy = y - tower.y;
+      if (Math.abs(dx) > 60 || dy < -75 || dy > 70) continue;
       const d = dx * dx + dy * dy;
-      if (d <= reach * reach && (!best || d < best.d)) best = { uid: tower.uid, d };
+      if (!best || d < best.d) best = { uid: tower.uid, d };
     }
     return best;
   }
