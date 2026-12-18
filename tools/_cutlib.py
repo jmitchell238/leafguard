@@ -13,6 +13,18 @@ def load_flat(path):
     return bg.convert('RGB')
 
 
+def load_matte(path):
+    """Open a generated picture that already carries a real cut-out (alpha is ~0 or ~250): keep its own matte.
+    Use this for characters with white parts (a penguin belly, pale wings) that key_white would eat."""
+    im = Image.open(path).convert('RGBA')
+    a = np.asarray(im).copy()
+    a[..., 3] = np.where(a[..., 3] > 128, 255, 0)
+    out = Image.fromarray(a, 'RGBA')
+    alpha = out.getchannel('A').filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
+    out.putalpha(alpha)
+    return out
+
+
 def key_white(im, white=228):
     """Return an RGBA picture: white that touches the border is flooded out, the edge is feathered."""
     a = np.asarray(im).astype(int)

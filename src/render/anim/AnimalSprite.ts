@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
-import { facingToward, frameIndexAt, mirrorLaunch, pickThrow } from './animMath';
-import type { ThrowAction } from './animMath';
+import { facingToward, frameIndexAt, mirrorLaunch, pickAttack } from './animMath';
+import type { AttackAction } from './animMath';
 
 /** Where the projectile leaves the paw: pixels from the feet, in the atlas, for a right-facing frame (y is negative above the ground). */
 export interface Anchors {
@@ -89,22 +89,22 @@ export class AnimalSprite {
   }
 
   /** Turns toward the target and plays the throw that matches its angle. Returns the action chosen. */
-  aimAt(dx: number, dy: number): ThrowAction {
+  aimAt(dx: number, dy: number): AttackAction {
     this.face(facingToward(dx, this.facing));
-    const action = pickThrow(dx, dy);
+    const action = pickAttack(dx, dy);
     this.play(action);
     return action;
   }
 
   /**
    * Turns toward a world point and plays the throw that matches its angle. The angle is measured from the
-   * side-throw paw (a steady reference point), not from the feet, so low targets pick throw_down.
+   * side-throw paw (a steady reference point), not from the feet, so low targets pick attack_down.
    * (Measuring from each pose's own paw would flip-flop: the down paw sits lower, which flattens the angle.)
    */
-  aimAtPoint(x: number, y: number): ThrowAction {
+  aimAtPoint(x: number, y: number): AttackAction {
     this.face(facingToward(x - this.image.x, this.facing));
-    const paw = this.launchPoint('throw_side');
-    const action = pickThrow(x - paw.x, y - paw.y);
+    const paw = this.launchPoint('attack_side');
+    const action = pickAttack(x - paw.x, y - paw.y);
     this.play(action);
     return action;
   }

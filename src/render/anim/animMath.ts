@@ -19,24 +19,24 @@ export function frameIndexAt(elapsedMs: number, frameCount: number, fps: number,
   return n >= frameCount ? -1 : n;
 }
 
-/** The three aimed throws. */
-export type ThrowAction = 'throw_up' | 'throw_side' | 'throw_down';
+/** The three aimed attacks (throw, clap, quills, spray: whatever the friend does). */
+export type AttackAction = 'attack_up' | 'attack_side' | 'attack_down';
 
 /** A target higher than this many degrees above level gets the throw-up pose. */
-export const THROW_UP_DEG = 18;
+export const ATTACK_UP_DEG = 18;
 /** A target lower than this many degrees below level gets the throw-down pose. */
-export const THROW_DOWN_DEG = 18;
+export const ATTACK_DOWN_DEG = 18;
 
 /**
  * Which throw pose to use for a target at (`dx`, `dy`) from the animal. Screen coordinates: y grows downward.
  * Only the angle above or below level matters, so a target on the left gets the same pose (the sprite is flipped).
  */
-export function pickThrow(dx: number, dy: number): ThrowAction {
-  if (dx === 0 && dy === 0) return 'throw_side';
+export function pickAttack(dx: number, dy: number): AttackAction {
+  if (dx === 0 && dy === 0) return 'attack_side';
   const deg = (Math.atan2(-dy, Math.abs(dx)) * 180) / Math.PI;
-  if (deg > THROW_UP_DEG) return 'throw_up';
-  if (deg < -THROW_DOWN_DEG) return 'throw_down';
-  return 'throw_side';
+  if (deg > ATTACK_UP_DEG) return 'attack_up';
+  if (deg < -ATTACK_DOWN_DEG) return 'attack_down';
+  return 'attack_side';
 }
 
 /** Which way a target lies: `left` when it is clearly to the left, else `right`. `current` is kept for a target straight above or below. */
