@@ -6,14 +6,19 @@ import { priceOf } from '../../sim/systems/economy';
 import { canBuyUpgrade } from '../../sim/upgrades';
 import type { TowerState } from '../../sim/types';
 import type { World } from '../../sim/world';
+import { speak } from '../../audio/speech';
+import type { Settings } from '../../save/types';
 import { SEED_KEY, UpgradeIcon, glyphKey, targetModePart, upgradeIconKind } from './icons';
 import type { UpgradeIconKind } from './icons';
 import { contentOf, inkText, slice } from './menu';
 import { centerGroup, opticalY, stackTops } from './place';
 import { PANEL_HEADER, SELL_BOX, TARGET_BOX, upgradeBox } from './layout';
 import type { HudLayout, HudSlot } from './layout';
+import { holdAdvance, holdIdle, holdProgress, holdRelease, holdStart } from './holdSell';
+import type { HoldState } from './holdSell';
+import { clearTap, rowKey, tapRow, twoTapStart } from './twoTap';
+import type { TwoTapState } from './twoTap';
 
-const HOLD_SECONDS = 0.6;
 /** Every plate shares two columns: a picture column on the left and a text column right of it. */
 const ICON_CX = 62;
 const TEXT_X = 108;
@@ -81,7 +86,7 @@ export function nextTarget(mode: TargetMode): TargetMode {
 interface PathButton {
   path: 0 | 1 | 2;
   root: Phaser.GameObjects.Container;
-  title: Phaser.GameObjects.Text;
+  glow: Phaser.GameObjects.Graphics;
   price: Phaser.GameObjects.Text;
   icon: UpgradeIcon;
   seed: Phaser.GameObjects.Image;
@@ -103,9 +108,14 @@ export class UpgradePanel {
   private readonly sellText: Phaser.GameObjects.Text;
   private readonly sellAcorn: Phaser.GameObjects.Image;
   private readonly sellFill: Phaser.GameObjects.Graphics;
-  private holding = false;
-  private held = 0;
+  private hold: HoldState = holdIdle();
   private uid = 0;
+  /** The friend whose name was last spoken; 0 while the panel is closed. */
+  private openedUid = 0;
+  private tap: TwoTapState = twoTapStart();
+  private readonly preview: Phaser.GameObjects.Container;
+  private readonly previewIcon: UpgradeIcon;
+  private glowClock = 0;
 
   private readonly header: Phaser.GameObjects.Container;
   private readonly target: Phaser.GameObjects.Container;
@@ -134,6 +144,12 @@ export class UpgradePanel {
       targetHit,
     ]);
 
+    // The aim choice is hidden for a child. Its slot shows the picked upgrade's picture, big.
+    this.previewIcon = new UpgradeIcon(scene, TARGET_BOX.w / 2, TARGET_BOX.h / 2, 96);
+    const previewPlate = this.plate(scene, TARGET_BOX.w, TARGET_BOX.h);
+    this.preview = scene.add.container(0, 0, [previewPlate, this.previewIcon.root]);
+    this.preview.setVisible(false);
+
     for (const path of [0, 1, 2] as const) {
       this.paths.push(this.makePath(scene, path));
     }
@@ -142,15 +158,16 @@ export class UpgradePanel {
     const sellY = sellBox.y + sellBox.h / 2;
     const sellPlate = this.plate(scene, SELL_BOX.w, SELL_BOX.h);
     this.sellFill = scene.add.graphics();
+    this.sellFill.setPosition(ICON_CX, sellY);
     this.sellText = scene.add.text(0, sellY + opticalY(34), '', inkText(34)).setOrigin(0, 0.5);
     const sellBasket = scene.add.image(ICON_CX, sellY, glyphKey('basket')).setDisplaySize(56, 56);
     this.sellAcorn = scene.add.image(0, sellY, SEED_KEY).setDisplaySize(34, 34);
     const sellHit = this.hit(scene, SELL_BOX.w, SELL_BOX.h, () => this.beginSell());
-    sellHit.on('pointerup', () => this.endSell());
-    sellHit.on('pointerout', () => this.endSell());
+    sellHit.on('pointerup', () => this.releaseSell());
+    sellHit.on('pointerout', () => this.releaseSell());
     const sell = scene.add.container(0, 0, [sellPlate, this.sellFill, sellBasket, this.sellAcorn, this.sellText, sellHit]);
 
-    this.root = scene.add.container(0, 0, [header, target, sell, ...this.paths.map((row) => row.root)]);
+    this.root = scene.add.container(0, 0, [header, target, this.preview, sell, ...this.paths.map((row) => row.root)]);
     this.root.setDepth(17);
     this.root.setVisible(false);
     this.header = header;
@@ -167,6 +184,7 @@ export class UpgradePanel {
     };
     put(this.header, layout.header);
     put(this.target, layout.target);
+    put(this.preview, layout.target);
     put(this.sell_, layout.sell);
     this.paths.forEach((row, n) => {
       const at = layout.upgrades[n]!;
@@ -180,6 +198,14 @@ export class UpgradePanel {
     this.uid = tower.uid;
     const def = world.towersById.get(tower.towerId);
     if (!def) return;
+    if (this.openedUid !== tower.uid) {
+      this.openedUid = tower.uid;
+      this.tap = clearTap();
+      this.endSell();
+      speak(def.say);
+    }
+    const aim = this.showAim();
+    this.target.setVisible(aim);
     this.face.setTexture(friendFrame(def.id, 'base', 'idle', 0));
     this.nameText.setText(def.name);
     this.targetText.setText(LABEL[tower.targetMode]);
@@ -192,14 +218,53 @@ export class UpgradePanel {
     this.sellAcorn.setX(acornX! + 17);
     this.sellText.setX(textX!);
     for (const row of this.paths) this.paintPath(world, def, tower, row);
+    this.paintPreview(def, tower);
+  }
+
+  /** Speak the friend's name from the tap that opened the panel; sync then skips its own speaking. */
+  announce(uid: number, say: string | undefined): void {
+    if (this.openedUid === uid) return;
+    this.openedUid = uid;
+    this.tap = clearTap();
+    if (say) speak(say);
+  }
+
+  private showAim(): boolean {
+    const settings = this.root.scene.registry.get('settings') as Settings | undefined;
+    return settings?.showAimChoice === true;
+  }
+
+  /** The picked row's effect picture, big, in the slot the aim choice would use. */
+  private paintPreview(def: TowerDef, tower: TowerState): void {
+    const picked = this.paths.find((row) => this.tap.selected === rowKey(tower.uid, row.path, tower.tiers[row.path] + 1));
+    if (!picked) {
+      this.tap = clearTap();
+      this.preview.setVisible(false);
+      return;
+    }
+    this.previewIcon.show(upgradeIconFor(tower.tiers, picked.path, def.upgrades), def.baseAttack.projectile);
+    this.preview.setVisible(!this.showAim());
   }
 
   tick(world: World, dt: number): void {
-    if (!this.root.visible) this.endSell();
-    if (this.holding) {
-      this.held += dt;
-      this.drawHold();
-      if (this.held >= HOLD_SECONDS) this.sell(world);
+    if (!this.root.visible) {
+      this.endSell();
+      this.openedUid = 0;
+      this.tap = clearTap();
+      this.preview.setVisible(false);
+    }
+    if (this.hold.holding) {
+      const step = holdAdvance(this.hold, dt);
+      this.hold = step.state;
+      if (step.done) this.sell(world);
+      else this.drawHold();
+    }
+    this.glowClock += dt;
+    const pulse = 0.6 + 0.4 * Math.sin(this.glowClock * 8);
+    for (const row of this.paths) {
+      const picked = this.tap.selected !== null && this.tap.selected.startsWith(`${this.uid}:${row.path}:`);
+      row.glow.setVisible(picked);
+      if (picked) row.glow.setAlpha(pulse);
     }
     for (const row of this.paths) {
       if (row.shake <= 0) {
@@ -224,8 +289,19 @@ export class UpgradePanel {
     const def = tower ? world?.towersById.get(tower.towerId) : undefined;
     if (!world || !tower || !def) return;
     const face = upgradeFace(tower.tiers, path, def.upgrades, world.priceMult, world.seeds);
+    const row = this.paths.find((entry) => entry.path === path);
+    if (face.maxed) {
+      this.tap = clearTap();
+      return;
+    }
+    const next = def.upgrades.find((entry) => entry.path === path && entry.tier === tower.tiers[path] + 1);
+    const step = tapRow(this.tap, rowKey(tower.uid, path, tower.tiers[path] + 1));
+    this.tap = step.state;
+    if (step.action === 'select') {
+      if (next) speak(next.say);
+      return;
+    }
     if (!face.buyable) {
-      const row = this.paths.find((entry) => entry.path === path);
       if (row) row.shake = 0.35;
       return;
     }
@@ -233,19 +309,20 @@ export class UpgradePanel {
   }
 
   private beginSell(): void {
-    const world = this.worldOf();
-    if (!world) return;
-    if (world.difficultyId === 'normal') {
-      this.holding = true;
-      this.held = 0;
-      return;
-    }
-    this.sell(world);
+    if (!this.worldOf()) return;
+    this.hold = holdStart();
+    this.drawHold();
+  }
+
+  /** Let go of the basket. A quick tap only says how to sell. */
+  private releaseSell(): void {
+    const step = holdRelease(this.hold);
+    this.endSell();
+    if (step.quick) speak('Hold to sell!');
   }
 
   private endSell(): void {
-    this.holding = false;
-    this.held = 0;
+    this.hold = holdIdle();
     this.sellFill.clear();
   }
 
@@ -257,7 +334,6 @@ export class UpgradePanel {
 
   private paintPath(world: World, def: TowerDef, tower: TowerState, row: PathButton): void {
     const face = upgradeFace(tower.tiers, row.path, def.upgrades, world.priceMult, world.seeds);
-    row.title.setText(face.maxed ? 'MAX' : face.title);
     row.price.setText(face.maxed ? '' : face.price === null ? '' : String(face.price));
     row.root.setAlpha(face.buyable || face.maxed ? 1 : 0.45);
     row.lock.setVisible(face.locked);
@@ -279,14 +355,16 @@ export class UpgradePanel {
     const box = upgradeBox(path);
     const plate = this.plate(scene, box.w, box.h);
     const c = contentOf('parchment', box.w, box.h);
-    // Same rows on every path button: price, then stars, with the name along the bottom.
-    const bandH = 22;
-    const [priceTop, starTop] = stackTops(c.y, c.h - bandH, [30, 28], 6);
+    // Same rows on every path button: the picture on the left, price then stars on the right. No words.
+    const [priceTop, starTop] = stackTops(c.y, c.h, [30, 28], 6);
     const priceY = priceTop! + 15;
     const starY = starTop! + 14;
     const iconY = (priceTop! + starTop! + 28) / 2;
-    const icon = new UpgradeIcon(scene, ICON_CX, iconY, 70);
-    const title = scene.add.text(c.x + c.w / 2, c.y + c.h - bandH / 2 + opticalY(16), '', inkText(16)).setOrigin(0.5);
+    const icon = new UpgradeIcon(scene, ICON_CX, iconY, 84);
+    const glow = scene.add.graphics();
+    glow.lineStyle(8, 0xffc107, 1);
+    glow.strokeRoundedRect(c.x + 2, c.y + 2, c.w - 4, c.h - 4, 14);
+    glow.setVisible(false);
     const seed = scene.add.image(TEXT_X + 15, priceY, SEED_KEY).setDisplaySize(30, 30);
     const price = scene.add.text(TEXT_X + 38, priceY + opticalY(30), '', inkText(30)).setOrigin(0, 0.5);
     const pips = [0, 1, 2].map((n) =>
@@ -295,16 +373,22 @@ export class UpgradePanel {
     const eye = scene.add.image(ICON_CX + 30, iconY - 28, glyphKey('magnifier')).setDisplaySize(30, 30);
     const lock = scene.add.image(ICON_CX, iconY, glyphKey('lock')).setDisplaySize(44, 44);
     const hit = this.hit(scene, box.w, box.h, () => this.buy(path));
-    const root = scene.add.container(0, 0, [plate, icon.root, seed, title, price, ...pips, eye, lock, hit]);
-    return { path, root, title, price, icon, seed, pips, eye, lock, baseX: 0, shake: 0 };
+    const root = scene.add.container(0, 0, [plate, icon.root, seed, price, ...pips, eye, lock, glow, hit]);
+    return { path, root, glow, price, icon, seed, pips, eye, lock, baseX: 0, shake: 0 };
   }
 
+  /** A ring around the basket that fills as the hold goes on. */
   private drawHold(): void {
-    const width = Math.min(1, this.held / HOLD_SECONDS) * contentOf('parchment', SELL_BOX.w, SELL_BOX.h).w;
-    this.sellFill.clear();
-    this.sellFill.fillStyle(0x43a047, 0.45);
-    const c = contentOf('parchment', SELL_BOX.w, SELL_BOX.h);
-    this.sellFill.fillRoundedRect(c.x, c.y, width, c.h, 14);
+    const amount = holdProgress(this.hold);
+    const pen = this.sellFill;
+    pen.clear();
+    pen.lineStyle(10, 0xffffff, 0.5);
+    pen.strokeCircle(0, 0, 44);
+    if (amount <= 0) return;
+    pen.lineStyle(10, 0x43a047, 1);
+    pen.beginPath();
+    pen.arc(0, 0, 44, -Math.PI / 2, -Math.PI / 2 + amount * Math.PI * 2, false);
+    pen.strokePath();
   }
 
   private drawTargetIcon(mode: TargetMode): void {

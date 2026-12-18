@@ -2,6 +2,7 @@
   {
     "id": "acorn_squirrel",
     "name": "Acorn Squirrel",
+    "say": "Acorn Squirrel",
     "category": "quick",
     "description": "Tosses acorns at gloops. Cheap and friendly.",
     "cost": 200,
@@ -35,6 +36,7 @@
       {
         "id": "acorn_squirrel_a1",
         "name": "Sharp Acorns",
+        "say": "Pops more!",
         "path": 0,
         "tier": 1,
         "cost": 140,
@@ -50,6 +52,7 @@
       {
         "id": "acorn_squirrel_a2",
         "name": "Razor Acorns",
+        "say": "Pops even more!",
         "path": 0,
         "tier": 2,
         "cost": 220,
@@ -65,6 +68,7 @@
       {
         "id": "acorn_squirrel_a3",
         "name": "Spiky Acorns",
+        "say": "Bigger hits!",
         "path": 0,
         "tier": 3,
         "cost": 500,
@@ -85,6 +89,7 @@
       {
         "id": "acorn_squirrel_b1",
         "name": "Quick Paws",
+        "say": "Throws faster!",
         "path": 1,
         "tier": 1,
         "cost": 100,
@@ -100,6 +105,7 @@
       {
         "id": "acorn_squirrel_b2",
         "name": "Quicker Paws",
+        "say": "Even faster!",
         "path": 1,
         "tier": 2,
         "cost": 190,
@@ -115,6 +121,7 @@
       {
         "id": "acorn_squirrel_b3",
         "name": "Triple Toss",
+        "say": "Throws three!",
         "path": 1,
         "tier": 3,
         "cost": 450,
@@ -135,6 +142,7 @@
       {
         "id": "acorn_squirrel_c1",
         "name": "Far Sight",
+        "say": "Sees farther!",
         "path": 2,
         "tier": 1,
         "cost": 90,
@@ -150,6 +158,7 @@
       {
         "id": "acorn_squirrel_c2",
         "name": "Keen Eyes",
+        "say": "Sees sneaky ones!",
         "path": 2,
         "tier": 2,
         "cost": 200,
@@ -170,6 +179,7 @@
       {
         "id": "acorn_squirrel_c3",
         "name": "Hawk Eye",
+        "say": "Super eyes!",
         "path": 2,
         "tier": 3,
         "cost": 575,
@@ -202,6 +212,7 @@
   {
     "id": "porcupine_pal",
     "name": "Porcupine Pal",
+    "say": "Porcupine Pal",
     "category": "quick",
     "description": "Shoots quills in every direction. Great at corners.",
     "cost": 260,
@@ -235,6 +246,7 @@
       {
         "id": "porcupine_pal_a1",
         "name": "Faster Quills",
+        "say": "Throws faster!",
         "path": 0,
         "tier": 1,
         "cost": 150,
@@ -250,6 +262,7 @@
       {
         "id": "porcupine_pal_a2",
         "name": "Even Faster Quills",
+        "say": "Even faster!",
         "path": 0,
         "tier": 2,
         "cost": 220,
@@ -265,6 +278,7 @@
       {
         "id": "porcupine_pal_a3",
         "name": "Quill Storm",
+        "say": "Super fast!",
         "path": 0,
         "tier": 3,
         "cost": 600,
@@ -280,6 +294,7 @@
       {
         "id": "porcupine_pal_b1",
         "name": "Long Quills",
+        "say": "Sees farther!",
         "path": 1,
         "tier": 1,
         "cost": 100,
@@ -295,6 +310,7 @@
       {
         "id": "porcupine_pal_b2",
         "name": "Longer Quills",
+        "say": "Sees even farther!",
         "path": 1,
         "tier": 2,
         "cost": 225,
@@ -315,6 +331,7 @@
       {
         "id": "porcupine_pal_b3",
         "name": "Razor Quills",
+        "say": "Bigger hits!",
         "path": 1,
         "tier": 3,
         "cost": 550,
@@ -335,6 +352,7 @@
       {
         "id": "porcupine_pal_c1",
         "name": "More Quills",
+        "say": "More quills!",
         "path": 2,
         "tier": 1,
         "cost": 150,
@@ -350,6 +368,7 @@
       {
         "id": "porcupine_pal_c2",
         "name": "Even More Quills",
+        "say": "Even more quills!",
         "path": 2,
         "tier": 2,
         "cost": 150,
@@ -365,6 +384,7 @@
       {
         "id": "porcupine_pal_c3",
         "name": "Quill Fountain",
+        "say": "Quill fountain!",
         "path": 2,
         "tier": 3,
         "cost": 450,
@@ -387,6 +407,7 @@
   {
     "id": "thunderclap_bear",
     "name": "Thunderclap Bear",
+    "say": "Thunderclap Bear",
     "category": "heavy",
     "description": "Throws a big boom that pops a whole crowd. Shadow gloops ignore it.",
     "cost": 375,
@@ -420,6 +441,7 @@
       {
         "id": "thunderclap_bear_a1",
         "name": "Bigger Clap",
+        "say": "Bigger boom!",
         "path": 0,
         "tier": 1,
         "cost": 250,
@@ -435,6 +457,7 @@
       {
         "id": "thunderclap_bear_a2",
         "name": "Heavy Clap",
+        "say": "Bigger hits!",
         "path": 0,
         "tier": 2,
         "cost": 650,
@@ -450,6 +473,7 @@
       {
         "id": "thunderclap_bear_a3",
         "name": "Giant Clap",
+        "say": "Giant boom!",
         "path": 0,
         "tier": 3,
         "cost": 1100,
@@ -475,6 +499,7 @@
       {
         "id": "thunderclap_bear_b1",
         "name": "Quick Stomp",
+        "say": "Stomps faster!",
         "path": 1,
         "tier": 1,
         "cost": 250,
@@ -490,6 +515,7 @@
       {
         "id": "thunderclap_bear_b2",
         "name": "Rapid Stomp",
+        "say": "Stomps even faster!",
         "path": 1,
         "tier": 2,
         "cost": 400,
@@ -505,6 +531,7 @@
       {
         "id": "thunderclap_bear_b3",
         "name": "Blimp Buster",
+        "say": "Hits big ones!",
         "path": 1,
         "tier": 3,
         "cost": 1000,
@@ -525,6 +552,7 @@
       {
         "id": "thunderclap_bear_c1",
         "name": "Long Throw",
+        "say": "Throws farther!",
         "path": 2,
         "tier": 1,
         "cost": 200,
@@ -540,6 +568,7 @@
       {
         "id": "thunderclap_bear_c2",
         "name": "Far Clap",
+        "say": "Farther and wider!",
         "path": 2,
         "tier": 2,
         "cost": 300,
@@ -560,6 +589,7 @@
       {
         "id": "thunderclap_bear_c3",
         "name": "Triple Clap",
+        "say": "Claps three!",
         "path": 2,
         "tier": 3,
         "cost": 700,
@@ -577,6 +607,7 @@
   {
     "id": "snowball_penguin",
     "name": "Snowball Penguin",
+    "say": "Snowball Penguin",
     "category": "quick",
     "description": "Sends out a chilly ring that slows every gloop nearby.",
     "cost": 400,
@@ -610,6 +641,7 @@
       {
         "id": "snowball_penguin_a1",
         "name": "Longer Chill",
+        "say": "Chills longer!",
         "path": 0,
         "tier": 1,
         "cost": 150,
@@ -625,6 +657,7 @@
       {
         "id": "snowball_penguin_a2",
         "name": "Deep Chill",
+        "say": "Chills colder!",
         "path": 0,
         "tier": 2,
         "cost": 300,
@@ -640,6 +673,7 @@
       {
         "id": "snowball_penguin_a3",
         "name": "Frost Storm",
+        "say": "Snow storm!",
         "path": 0,
         "tier": 3,
         "cost": 900,
@@ -660,6 +694,7 @@
       {
         "id": "snowball_penguin_b1",
         "name": "Bigger Ring",
+        "say": "Bigger ring!",
         "path": 1,
         "tier": 1,
         "cost": 150,
@@ -675,6 +710,7 @@
       {
         "id": "snowball_penguin_b2",
         "name": "Bright Ring",
+        "say": "Sees sneaky ones!",
         "path": 1,
         "tier": 2,
         "cost": 200,
@@ -695,6 +731,7 @@
       {
         "id": "snowball_penguin_b3",
         "name": "Blizzard",
+        "say": "Blizzard!",
         "path": 1,
         "tier": 3,
         "cost": 1200,
@@ -715,6 +752,7 @@
       {
         "id": "snowball_penguin_c1",
         "name": "Quick Pulse",
+        "say": "Throws faster!",
         "path": 2,
         "tier": 1,
         "cost": 200,
@@ -730,6 +768,7 @@
       {
         "id": "snowball_penguin_c2",
         "name": "Snow Flurry",
+        "say": "Even faster!",
         "path": 2,
         "tier": 2,
         "cost": 350,
@@ -745,6 +784,7 @@
       {
         "id": "snowball_penguin_c3",
         "name": "Snowball Rain",
+        "say": "Snowball rain!",
         "path": 2,
         "tier": 3,
         "cost": 900,
@@ -767,6 +807,7 @@
   {
     "id": "honey_bee",
     "name": "Honey Bee",
+    "say": "Honey Bee",
     "category": "helper",
     "description": "Drops sticky honey that slows gloops down. Does not pop them at first.",
     "cost": 225,
@@ -800,6 +841,7 @@
       {
         "id": "honey_bee_a1",
         "name": "Thick Honey",
+        "say": "Stickier honey!",
         "path": 0,
         "tier": 1,
         "cost": 200,
@@ -815,6 +857,7 @@
       {
         "id": "honey_bee_a2",
         "name": "Extra Sticky",
+        "say": "Extra sticky!",
         "path": 0,
         "tier": 2,
         "cost": 300,
@@ -830,6 +873,7 @@
       {
         "id": "honey_bee_a3",
         "name": "Honey Pop",
+        "say": "Sticky pop!",
         "path": 0,
         "tier": 3,
         "cost": 800,
@@ -850,6 +894,7 @@
       {
         "id": "honey_bee_b1",
         "name": "Bigger Drops",
+        "say": "Bigger splash!",
         "path": 1,
         "tier": 1,
         "cost": 100,
@@ -870,6 +915,7 @@
       {
         "id": "honey_bee_b2",
         "name": "Honey Splatter",
+        "say": "Huge splash!",
         "path": 1,
         "tier": 2,
         "cost": 650,
@@ -890,6 +936,7 @@
       {
         "id": "honey_bee_b3",
         "name": "Honey Hose",
+        "say": "Honey hose!",
         "path": 1,
         "tier": 3,
         "cost": 1200,
@@ -905,6 +952,7 @@
       {
         "id": "honey_bee_c1",
         "name": "Stickier",
+        "say": "Sticks longer!",
         "path": 2,
         "tier": 1,
         "cost": 280,
@@ -920,6 +968,7 @@
       {
         "id": "honey_bee_c2",
         "name": "Stronger Glue",
+        "say": "Super glue!",
         "path": 2,
         "tier": 2,
         "cost": 400,
@@ -935,6 +984,7 @@
       {
         "id": "honey_bee_c3",
         "name": "Giant Honey",
+        "say": "Sticks big ones!",
         "path": 2,
         "tier": 3,
         "cost": 1000,

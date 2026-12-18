@@ -50,6 +50,7 @@ const attackSchema = z.object({
 const upgradeSchema = z.object({
   id: z.string(),
   name: z.string(),
+  say: z.string(),
   path: z.union([z.literal(0), z.literal(1), z.literal(2)]),
   tier: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   cost: z.number(),
@@ -66,6 +67,7 @@ const upgradeSchema = z.object({
 const towerSchema = z.object({
   id: z.string(),
   name: z.string(),
+  say: z.string(),
   category: z.enum(['quick', 'heavy', 'wonder', 'helper']),
   description: z.string(),
   cost: z.number(),

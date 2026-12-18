@@ -25,7 +25,7 @@ function migrateFromZero(raw: Record<string, unknown>): SaveData {
 
 function asSave(raw: Record<string, unknown>): SaveData {
   const save = raw as unknown as SaveData;
-  return { ...save, best: bestFrom(raw.best, save.stars) };
+  return { ...save, settings: { ...defaultSettings(), ...save.settings }, best: bestFrom(raw.best, save.stars) };
 }
 
 /**
@@ -77,6 +77,7 @@ function settingsFrom(raw: Record<string, unknown>): Settings {
   if (typeof raw.gameHints === 'boolean') base.gameHints = raw.gameHints;
   if (typeof raw.colorBlindRange === 'boolean') base.colorBlindRange = raw.colorBlindRange;
   if (typeof raw.bigButtons === 'boolean') base.bigButtons = raw.bigButtons;
+  if (typeof raw.showAimChoice === 'boolean') base.showAimChoice = raw.showAimChoice;
   return base;
 }
 

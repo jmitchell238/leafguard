@@ -69,7 +69,7 @@ test('every upgrade of every friend gets a picture, and maxed paths get a star',
 
 test('icons follow the effect', () => {
   const find = (id: string) => loadGameData().towers.flatMap((t) => t.upgrades).find((u) => u.id === id)!;
-  expect(upgradeIconKind(find('acorn_squirrel_a1').effects)).toBe('power');
+  expect(upgradeIconKind(find('acorn_squirrel_a1').effects)).toBe('pierce');
   expect(upgradeIconKind(find('acorn_squirrel_b1').effects)).toBe('fast');
   expect(upgradeIconKind(find('acorn_squirrel_b3').effects)).toBe('more');
   expect(upgradeIconKind(find('acorn_squirrel_c1').effects)).toBe('range');
@@ -86,4 +86,20 @@ test('upgrade icon parts use the friend shot and Kenney glyphs', () => {
   expect(upgradeIconParts('slow', 'chill_ring')[0]!.key).toBe('fx/proj_chill_ring_00');
   expect(upgradeIconParts('fast', 'acorn')[0]!.key).toBe('ui/icon_fastForward');
   expect(upgradeIconParts('star', 'acorn')[0]!.key).toBe('ui/star_on');
+});
+
+test('every upgrade and friend has a short kid phrase', () => {
+  for (const tower of loadGameData().towers) {
+    expect(tower.say.length).toBeGreaterThan(0);
+    for (const upgrade of tower.upgrades) {
+      expect(upgrade.say.length).toBeGreaterThan(2);
+      expect(upgrade.say.length).toBeLessThanOrEqual(24);
+    }
+  }
+});
+
+test('pure damage-less pierce shows the pierce picture; pierce plus damage stays power', () => {
+  expect(upgradeIconKind([{ stat: 'pierce', value: 2 }])).toBe('pierce');
+  expect(upgradeIconKind([{ stat: 'pierce', value: 2 }, { stat: 'damage', value: 1 }])).toBe('power');
+  expect(upgradeIconParts('pierce', 'acorn')).toHaveLength(3);
 });

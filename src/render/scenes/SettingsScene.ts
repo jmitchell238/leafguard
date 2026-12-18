@@ -9,7 +9,7 @@ import { defaultSettings, type SaveData, type Settings } from '../../save/types'
 import type { World } from '../../sim/world';
 
 type SliderKey = 'effectsScale';
-type BoolKey = 'autoStart' | 'gameHints' | 'colorBlindRange' | 'bigButtons';
+type BoolKey = 'autoStart' | 'gameHints' | 'colorBlindRange' | 'bigButtons' | 'showAimChoice';
 
 interface Row {
   y: number;
@@ -77,8 +77,9 @@ export class SettingsScene extends Phaser.Scene {
       { label: 'Hints', slider: null, bool: 'gameHints', placement: false, audio: null },
       { label: 'Colors', slider: null, bool: 'colorBlindRange', placement: false, audio: null },
       { label: 'Big', slider: null, bool: 'bigButtons', placement: false, audio: null },
+      { label: 'Grown-up: show aim choice', slider: null, bool: 'showAimChoice', placement: false, audio: null },
     ];
-    specs.forEach((spec, index) => this.addRow(spec, 50 + index * 118));
+    specs.forEach((spec, index) => this.addRow(spec, 34 + index * 112));
     this.addBack();
     this.redraw();
   }
@@ -117,7 +118,7 @@ export class SettingsScene extends Phaser.Scene {
     plate.moveTo(110, 30);
     plate.lineTo(50, 80);
     plate.strokePath();
-    const root = this.add.container(720, 1020, plate);
+    const root = this.add.container(720, 1050, plate);
     const hit = this.add.rectangle(80, 55, 160, 110, 0xffffff, 0.001);
     hit.setInteractive({ useHandCursor: false });
     root.add(hit);

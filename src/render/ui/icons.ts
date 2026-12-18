@@ -4,7 +4,7 @@ import { gloopFrame, projectileFrame } from '../art';
 import type { Margins } from './place';
 
 /** Pictures for the three upgrade paths. Chosen by what the upgrade changes. */
-export type UpgradeIconKind = 'power' | 'fast' | 'range' | 'more' | 'burst' | 'slow' | 'eye' | 'star';
+export type UpgradeIconKind = 'power' | 'pierce' | 'fast' | 'range' | 'more' | 'burst' | 'slow' | 'eye' | 'star';
 
 
 /**
@@ -19,6 +19,7 @@ export function upgradeIconKind(effects: readonly Pick<UpgradeDef['effects'][num
   if (has('splashRadius')) return 'burst';
   if (has('range')) return 'range';
   if (has('rate')) return 'fast';
+  if (has('pierce') && !has('damage')) return 'pierce';
   return 'power';
 }
 
@@ -103,6 +104,8 @@ export function upgradeIconParts(kind: UpgradeIconKind, projectile: string): Ico
   switch (kind) {
     case 'power':
       return [{ key: shot, x: 0, y: 0, size: shotSize(projectile, 0.62) }];
+    case 'pierce':
+      return [-0.3, 0, 0.3].map((x) => ({ key: shot, x, y: 0, size: shotSize(projectile, 0.36) }));
     case 'more':
       return [
         { key: shot, x: -0.2, y: 0.12, size: shotSize(projectile, 0.34) },

@@ -41,6 +41,8 @@ export interface Effect {
 export interface UpgradeDef {
   id: string;
   name: string;
+  /** What a voice says for a child who cannot read. */
+  say: string;
   path: 0 | 1 | 2;
   tier: 1 | 2 | 3;
   cost: number; // Normal-difficulty price
@@ -51,6 +53,7 @@ export interface UpgradeDef {
 export interface TowerDef {
   id: string;
   name: string;
+  say: string;
   category: TowerCategory;
   description: string;
   cost: number; // Normal-difficulty price

@@ -549,6 +549,8 @@ export class HudScene extends Phaser.Scene {
     }
     const tower = this.towerAt(pointer.worldX, pointer.worldY);
     this.registry.set('rangeUid', tower?.uid ?? 0);
+    // Speak inside the tap itself: iPad Safari only allows speech from a gesture.
+    if (tower) this.panel.announce(tower.uid, this.world.towersById.get(this.world.towers.find((entry) => entry.uid === tower.uid)?.towerId ?? '')?.say);
   }
 
   private confirmGhost(): void {

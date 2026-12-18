@@ -210,3 +210,14 @@ test('a save with best keeps it, and an old save with no stars gets an empty bes
   primary.values.set('save', old);
   expect((await createSaveStore(primary, memory()).load()).best).toEqual({});
 });
+
+test('aim choice is hidden by default and an old save without it still loads', async () => {
+  const { defaultSettings } = await import('../../src/save/types');
+  const { readSave } = await import('../../src/save/migrate');
+  expect(defaultSettings().showAimChoice).toBe(false);
+  const old = JSON.parse(JSON.stringify(defaultSave())) as { settings: Record<string, unknown> };
+  delete old.settings.showAimChoice;
+  const read = readSave(old);
+  expect(read.corrupt).toBe(false);
+  expect(read.save.settings.showAimChoice).toBe(false);
+});

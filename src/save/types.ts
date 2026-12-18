@@ -10,6 +10,8 @@ export interface Settings {
   gameHints: boolean;
   colorBlindRange: boolean;
   bigButtons: boolean;
+  /** Grown-up switch: show the First/Last/Close/Strong aim choice on a friend's panel. */
+  showAimChoice: boolean;
 }
 
 export interface SaveData {
@@ -32,6 +34,7 @@ export function defaultSettings(): Settings {
     gameHints: true,
     colorBlindRange: false,
     bigButtons: true,
+    showAimChoice: false,
   };
 }
 
