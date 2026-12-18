@@ -37,7 +37,7 @@ function leak(world: World, index: number): void {
   const hearts = def.boss
     ? def.boss.leakHearts
     : currentRbe(def, pool.mods[index]!, pool.hp[index]!, world.blimpHpMult, world.enemiesById);
-  world.hearts = Math.max(0, world.hearts - hearts);
+  if (!world.debug.cantLose) world.hearts = Math.max(0, world.hearts - hearts);
   world.events.push({
     type: 'enemyLeaked',
     uid: pool.uid[index]!,

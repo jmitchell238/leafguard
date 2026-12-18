@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { registerSW } from 'virtual:pwa-register';
+import { DebugScene } from './render/scenes/DebugScene';
 import { DefeatScene } from './render/scenes/DefeatScene';
 import { DifficultyScene } from './render/scenes/DifficultyScene';
 import { GameScene } from './render/scenes/GameScene';
@@ -34,6 +35,7 @@ const config: Phaser.Types.Core.GameConfig = {
     VictoryScene,
     DefeatScene,
     ParentScene,
+    DebugScene,
     RotateScene,
   ],
 };

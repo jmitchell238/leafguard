@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { loadGameData } from '../../data/load';
 import type { MapDef } from '../../data/schema';
 import { unlockedMapIds } from '../../save/migrate';
+import { debugNow, openMaps } from '../../save/debug';
 import type { SaveData } from '../../save/types';
 import { drawBackdrop } from '../ui/backdrop';
 import { HUD_ART, glyphKey } from '../ui/icons';
@@ -28,7 +29,7 @@ export class MapSelectScene extends Phaser.Scene {
     drawBackdrop(this, view);
     const data = loadGameData();
     const save = this.registry.get('save') as SaveData | undefined;
-    const open = unlockedMapIds(data, save?.stars ?? {});
+    const open = openMaps(unlockedMapIds(data, save?.stars ?? {}), data.maps.map((map) => map.id), debugNow());
     const grid = mapGridLayout(view, data.maps.length);
     data.maps.forEach((map, n) => {
       const at = grid.centers[n];

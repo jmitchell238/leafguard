@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { audioBus } from '../../audio/audio';
+import { anyDebug, debugNow } from '../../save/debug';
 import type { Settings } from '../../save/types';
 import { bossPicture, friendFrame } from '../art';
 import { SEED_KEY, glyphKey } from '../ui/icons';
@@ -152,6 +153,7 @@ export class HudScene extends Phaser.Scene {
     this.drawBanner();
     this.drawHint();
     this.drawBossBar();
+    this.drawDebugBadge();
     this.drawCounters();
     this.drawPause();
     this.drawPlay();
@@ -237,6 +239,17 @@ export class HudScene extends Phaser.Scene {
   }
 
   /** Built once per layout, hidden until a boss walks in. */
+  /** A small red tag while any debug switch is on, so it is never on by accident. */
+  private drawDebugBadge(): void {
+    if (!anyDebug(debugNow())) return;
+    const view = this.ctx.view;
+    this.add
+      .text((view.left + view.right) / 2, view.top + 8, 'DEBUG', woodText(28, { backgroundColor: '#c62828' }))
+      .setOrigin(0.5, 0)
+      .setDepth(40)
+      .setAlpha(0.9);
+  }
+
   private drawBossBar(): void {
     const lay = this.lay;
     const u = lay.left.s;

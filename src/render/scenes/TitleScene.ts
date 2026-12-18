@@ -1,15 +1,18 @@
 import Phaser from 'phaser';
 import { friendFrame } from '../art';
 import { drawBackdrop } from '../ui/backdrop';
-import { pictureSign } from '../ui/menu';
+import { pictureSign, woodText } from '../ui/menu';
 import { bindView } from '../view/viewport';
 import type { ViewContext } from '../view/viewport';
+import { anyDebug, debugNow } from '../../save/debug';
+import { nextTap } from '../../save/debugTaps';
 import { goHub } from '../../platform/hub';
 import type { SaveData } from '../../save/types';
 
 /** The front door: a painted meadow, wooden signs, and the parent corner. */
 export class TitleScene extends Phaser.Scene {
   private holdStart = 0;
+  private taps = { count: 0, at: 0 };
 
   constructor() {
     super('Title');
@@ -45,6 +48,13 @@ export class TitleScene extends Phaser.Scene {
       })
       .setOrigin(1, 1)
       .setAlpha(0.8);
+    // A wide invisible patch over the version: five quick taps in a row open the parent's debug menu.
+    const tap = this.add.rectangle(view.right - 90, view.bottom - 40, 180, 80, 0xffffff, 0.001);
+    tap.setInteractive({ useHandCursor: false });
+    tap.on('pointerdown', () => this.tapVersion());
+    if (anyDebug(debugNow())) {
+      this.add.text(view.left + 20, view.top + 16, 'DEBUG', woodText(34, { backgroundColor: '#c62828' })).setOrigin(0, 0);
+    }
 
     const corner = this.add.rectangle(view.right - 55, view.top + 55, 110, 110, 0xffffff, 0.001);
     corner.setInteractive({ useHandCursor: false });
@@ -66,6 +76,13 @@ export class TitleScene extends Phaser.Scene {
       this.input.enabled = false;
       this.scene.launch('Parent');
     }
+  }
+
+  private tapVersion(): void {
+    this.taps = nextTap(this.taps, this.time.now);
+    if (this.taps.count < 5) return;
+    this.taps = { count: 0, at: 0 };
+    this.scene.start('Debug');
   }
 
   private drawContinue(x: number, y: number, height: number): void {

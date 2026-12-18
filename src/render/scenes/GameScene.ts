@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { loadGameData } from '../../data/load';
 import { devHeartOverride } from '../../platform/dev';
+import { changesRun, debugNow, EXTRA_SPEED, simDebugOf } from '../../save/debug';
 import { askToPersist, gameSave } from '../../save/device';
 import type { SaveData, Settings } from '../../save/types';
 import { FixedStepper, STEP } from '../../sim/loop';
@@ -33,9 +34,13 @@ export class GameScene extends Phaser.Scene {
     this.actors = undefined;
     const data = loadGameData();
     const run = this.registry.get('run') as RunRequest | undefined;
+    const debug = debugNow();
     this.world = run?.autosave
       ? fromAutosave(run.autosave, data)
-      : new World(data, run?.mapId ?? 'meadow', run?.difficultyId ?? 'easy');
+      : new World(data, run?.mapId ?? 'meadow', run?.difficultyId ?? 'easy', { debug: simDebugOf(debug) });
+    this.world.debug = simDebugOf(debug);
+    this.world.holdSeeds();
+    this.stepper.boost = debug.extraSpeed ? EXTRA_SPEED : 1;
     const map = this.world.map;
     const extraHearts = devHeartOverride(window.location.search, import.meta.env.DEV);
     if (extraHearts !== null) this.world.hearts = extraHearts;
@@ -92,6 +97,8 @@ export class GameScene extends Phaser.Scene {
         event.type === 'defeat',
     );
     if (!ended) return;
+    // A run played with test switches on never touches the real progress.
+    if (changesRun(debugNow())) return;
     const current = this.registry.get('save') as SaveData | undefined;
     if (!current) return;
     const next: SaveData = { ...current, stars: { ...current.stars }, best: { ...current.best }, autosave: this.world.autosave };

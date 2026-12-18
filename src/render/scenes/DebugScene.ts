@@ -1,0 +1,126 @@
+import Phaser from 'phaser';
+import { debugNow, defaultDebug, setDebug, type DebugOption, type DebugSettings } from '../../save/debug';
+import { gameSave } from '../../save/device';
+import { defaultSave, type SaveData } from '../../save/types';
+import { FONT, inkText, woodText } from '../ui/menu';
+import { bindView } from '../view/viewport';
+import type { ViewContext } from '../view/viewport';
+
+interface Toggle {
+  key: DebugOption;
+  label: string;
+  hint: string;
+}
+
+const TOGGLES: readonly Toggle[] = [
+  { key: 'unlockAllMaps', label: 'Unlock all maps', hint: 'Every map is open' },
+  { key: 'infiniteSeeds', label: 'Infinite seeds', hint: 'Seeds never run out' },
+  { key: 'friendsMaxed', label: 'Friends maxed', hint: 'New friends start fully upgraded' },
+  { key: 'cantLose', label: "Can't lose", hint: 'Leaks cost no hearts' },
+  { key: 'bossesOnly', label: 'Bosses only', hint: 'A map starts at its boss round' },
+  { key: 'extraSpeed', label: 'Extra speed', hint: 'Game runs 3x faster' },
+];
+
+const COL_X = [60, 820];
+const BTN_W = 720;
+const BTN_H = 170;
+
+/** The parent's test menu. Opened by tapping the version on the title five times. */
+export class DebugScene extends Phaser.Scene {
+  private armedErase = false;
+  private draw: (() => void) | null = null;
+
+  constructor() {
+    super('Debug');
+  }
+
+  create(): void {
+    this.cameras.main.setBackgroundColor('#f3d7a4');
+    this.armedErase = false;
+    bindView(this, { rebuild: (ctx) => this.build(ctx) });
+  }
+
+  private build(ctx: ViewContext): void {
+    const { view } = ctx;
+    this.add.rectangle((view.left + view.right) / 2, (view.top + view.bottom) / 2, view.width + 8, view.height + 8, 0xfff8e8);
+    this.add.text(800, 80, 'DEBUG MENU', woodText(70)).setOrigin(0.5);
+    const pen = this.add.graphics();
+    const states: Phaser.GameObjects.Text[] = [];
+
+    TOGGLES.forEach((toggle, n) => {
+      const x = COL_X[n % 2]!;
+      const y = 170 + Math.floor(n / 2) * (BTN_H + 30);
+      this.add.text(x + 30, y + 52, toggle.label, inkText(46)).setOrigin(0, 0.5);
+      this.add.text(x + 30, y + 118, toggle.hint, inkText(28, { fontStyle: 'normal' })).setOrigin(0, 0.5);
+      states.push(this.add.text(x + BTN_W - 40, y + BTN_H / 2, '', { fontFamily: FONT, fontStyle: 'bold', fontSize: '52px', color: '#ffffff' }).setOrigin(1, 0.5));
+      const hit = this.add.rectangle(x + BTN_W / 2, y + BTN_H / 2, BTN_W, BTN_H, 0xffffff, 0.001);
+      hit.setInteractive({ useHandCursor: false });
+      hit.on('pointerdown', () => {
+        const next: DebugSettings = { ...debugNow() };
+        next[toggle.key] = !next[toggle.key];
+        setDebug(next);
+        this.draw?.();
+      });
+    });
+
+    const actionY = 170 + 3 * (BTN_H + 30) + 20;
+    this.action(COL_X[0]!, actionY, 'Turn all off', () => {
+      setDebug(defaultDebug());
+      this.armedErase = false;
+      this.draw?.();
+    });
+    const eraseLabel = this.action(COL_X[1]!, actionY, 'Erase save', () => this.erase());
+    this.action(600, actionY + 190, 'Back', () => this.scene.start('Title'), 400);
+
+    this.draw = (): void => {
+      const settings = debugNow();
+      pen.clear();
+      TOGGLES.forEach((toggle, n) => {
+        const x = COL_X[n % 2]!;
+        const y = 170 + Math.floor(n / 2) * (BTN_H + 30);
+        const on = settings[toggle.key];
+        pen.fillStyle(0xffffff, 1);
+        pen.fillRoundedRect(x, y, BTN_W, BTN_H, 28);
+        pen.lineStyle(8, on ? 0x2e7d32 : 0xb0bec5, 1);
+        pen.strokeRoundedRect(x, y, BTN_W, BTN_H, 28);
+        pen.fillStyle(on ? 0x43a047 : 0x90a4ae, 1);
+        pen.fillRoundedRect(x + BTN_W - 230, y + 30, 200, BTN_H - 60, 40);
+        states[n]!.setText(on ? 'ON' : 'OFF');
+      });
+      eraseLabel.setText(this.armedErase ? 'Tap again to erase' : 'Erase save');
+    };
+    this.draw();
+  }
+
+  /** A big plain button with a label; its press runs `onPress`. */
+  private action(x: number, y: number, label: string, onPress: () => void, width = BTN_W): Phaser.GameObjects.Text {
+    const pen = this.add.graphics();
+    pen.fillStyle(0x6d4c41, 1);
+    pen.fillRoundedRect(x, y, width, 150, 28);
+    const text = this.add.text(x + width / 2, y + 75, label, woodText(48)).setOrigin(0.5);
+    const hit = this.add.rectangle(x + width / 2, y + 75, width, 150, 0xffffff, 0.001);
+    hit.setInteractive({ useHandCursor: false });
+    hit.on('pointerdown', onPress);
+    return text;
+  }
+
+  /** Erase the progress (stars, bests, the resume point). The first tap arms it; the second does it. */
+  private erase(): void {
+    if (!this.armedErase) {
+      this.armedErase = true;
+      this.draw?.();
+      this.time.delayedCall(3000, () => {
+        this.armedErase = false;
+        this.draw?.();
+      });
+      return;
+    }
+    this.armedErase = false;
+    const current = this.registry.get('save') as SaveData | undefined;
+    const fresh = defaultSave();
+    const next: SaveData = current ? { ...fresh, settings: current.settings } : fresh;
+    this.registry.set('save', next);
+    void gameSave().then((store) => store.save(next));
+    this.draw?.();
+  }
+}

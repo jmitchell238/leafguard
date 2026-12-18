@@ -3,7 +3,7 @@ import { circleTouchesPolygon, distanceToPath } from '../geometry';
 import { priceOf } from './economy';
 import { applyUpgrades, sellRefund } from '../stats';
 import type { CommandResult, TowerState } from '../types';
-import { canBuyUpgrade } from '../upgrades';
+import { canBuyUpgrade, maxedTiers } from '../upgrades';
 import type { World } from '../world';
 
 /**
@@ -45,17 +45,18 @@ export function placeTower(world: World, towerId: string, x: number, y: number):
   const towerUid = world.nextTowerUid;
   world.nextTowerUid += 1;
   world.seeds -= price;
+  const tiers: [number, number, number] = world.debug.friendsMaxed ? maxedTiers(tower) : [0, 0, 0];
   world.towers.push({
     uid: towerUid,
     towerId: tower.id,
     x,
     y,
-    tiers: [0, 0, 0],
+    tiers,
     targetMode: 'first',
     cooldown: 0,
     volley: 0,
     paid: price,
-    attack: { ...tower.baseAttack },
+    attack: world.debug.friendsMaxed ? applyUpgrades(tower.baseAttack, ownedUpgrades(tower, tiers)) : { ...tower.baseAttack },
   });
   world.events.push({ type: 'towerPlaced', towerUid });
   return { ok: true, towerUid };

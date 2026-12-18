@@ -25,10 +25,29 @@ export interface WorldData {
   maps: MapDef[];
 }
 
+/** Test switches handed in as plain data by the parent's debug menu. All off in normal play. */
+export interface SimDebug {
+  /** Seeds are held at DEBUG_SEEDS, so they never run out. */
+  infiniteSeeds: boolean;
+  /** Every friend is placed at its highest upgrade tiers. */
+  friendsMaxed: boolean;
+  /** Leaks cost no hearts. */
+  cantLose: boolean;
+  /** A new run starts on the map's last round, where the boss is. */
+  bossesOnly: boolean;
+}
+
+export const DEBUG_SEEDS = 99999;
+
+export function noDebug(): SimDebug {
+  return { infiniteSeeds: false, friendsMaxed: false, cantLose: false, bossesOnly: false };
+}
+
 export interface WorldOptions {
   seed?: number;
   hearts?: number;
   seeds?: number;
+  debug?: Partial<SimDebug>;
 }
 
 export class World {
@@ -69,6 +88,7 @@ export class World {
   /** This round's bosses that have not walked in yet, soonest first, each with the second it arrives. */
   bossQueue: { id: string; at: number }[] = [];
   roundStartedAt = 0;
+  debug: SimDebug = noDebug();
 
   private readonly rounds: RoundDef[];
 
@@ -101,10 +121,24 @@ export class World {
     const start = map.level.startSeeds;
     this.seeds = options.seeds ?? (typeof start === 'number' ? start : start[difficulty.id]);
     this.rng = mulberry32(options.seed ?? 1);
+    this.debug = { ...noDebug(), ...options.debug };
+    if (this.debug.bossesOnly) this.round = this.lastRound;
+    this.holdSeeds();
     this.autosave = toAutosave(this);
   }
 
+  /** With infinite seeds on, top the purse back up. */
+  holdSeeds(): void {
+    if (this.debug.infiniteSeeds) this.seeds = DEBUG_SEEDS;
+  }
+
   dispatch(cmd: Command): CommandResult {
+    const result = this.run(cmd);
+    this.holdSeeds();
+    return result;
+  }
+
+  private run(cmd: Command): CommandResult {
     if (cmd.type === 'setSpeed') {
       this.speed = cmd.speed;
       return { ok: true };
@@ -128,6 +162,7 @@ export class World {
   }
 
   tick(dt: number): void {
+    this.holdSeeds();
     spawnDue(this);
     stepBosses(this, dt);
     moveEnemies(this, dt);
@@ -138,6 +173,7 @@ export class World {
     const phase = this.phase;
     finishRound(this);
     if (phase === 'running' && this.phase === 'idle') this.autosave = toAutosave(this);
+    this.holdSeeds();
     this.time += dt;
   }
 
