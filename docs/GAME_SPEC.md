@@ -710,6 +710,11 @@ All buttons are at least 110 x 110 units. Words are short and always paired with
 - Rules: ready when never claimed or when today is later than the last claim date. A claim the day after the last one advances the streak (after day 7 it wraps to day 1); a missed day, or a first claim, starts at day 1. One claim per date. A clock set back to a date before the last claim gives nothing until the date passes it, so changing the clock cannot farm gifts.
 - Saved as `gift { lastClaimDate, streakDay }` in the save; older saves load as not yet claimed (ready). The debug menu has "Gift ready now": it forgets today's claim but keeps the streak, so pressing it walks through the seven days.
 
+### 12.5c Title screen life
+- The squirrel bobs and breathes; tapping it makes it hop, wiggle, chitter (the `chatter` sound) and say "Hi!". Leaves drift down and butterflies flutter behind the buttons (6 to 8 leaves, 2 to 3 butterflies; fewer at low Sparkles, none at 0).
+- A backpack button sits above EXIT (bottom-left). Tapping it shows the five power-up pictures with count badges (read only); tapping a picture says its name, tapping anywhere else closes it.
+- A star badge under DEBUG (top-left) shows the total of best stars over all maps (`src/save/starTotal.ts`). PLAY stays the biggest thing.
+
 ### 12.6 Pause overlay (from the pause button)
 - **Resume** (big)
 - **Restart** (asks "Start over?" with a big check and X)

@@ -69,7 +69,7 @@ describe('music data', () => {
 
 describe('sound cues', () => {
   it('every cue has soft, short voices', () => {
-    const cues: Cue[] = ['pop', 'place', 'upgrade', 'leak', 'win', 'lose', 'tap', 'boss', 'roundStart', 'powerup'];
+    const cues: Cue[] = ['pop', 'place', 'upgrade', 'leak', 'win', 'lose', 'tap', 'boss', 'roundStart', 'powerup', 'chatter'];
     for (const cue of cues) {
       expect(cueVoices(cue).length).toBeGreaterThan(0);
       expect(cueLength(cue)).toBeLessThan(2.5);

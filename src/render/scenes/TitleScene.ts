@@ -3,7 +3,7 @@ import { audioBus } from '../../audio/audio';
 import { friendFrame } from '../art';
 import { setOnTitle } from '../../platform/update';
 import { drawBackdrop } from '../ui/backdrop';
-import { pictureSign, woodText } from '../ui/menu';
+import { drawStar, pictureSign, woodText } from '../ui/menu';
 import { bindView } from '../view/viewport';
 import type { ViewContext } from '../view/viewport';
 import { anyDebug, debugNow } from '../../save/debug';
@@ -14,6 +14,11 @@ import { claimGift, giftReady } from '../../save/dailyGift';
 import { gameSave } from '../../save/device';
 import { today } from '../../platform/today';
 import { bouncingGift, openGiftOverlay } from '../ui/GiftBox';
+import { speak } from '../../audio/speech';
+import { starTotal } from '../../save/starTotal';
+import { addTitleLife } from '../ui/TitleLife';
+import { backpackButton, openBackpackPeek } from '../ui/TitleBackpack';
+import { BACKPACK_BUTTON, SQUIRREL_HOME, SQUIRREL_SIZE, backpackSpot, starsBadgeSpot } from '../ui/titleLayout';
 
 /** The front door: a painted meadow, wooden signs, and the parent corner. */
 export class TitleScene extends Phaser.Scene {
@@ -39,14 +44,17 @@ export class TitleScene extends Phaser.Scene {
     const back = drawBackdrop(this, view);
     const f = back.signScale;
 
-    const friend = this.add.image(620, 980, friendFrame('acorn_squirrel', 'base', 'idle', 0)).setDisplaySize(250, 250);
-    this.tweens.add({ targets: friend, y: 950, duration: 700, yoyo: true, repeat: -1 });
+    // Leaves and butterflies first, so every button and sign draws in front of them.
+    addTitleLife(this, view, Number(this.registry.get('effectsScale') ?? 100));
+    this.drawSquirrel();
 
     pictureSign(this, back.signX, 500, 340 * f, 'ui/btn_play', () => {
       this.scene.start('Map');
     });
     this.drawContinue(back.signX, 800, 200 * f);
     this.drawGift(view, back.signX);
+    this.drawBackpack(view);
+    this.drawStars(view);
     pictureSign(this, view.left + 140, view.bottom - 160, 180, 'ui/btn_home', () => goHub());
     pictureSign(this, view.right - 140, view.bottom - 160, 180, 'ui/btn_settings', () => this.openSettings());
 
@@ -91,6 +99,71 @@ export class TitleScene extends Phaser.Scene {
       this.input.enabled = false;
       this.scene.launch('Parent');
     }
+  }
+
+  /** The squirrel breathes and bobs; a tap makes it hop, wiggle, chatter and say Hi. */
+  private drawSquirrel(): void {
+    const { x, y } = SQUIRREL_HOME;
+    const squirrel = this.add.image(x, y, friendFrame('acorn_squirrel', 'base', 'idle', 0)).setDisplaySize(SQUIRREL_SIZE, SQUIRREL_SIZE);
+    const baseX = squirrel.scaleX;
+    const baseY = squirrel.scaleY;
+    const bob = this.tweens.add({ targets: squirrel, y: y - 30, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const breathe = this.tweens.add({
+      targets: squirrel,
+      scaleY: baseY * 1.04,
+      scaleX: baseX * 0.98,
+      duration: 1100,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+    const hit = this.add.rectangle(x, y - 15, SQUIRREL_SIZE, SQUIRREL_SIZE, 0xffffff, 0.001);
+    hit.setInteractive({ useHandCursor: false });
+    let busy = false;
+    hit.on('pointerdown', () => {
+      if (busy) return;
+      busy = true;
+      bob.pause();
+      breathe.pause();
+      audioBus.play('chatter');
+      speak('Hi!');
+      this.tweens.add({ targets: squirrel, y: y - 140, duration: 190, yoyo: true, ease: 'Quad.easeOut' });
+      this.tweens.add({
+        targets: squirrel,
+        angle: { from: -14, to: 14 },
+        duration: 90,
+        yoyo: true,
+        repeat: 3,
+        onComplete: () => {
+          squirrel.setAngle(0).setPosition(x, y);
+          squirrel.setScale(baseX, baseY);
+          bob.resume();
+          breathe.resume();
+          busy = false;
+        },
+      });
+    });
+  }
+
+  private drawBackpack(view: ViewContext['view']): void {
+    const at = backpackSpot(view);
+    backpackButton(this, at.x, at.y, BACKPACK_BUTTON, () => this.peekBackpack(view));
+  }
+
+  private peekBackpack(view: ViewContext['view']): void {
+    const save = this.registry.get('save') as SaveData | undefined;
+    openBackpackPeek(this, view, save?.powerups ?? {}, () => undefined);
+  }
+
+  /** A star and the total of best stars over every map. */
+  private drawStars(view: ViewContext['view']): void {
+    const save = this.registry.get('save') as SaveData | undefined;
+    const total = starTotal(save?.best);
+    const at = starsBadgeSpot(view);
+    this.add.rectangle(at.x + 110, at.y, 220, 90, 0x5d3a1a, 0.8).setStrokeStyle(4, 0xffd24a);
+    const pen = this.add.graphics();
+    drawStar(pen, at.x + 52, at.y, 36, 0xffd24a);
+    this.add.text(at.x + 100, at.y + 2, String(total), woodText(52)).setOrigin(0, 0.5);
   }
 
   private tapVersion(): void {
