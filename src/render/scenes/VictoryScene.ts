@@ -5,9 +5,8 @@ import { goTitle, startRun } from '../flow';
 import { contentOf, labeledHeight, labeledRound, slice, woodText } from '../ui/menu';
 import { cellCenters, opticalY, stackTops } from '../ui/place';
 import { loadGameData } from '../../data/load';
-import { starCount } from '../../platform/hub';
 import { nextMapId } from '../../save/migrate';
-import type { SaveData } from '../../save/types';
+import { starsForWin } from '../../sim/stars';
 import type { World } from '../../sim/world';
 
 /** The win screen. Stars show up one at a time. */
@@ -47,8 +46,8 @@ export class VictoryScene extends Phaser.Scene {
     slice(this, 'parchment', cardX, cardTop!, card.w, card.h);
 
     const world = this.registry.get('world') as World | undefined;
-    const save = this.registry.get('save') as SaveData | undefined;
-    const earned = starCount(world ? save?.stars[world.map.id] : undefined);
+    // This win's stars, from the hearts left (not the best ever).
+    const earned = world ? starsForWin(world.hearts, world.startHearts) : 0;
     const area = contentOf('parchment', card.w, card.h);
     const fit = 170 / 147;
     const starY = cardTop! + area.y + area.h / 2;

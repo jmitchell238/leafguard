@@ -58,6 +58,8 @@ export class World {
   readonly speedMult: number;
   readonly priceMult: number;
   readonly difficultyId: DifficultyDef['id'];
+  /** The difficulty's full hearts. Stays the same when a run is resumed from an autosave. */
+  readonly startHearts: number;
   readonly source: WorldData;
   /** First and last real round numbers of this map's level. */
   readonly firstRound: number;
@@ -95,6 +97,7 @@ export class World {
     this.lastRound = map.level.lastRound;
     this.round = map.level.firstRound;
     this.hearts = options.hearts ?? difficulty.lives;
+    this.startHearts = difficulty.lives;
     const start = map.level.startSeeds;
     this.seeds = options.seeds ?? (typeof start === 'number' ? start : start[difficulty.id]);
     this.rng = mulberry32(options.seed ?? 1);

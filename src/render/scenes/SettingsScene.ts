@@ -152,7 +152,7 @@ export class SettingsScene extends Phaser.Scene {
     const save = this.registry.get('save') as SaveData | undefined;
     const next: SaveData = save
       ? { ...save, settings }
-      : { version: 1, settings, stars: {}, tutorialDone: false, autosave: null };
+      : { version: 1, settings, stars: {}, best: {}, tutorialDone: false, autosave: null };
     this.registry.set('save', next);
     this.registry.set('settings', settings);
     this.registry.set('effectsScale', settings.effectsScale);

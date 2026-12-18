@@ -4,7 +4,7 @@ import { HUD_ART } from './icons';
 import { insetRect } from './place';
 import type { Rect } from './place';
 
-/** Parts of a map card, in world units. The card is a painted wood frame around the picture, a name plank, and two stars. */
+/** Parts of a map card, in world units. The card is a painted wood frame around the picture, a name plank, and three stars. */
 export const PLANK_HEIGHT = 64;
 export const STAR_SIZE = 76;
 export const CARD_GAP_INSIDE = 12;

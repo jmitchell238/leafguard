@@ -24,7 +24,26 @@ function migrateFromZero(raw: Record<string, unknown>): SaveData {
 }
 
 function asSave(raw: Record<string, unknown>): SaveData {
-  return raw as unknown as SaveData;
+  const save = raw as unknown as SaveData;
+  return { ...save, best: bestFrom(raw.best, save.stars) };
+}
+
+/**
+ * Saves from before performance stars have no `best`. Fill it from the old flags: a Normal win counts
+ * as 2, an Easy win as 1. Entries already saved are kept when valid.
+ */
+function bestFrom(raw: unknown, stars: SaveData['stars']): SaveData['best'] {
+  const best: SaveData['best'] = {};
+  for (const [mapId, flags] of Object.entries(stars)) {
+    if (flags.normal) best[mapId] = 2;
+    else if (flags.easy) best[mapId] = 1;
+  }
+  if (isRecord(raw)) {
+    for (const [mapId, value] of Object.entries(raw)) {
+      if (value === 1 || value === 2 || value === 3) best[mapId] = Math.max(best[mapId] ?? 0, value) as 1 | 2 | 3;
+    }
+  }
+  return best;
 }
 
 function isSaveV1(raw: Record<string, unknown>): boolean {

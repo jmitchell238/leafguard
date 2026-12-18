@@ -59,6 +59,7 @@ test('a save round-trips, including an autosave', async () => {
     ...defaultSave(),
     tutorialDone: true,
     stars: { meadow: { easy: true, normal: false } },
+    best: { meadow: 3 },
     autosave: {
       mapId: 'meadow',
       difficultyId: 'easy',
@@ -183,4 +184,29 @@ test('a resumed autosave plays on from its real round with the map range', () =>
   expect(world.round).toBe(7);
   expect(world.firstRound).toBe(1);
   expect(world.lastRound).toBe(10);
+  // Hearts come back as saved (90), but the star rule still measures against the difficulty's full hearts.
+  expect(world.hearts).toBe(90);
+  expect(world.startHearts).toBe(data.difficulties.find((d) => d.id === 'easy')!.lives);
+});
+
+test('an old save without best gets it from its star flags: Normal is 2, Easy only is 1', async () => {
+  const primary = memory();
+  const { best: _gone, ...old } = defaultSave();
+  primary.values.set('save', {
+    ...old,
+    stars: { meadow: { easy: true, normal: true }, autumn_woods: { easy: true, normal: false }, third: { easy: false, normal: false } },
+  });
+  const loaded = await createSaveStore(primary, memory()).load();
+  expect(loaded.best).toEqual({ meadow: 2, autumn_woods: 1 });
+  expect(loaded.stars.meadow).toEqual({ easy: true, normal: true });
+  expect(loaded.version).toBe(1);
+});
+
+test('a save with best keeps it, and an old save with no stars gets an empty best', async () => {
+  const primary = memory();
+  primary.values.set('save', { ...defaultSave(), stars: { meadow: { easy: true, normal: false } }, best: { meadow: 3, bogus: 9 } });
+  expect((await createSaveStore(primary, memory()).load()).best).toEqual({ meadow: 3 });
+  const { best: _gone, ...old } = defaultSave();
+  primary.values.set('save', old);
+  expect((await createSaveStore(primary, memory()).load()).best).toEqual({});
 });

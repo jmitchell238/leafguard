@@ -5,6 +5,7 @@ import { askToPersist, gameSave } from '../../save/device';
 import type { SaveData, Settings } from '../../save/types';
 import { FixedStepper, STEP } from '../../sim/loop';
 import { fromAutosave } from '../../sim/snapshot';
+import { starsForWin } from '../../sim/stars';
 import { World } from '../../sim/world';
 import type { RunRequest } from '../flow';
 import { ensureKit } from '../kitLoad';
@@ -93,10 +94,12 @@ export class GameScene extends Phaser.Scene {
     if (!ended) return;
     const current = this.registry.get('save') as SaveData | undefined;
     if (!current) return;
-    const next: SaveData = { ...current, stars: { ...current.stars }, autosave: this.world.autosave };
+    const next: SaveData = { ...current, stars: { ...current.stars }, best: { ...current.best }, autosave: this.world.autosave };
     if (this.world.events.some((event) => event.type === 'victory')) {
       const previous = next.stars[this.world.map.id] ?? { easy: false, normal: false };
       next.stars[this.world.map.id] = { ...previous, [this.world.difficultyId]: true };
+      const won = starsForWin(this.world.hearts, this.world.startHearts);
+      next.best[this.world.map.id] = Math.max(next.best[this.world.map.id] ?? 0, won) as 1 | 2 | 3;
       next.tutorialDone = true;
       next.autosave = null; // a won map has nothing to resume
     }

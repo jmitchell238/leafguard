@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { loadGameData } from '../../data/load';
 import type { MapDef } from '../../data/schema';
-import { starCount } from '../../platform/hub';
 import { unlockedMapIds } from '../../save/migrate';
 import type { SaveData } from '../../save/types';
 import { drawBackdrop } from '../ui/backdrop';
@@ -13,7 +12,7 @@ import type { Rect } from '../ui/place';
 import { bindView } from '../view/viewport';
 import type { ViewContext } from '../view/viewport';
 
-/** Ten levels, each a painted card: the map, its name, and up to two stars. Maps open in order. */
+/** Ten levels, each a painted card: the map, its name, and up to three stars (its best). Maps open in order. */
 export class MapSelectScene extends Phaser.Scene {
   constructor() {
     super('Map');
@@ -33,7 +32,7 @@ export class MapSelectScene extends Phaser.Scene {
     const grid = mapGridLayout(view, data.maps.length);
     data.maps.forEach((map, n) => {
       const at = grid.centers[n];
-      if (at) this.drawCard(map, at.x, at.y, grid.cardW, grid.cardH, open.has(map.id), starCount(save?.stars[map.id]));
+      if (at) this.drawCard(map, at.x, at.y, grid.cardW, grid.cardH, open.has(map.id), save?.best[map.id] ?? 0);
     });
 
     const back = pictureSign(this, view.left + 140, view.bottom - 160, 180, 'ui/btn_back', () => this.scene.start('Title'));
@@ -61,12 +60,12 @@ export class MapSelectScene extends Phaser.Scene {
     );
 
     {
-      // Every card shows its two stars; a locked card shows them empty, under the padlock.
-      const starSize = parts.stars.h;
+      // Every card shows three stars, filled up to its best; a locked card shows them empty, under the padlock.
+      const starSize = Math.min(parts.stars.h, parts.stars.w / 3);
       const starsAt = at(parts.stars);
-      const slots = cellCenters(2, starsAt.x + parts.stars.w * 0.25, parts.stars.w * 0.5);
+      const slots = cellCenters(3, starsAt.x, parts.stars.w);
       slots.forEach((x, index) => {
-        root.add(this.add.image(x, starsAt.y + starSize / 2, unlocked && index < earned ? 'ui/star_on' : 'ui/star_off').setDisplaySize(starSize, starSize).setAlpha(unlocked ? 1 : 0.55));
+        root.add(this.add.image(x, starsAt.y + parts.stars.h / 2, unlocked && index < earned ? 'ui/star_on' : 'ui/star_off').setDisplaySize(starSize, starSize).setAlpha(unlocked ? 1 : 0.55));
       });
     }
 

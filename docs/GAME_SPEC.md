@@ -178,7 +178,7 @@ Playing has these sub-states:
 3. A round is **over** when the spawner has spawned every enemy in the round AND zero enemies are alive.
 4. On round over: seeds += 100 + N. If N equals the map's `level.lastRound` -> Victory. Otherwise write an autosave (the state at the start of round N+1, before it is played) and go to Idle with the counter at N+1.
 5. If hearts reach 0 at any time -> Defeat immediately. Stop spawning.
-6. **Victory screen**: confetti, "You did it!", stars earned (Easy = 1 star, Normal = 2 stars, stored per map), buttons: Play Again, Home, and **Next** (a round wooden button with a forward arrow) when the map has a next map. Next starts the next map at the same difficulty with fresh hearts and that map's starting seeds. On the last map there is no Next button.
+6. **Victory screen**: confetti, "You did it!", this win's stars (3 if no hearts were lost, 2 if at least half the starting hearts are left, otherwise 1; the best per map is saved and shown on the Map screen), buttons: Play Again, Home, and **Next** (a round wooden button with a forward arrow) when the map has a next map. Next starts the next map at the same difficulty with fresh hearts and that map's starting seeds. On the last map there is no Next button.
 7. **Defeat screen**: a gentle message ("Oh no! Try again?"), buttons: Try Round Again (restores the autosave from the start of the round that was lost; free, any difficulty), Start Over, Home.
 8. If the app is closed mid-round, the autosave from the start of that round is used when the player returns ("Continue" on the title screen).
 

@@ -77,7 +77,7 @@ export class ParentScene extends Phaser.Scene {
     this.holdStart = 0;
     const current = this.registry.get('save') as SaveData | undefined;
     const next: SaveData = current
-      ? { ...current, stars: {}, autosave: null }
+      ? { ...current, stars: {}, best: {}, autosave: null }
       : defaultSave();
     this.registry.set('save', next);
     void gameSave().then((store) => store.save(next));

@@ -16,6 +16,8 @@ export interface SaveData {
   version: 1;
   settings: Settings;
   stars: Record<string, { easy: boolean; normal: boolean }>;
+  /** Best performance stars (1 to 3) ever won on each map, on any difficulty. */
+  best: Record<string, 1 | 2 | 3>;
   tutorialDone: boolean;
   autosave: Autosave | null;
 }
@@ -38,6 +40,7 @@ export function defaultSave(): SaveData {
     version: 1,
     settings: defaultSettings(),
     stars: {},
+    best: {},
     tutorialDone: false,
     autosave: null,
   };
