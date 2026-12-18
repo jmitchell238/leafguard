@@ -5,9 +5,9 @@ export function round5(value: number): number {
   return Math.round(value / 5) * 5;
 }
 
-/** Seeds returned when a friend is sold. 70 percent, rounded down. */
-export function sellRefund(paid: number): number {
-  return Math.floor((paid * 7) / 10);
+/** Seeds returned when a friend is sold: the difficulty's sellRate of everything paid, rounded down. */
+export function sellRefund(paid: number, sellRate: number): number {
+  return Math.floor(paid * sellRate + 1e-9);
 }
 import { MOD_BOUNCY, MOD_HELMET, MOD_SNEAKY } from './pools';
 

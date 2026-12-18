@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { loadGameData } from '../../src/data/load';
 import { STEP } from '../../src/sim/loop';
-import { priceOf } from '../../src/sim/systems/economy';
+import { priceOf, upgradePriceOf } from '../../src/sim/systems/economy';
 import { spawnOne } from '../../src/sim/systems/spawn';
 import { World } from '../../src/sim/world';
 
@@ -19,6 +19,19 @@ test('easy prices are rounded to the nearest 5 and normal prices stay at cost', 
   for (const tower of data.towers) expect(priceOf(tower.cost, normal)).toBe(tower.cost);
 });
 
+test('easy upgrades cost half rounded to 5, normal upgrades cost base', () => {
+  expect(upgradePriceOf(140, easy)).toBe(70);
+  expect(upgradePriceOf(90, easy)).toBe(45);
+  expect(upgradePriceOf(25, easy)).toBe(15);
+  expect(upgradePriceOf(5, easy)).toBe(5);
+  for (const tower of data.towers) {
+    for (const upgrade of tower.upgrades) {
+      expect(upgradePriceOf(upgrade.cost, normal)).toBe(upgrade.cost);
+      expect(upgradePriceOf(upgrade.cost, easy) % 5).toBe(0);
+    }
+  }
+});
+
 test('easy placement, sharp acorns, and selling', () => {
   const world = new World(data, 'meadow', 'easy');
   const placed = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 360 });
@@ -26,21 +39,21 @@ test('easy placement, sharp acorns, and selling', () => {
   expect(world.seeds).toBe(480);
   const bought = world.dispatch({ type: 'upgradeTower', towerUid: placed.towerUid, path: 0 });
   expect(bought.ok).toBe(true);
-  expect(world.seeds).toBe(360);
-  expect(world.towers[0]?.paid).toBe(290);
+  expect(world.seeds).toBe(410);
+  expect(world.towers[0]?.paid).toBe(240);
   expect(world.dispatch({ type: 'sellTower', towerUid: placed.towerUid })).toEqual({ ok: true });
-  expect(world.seeds).toBe(563);
-  expect(world.events.some((event) => event.type === 'towerSold' && event.refund === 203)).toBe(true);
+  expect(world.seeds).toBe(650);
+  expect(world.events.some((event) => event.type === 'towerSold' && event.refund === 240)).toBe(true);
 });
 
-test('normal acorn squirrel and sharp acorns refund 238', () => {
+test('normal acorn squirrel and sharp acorns refund 255', () => {
   const world = new World(data, 'meadow', 'normal');
   const placed = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 360 });
   if (!placed.ok || placed.towerUid === undefined) throw new Error('could not place squirrel');
   expect(world.dispatch({ type: 'upgradeTower', towerUid: placed.towerUid, path: 0 }).ok).toBe(true);
   expect(world.towers[0]?.paid).toBe(340);
   world.dispatch({ type: 'sellTower', towerUid: placed.towerUid });
-  expect(world.events.some((event) => event.type === 'towerSold' && event.refund === 238)).toBe(true);
+  expect(world.events.some((event) => event.type === 'towerSold' && event.refund === 255)).toBe(true);
 });
 
 test('round bonus is 100 plus the round number', () => {

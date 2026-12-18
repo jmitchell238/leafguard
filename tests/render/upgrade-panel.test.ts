@@ -5,7 +5,7 @@ import { nextTarget, upgradeFace, upgradeIconFor } from '../../src/render/ui/Upg
 import { upgradeIconKind, upgradeIconParts } from '../../src/render/ui/icons';
 
 const squirrel = loadGameData().towers[0]!;
-const easy = 0.85;
+const easy = 0.5; // upgradeMult
 
 test('three buys on one path fill the dots and then show MAX', () => {
   const none = upgradeFace([0, 0, 0], 0, squirrel.upgrades, easy, 5000);
@@ -14,10 +14,10 @@ test('three buys on one path fill the dots and then show MAX', () => {
   const three = upgradeFace([3, 0, 0], 0, squirrel.upgrades, easy, 5000);
   expect(none.filled).toBe(0);
   expect(none.title).toBe('Sharp Acorns');
-  expect(none.price).toBe(120);
+  expect(none.price).toBe(70);
   expect(one.filled).toBe(1);
   expect(one.title).toBe('Razor Acorns');
-  expect(one.price).toBe(185);
+  expect(one.price).toBe(110);
   expect(two.filled).toBe(2);
   expect(two.title).toBe('Spiky Acorns');
   expect(three.maxed).toBe(true);
@@ -41,14 +41,16 @@ test('a tier-3 path does not lock any other path', () => {
 
 test('a poor upgrade is shown and cannot be bought', () => {
   const face = upgradeFace([0, 0, 0], 0, squirrel.upgrades, easy, 0);
-  expect(face.price).toBe(120);
+  expect(face.price).toBe(70);
   expect(face.buyable).toBe(false);
   expect(face.locked).toBe(false);
 });
 
 test('the sell button shows the same refund the sim pays', () => {
-  expect(sellRefund(290)).toBe(203);
-  expect(sellRefund(340)).toBe(238);
+  expect(sellRefund(290, 0.75)).toBe(217);
+  expect(sellRefund(340, 0.75)).toBe(255);
+  expect(sellRefund(290, 1)).toBe(290);
+  expect(sellRefund(290, 0.5)).toBe(145);
 });
 
 test('targeting cycles and wraps', () => {

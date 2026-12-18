@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { TargetMode, TowerDef, UpgradeDef } from '../../data/schema';
 import { friendFrame } from '../art';
 import { sellRefund } from '../../sim/stats';
-import { priceOf } from '../../sim/systems/economy';
+import { upgradePriceOf } from '../../sim/systems/economy';
 import { canBuyUpgrade } from '../../sim/upgrades';
 import type { TowerState } from '../../sim/types';
 import type { World } from '../../sim/world';
@@ -44,7 +44,7 @@ export function upgradeFace(
   tiers: readonly [number, number, number],
   path: 0 | 1 | 2,
   upgrades: readonly Pick<UpgradeDef, 'path' | 'tier' | 'name' | 'cost'>[],
-  priceMult: number,
+  upgradeMult: number,
   seeds: number,
 ): UpgradeFace {
   const filled = tiers[path];
@@ -54,7 +54,7 @@ export function upgradeFace(
   const nextTier = (filled + 1) as 1 | 2 | 3;
   const upgrade = upgrades.find((entry) => entry.path === path && entry.tier === nextTier);
   const locked = !canBuyUpgrade({ tiers }, path, nextTier);
-  const price = upgrade ? priceOf(upgrade.cost, { priceMult }) : null;
+  const price = upgrade ? upgradePriceOf(upgrade.cost, { upgradeMult }) : null;
   const buyable = !locked && price !== null && seeds >= price;
   return {
     title: upgrade?.name ?? 'Locked',
@@ -210,7 +210,7 @@ export class UpgradePanel {
     this.nameText.setText(def.name);
     this.targetText.setText(LABEL[tower.targetMode]);
     this.drawTargetIcon(tower.targetMode);
-    this.sellText.setText(String(sellRefund(tower.paid)));
+    this.sellText.setText(String(sellRefund(tower.paid, world.sellRate)));
     // Acorn and amount are one group, centered in the space right of the basket.
     const sellBox = contentOf('parchment', SELL_BOX.w, SELL_BOX.h);
     const free = ICON_CX + 40;
@@ -288,7 +288,7 @@ export class UpgradePanel {
     const tower = world?.towers.find((entry) => entry.uid === this.uid);
     const def = tower ? world?.towersById.get(tower.towerId) : undefined;
     if (!world || !tower || !def) return;
-    const face = upgradeFace(tower.tiers, path, def.upgrades, world.priceMult, world.seeds);
+    const face = upgradeFace(tower.tiers, path, def.upgrades, world.upgradeMult, world.seeds);
     const row = this.paths.find((entry) => entry.path === path);
     if (face.maxed) {
       this.tap = clearTap();
@@ -333,7 +333,7 @@ export class UpgradePanel {
   }
 
   private paintPath(world: World, def: TowerDef, tower: TowerState, row: PathButton): void {
-    const face = upgradeFace(tower.tiers, row.path, def.upgrades, world.priceMult, world.seeds);
+    const face = upgradeFace(tower.tiers, row.path, def.upgrades, world.upgradeMult, world.seeds);
     row.price.setText(face.maxed ? '' : face.price === null ? '' : String(face.price));
     row.root.setAlpha(face.buyable || face.maxed ? 1 : 0.45);
     row.lock.setVisible(face.locked);

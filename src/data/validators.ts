@@ -157,6 +157,8 @@ const difficultySchema = z.object({
   lives: z.number(),
   startSeeds: z.number(),
   priceMult: z.number(),
+  upgradeMult: z.number().positive(),
+  sellRate: z.number().min(0).max(1),
   speedMult: z.number(),
   blimpHpMult: z.number(),
   firstRound: z.number(),

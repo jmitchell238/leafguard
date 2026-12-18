@@ -74,7 +74,7 @@ test('recomputing from the base matches applying upgrades one at a time', () => 
   expect(recomputed.damage).toBe(2);
 });
 
-test('selling a friend that paid 290 refunds 203', () => {
+test('selling a friend that paid 290 refunds 217 (75 percent, rounded down)', () => {
   const world = new World(data, 'meadow', 'normal');
   const placed = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 360 });
   if (!placed.ok || placed.towerUid === undefined) throw new Error('could not place squirrel');
@@ -82,9 +82,9 @@ test('selling a friend that paid 290 refunds 203', () => {
   expect(world.towers[0]?.paid).toBe(290);
   const sold = world.dispatch({ type: 'sellTower', towerUid: placed.towerUid });
   expect(sold).toEqual({ ok: true });
-  expect(world.seeds).toBe(650 - 290 + 203);
+  expect(world.seeds).toBe(650 - 290 + 217);
   expect(world.towers).toHaveLength(0);
-  expect(world.events.some((event) => event.type === 'towerSold' && event.refund === 203)).toBe(true);
+  expect(world.events.some((event) => event.type === 'towerSold' && event.refund === 217)).toBe(true);
 });
 
 test('targeting cycles on the friend', () => {

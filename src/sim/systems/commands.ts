@@ -1,6 +1,6 @@
 import type { TowerDef, UpgradeDef } from '../../data/schema';
 import { circleTouchesPolygon, distanceToPath } from '../geometry';
-import { priceOf } from './economy';
+import { priceOf, upgradePriceOf } from './economy';
 import { applyUpgrades, sellRefund } from '../stats';
 import type { CommandResult, TowerState } from '../types';
 import { canBuyUpgrade, maxedTiers } from '../upgrades';
@@ -81,7 +81,7 @@ export function upgradeTower(world: World, towerUid: number, path: 0 | 1 | 2): C
   if (!canBuyUpgrade(tower, path, tier)) return { ok: false, reason: 'locked_path' };
   const upgrade = def.upgrades.find((entry) => entry.path === path && entry.tier === tier);
   if (!upgrade) return { ok: false, reason: 'locked_path' };
-  const price = priceOf(upgrade.cost, world);
+  const price = upgradePriceOf(upgrade.cost, world);
   if (world.seeds < price) return { ok: false, reason: 'not_enough_seeds' };
   world.seeds -= price;
   tower.paid += price;
@@ -91,12 +91,12 @@ export function upgradeTower(world: World, towerUid: number, path: 0 | 1 | 2): C
   return { ok: true };
 }
 
-/** Refund 70% of every seed spent on this friend, rounded down. */
+/** Refund the difficulty's sellRate of every seed spent on this friend, rounded down. */
 export function sellTower(world: World, towerUid: number): CommandResult {
   const index = world.towers.findIndex((tower) => tower.uid === towerUid);
   const tower = world.towers[index];
   if (!tower) return { ok: false, reason: 'unknown_tower' };
-  const refund = sellRefund(tower.paid);
+  const refund = sellRefund(tower.paid, world.sellRate);
   world.seeds += refund;
   world.towers.splice(index, 1);
   world.events.push({ type: 'towerSold', towerUid, refund });

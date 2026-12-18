@@ -76,6 +76,8 @@ export class World {
   readonly blimpHpMult: number;
   readonly speedMult: number;
   readonly priceMult: number;
+  readonly upgradeMult: number;
+  readonly sellRate: number;
   readonly difficultyId: DifficultyDef['id'];
   /** The difficulty's full hearts. Stays the same when a run is resumed from an autosave. */
   readonly startHearts: number;
@@ -110,6 +112,8 @@ export class World {
     this.blimpHpMult = difficulty.blimpHpMult;
     this.speedMult = difficulty.speedMult;
     this.priceMult = difficulty.priceMult;
+    this.upgradeMult = difficulty.upgradeMult;
+    this.sellRate = difficulty.sellRate;
     this.difficultyId = difficulty.id;
     this.source = data;
     // A map is a level: it plays its own range of rounds and starts with its own seeds.

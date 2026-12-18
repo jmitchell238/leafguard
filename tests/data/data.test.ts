@@ -132,3 +132,9 @@ test('a level that overlaps another map or runs past the rounds is rejected', ()
   delete noTheme.theme;
   expect(() => validateGameFiles({ ...files, maps: [{ file: 'data/maps/meadow.json', data: noTheme }] })).toThrow(/meadow/);
 });
+
+test.each(['upgradeMult', 'sellRate'])('a difficulty missing %s is rejected', (field) => {
+  const difficulties = structuredClone(difficultiesJson) as Record<string, unknown>[];
+  delete difficulties[0]![field];
+  expect(() => validateGameFiles({ ...filesWith({}), difficulties })).toThrow();
+});

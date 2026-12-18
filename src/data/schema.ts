@@ -125,7 +125,9 @@ export interface DifficultyDef {
   name: string;
   lives: number;
   startSeeds: number;
-  priceMult: number; // multiplies tower and upgrade prices, rounded to nearest 5
+  priceMult: number; // multiplies friend (animal) buy prices, rounded to nearest 5
+  upgradeMult: number; // multiplies upgrade prices, rounded to nearest 5 (at least 5)
+  sellRate: number; // share of everything paid (friend + upgrades) given back on sell, rounded down
   speedMult: number; // multiplies enemy speed
   blimpHpMult: number; // multiplies blimp hp, rounded to nearest whole number
   firstRound: number;

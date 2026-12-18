@@ -147,7 +147,7 @@ The friend's range circle is drawn on the board while it is selected.
 - **Move button**: tap it to pick the selected friend up and put it somewhere else. It is free and works any time, including during a round. The panel closes and the friend lifts: a see-through copy with its range circle follows the finger (or the mouse pointer), green if the spot is allowed and red if not, while a faint mark stays where the friend was. Press the board and drag, then let go on an allowed spot to put it down (the friend's own old spot does not block it, so it can land right next to where it was). A check and X also appear: the check puts it down at the copy's current spot, the X cancels. Letting go on a spot that is not allowed, tapping the X, or tapping out in the shop strip cancels, and the friend springs back to where it was. The friend keeps everything: upgrades, targeting, pops and cooldowns. The move is a `moveFriend` command, and saves store the new spot.
 - **Targeting button**: tap to cycle First, Last, Close, Strong, back to First. Each mode has an icon and a word.
 - **Upgrade button**: shows the next upgrade on that path (picture, name, price, three dots with filled dots for tiers owned). Tap to buy. Greyed if too expensive (Section 8.2). A finished path shows "MAX".
-- **Sell button**: returns 70% of the seeds spent on that friend (Section 6). On Easy it sells at once. On Normal the player must hold it for 0.6 seconds.
+- **Sell button**: returns the difficulty's `sellRate` (Easy 100%, Normal 75%) of the seeds spent on that friend (Section 6). On Easy it sells at once. On Normal the player must hold it for 0.6 seconds.
 - **Play / Fast button**: before a round it shows a green Play arrow. Tap to start the next round. While a round runs it shows a double arrow; tap to toggle between normal speed (x1) and fast (x3). It is the same button in the same place. If Auto Start is on, the next round starts 1.5 seconds after a round ends.
 - **Pause button**: opens the pause overlay (Section 12) and stops the simulation.
 - A popped gloop shows a small confetti burst and a floating "+1" (seeds) that drifts up toward the seeds counter.
@@ -190,10 +190,10 @@ Playing has these sub-states:
 |---|---|
 | Starting seeds | the map's `level.startSeeds`: a number (both difficulties) or one number per difficulty (see the table below) |
 | Friend price | `round5(baseCost * priceMult)` where `round5(x) = Math.round(x / 5) * 5` |
-| Upgrade price | the same formula applied to the upgrade's `cost` |
+| Upgrade price | `max(5, round5(upgradeCost * upgradeMult))`. `upgradeMult` is its own number per difficulty (Easy 0.5, Normal 1). `priceMult` does not touch upgrades |
 | Seeds per pop | the popped layer's EnemyDef `cash` (1 for most, 3 for clay, 20 for the jelly blimp). Paid once per layer popped, including layers popped by leftover damage |
 | Round bonus | `100 + roundNumber` seeds when a round is over |
-| Sell refund | `Math.floor(0.7 * totalSeedsPaidForThisFriend)`. The total includes the friend's price and every upgrade price actually paid |
+| Sell refund | `Math.floor(sellRate * totalSeedsPaidForThisFriend)`. `sellRate` is per difficulty (Easy 1, Normal 0.75). The total includes the friend's price and every upgrade price actually paid |
 | Seeds are whole numbers | prices are multiples of 5; pops pay whole numbers |
 
 Easy examples (priceMult 0.85): Acorn Squirrel 200 -> 170. Porcupine Pal 260 -> 220. Thunderclap Bear 375 -> 320. Snowball Penguin 400 -> 340. Honey Bee 225 -> 190.
@@ -317,7 +317,7 @@ RBE = hearts lost if everything leaks. "Seeds from pops" = seeds if everything i
 
 ## 8. Friends (towers)
 
-The MVP has 5 friends. Every friend has 3 upgrade paths with 3 tiers each. All numbers are **starting balance**. Prices are Normal prices; Easy is x0.85 rounded to the nearest 5 (the "N / E" columns show both).
+The MVP has 5 friends. Every friend has 3 upgrade paths with 3 tiers each. All numbers are **starting balance**. Prices are Normal prices; Easy friend prices are x0.85 rounded to the nearest 5. Easy upgrade prices are x0.5 rounded to the nearest 5 (Section 6). The "N / E" upgrade columns below show the older x0.85 Easy numbers; the game uses `upgradeMult`.
 
 Four categories exist: Quick, Heavy, Wonder, Helper. The MVP uses Quick, Heavy, and Helper. Wonder is for later.
 
@@ -789,7 +789,7 @@ Leafguard is a *tower defense* game in the style of Bloons TD 6, a popular table
 | Blimp | Like the big flying enemies: very high hit points, slow, and they release many smaller enemies when popped. |
 | Three upgrade paths, three tiers | Each tower has three upgrade tracks. Every track can be fully upgraded to tier 3, so a friend can own all nine upgrades. Ours uses 3 tiers for now. |
 | Targeting First / Last / Close / Strong | The same four choices players expect. |
-| Seeds, round bonus, 70% sell | Pops pay 1 per layer, each round pays a flat bonus (100 + round number), and selling returns 70%. |
+| Seeds, round bonus, 70% sell | Pops pay 1 per layer, each round pays a flat bonus (100 + round number), and selling returns the difficulty's share (Easy 100%, Normal 75%). |
 | Hearts | Lives. Leaking an enemy costs as many lives as the enemy's RBE. |
 | Fast-forward | A button to run time at 3x. The simulation just takes more steps per frame. |
 | Easy / Normal | Easy has cheaper prices, slower enemies, and more lives. |
