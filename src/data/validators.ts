@@ -236,6 +236,13 @@ function parse<T>(file: string, id: string, schema: z.ZodType<T>, data: unknown)
   return result.data;
 }
 
+/** Validate one map on its own with the same rules as the files in data/maps (the Daily Surprise map is built in code). */
+export function validateMapDef(raw: unknown, roundCount: number): MapDef {
+  const map = parse(`generated map`, 'map', mapSchema, raw);
+  checkMaps([map], roundCount);
+  return map;
+}
+
 /** Validate one copy of the game files. Throws an error naming the file and id. */
 export function validateGameFiles(raw: RawGameFiles): ValidGameFiles {
   const towers = parse('data/towers.json', 'towers', z.array(towerSchema), raw.towers);

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { StickerDef } from '../../data/stickers';
 import { isGold, tiltFor } from '../../save/stickers';
+import { ensureDailyBadge } from './dailyBadge';
 import { drawStar } from './menu';
 
 /** The art to show: the sticker's own texture, or a plain berry gloop when it is missing, so a sticker is never blank. */
@@ -20,7 +21,7 @@ function filled(image: Phaser.GameObjects.Image, color: number, alpha = 1): Phas
  * the 3-star kinds) die-cut border, a soft shadow and a small tilt that is the same every time. Not earned: a dark grey silhouette.
  */
 export function drawSticker(scene: Phaser.Scene, x: number, y: number, def: StickerDef, size: number, earned: boolean): Phaser.GameObjects.Container {
-  const key = stickerKey(scene.textures, def);
+  const key = ensureDailyBadge(scene, def) ?? stickerKey(scene.textures, def);
   const frame = scene.textures.getFrame(key);
   const fit = (size * 0.84) / Math.max(frame.width, frame.height);
   const w = frame.width * fit;

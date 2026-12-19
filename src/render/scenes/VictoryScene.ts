@@ -8,7 +8,9 @@ import { contentOf, labeledHeight, labeledRound, slice, woodText } from '../ui/m
 import { cellCenters, opticalY, stackTops } from '../ui/place';
 import { loadGameData } from '../../data/load';
 import { STICKER_STRIP, stickerRow, victoryButtons, victoryStack } from '../ui/victoryLayout';
-import { stickersData, type StickerDef } from '../../data/stickers';
+import type { StickerDef } from '../../data/stickers';
+import { stickerDefsFor } from '../../save/dailySticker';
+import type { SaveData } from '../../save/types';
 import { drawSticker } from '../ui/sticker';
 import { nextMapId } from '../../save/migrate';
 import { starsForWin } from '../../sim/stars';
@@ -42,8 +44,9 @@ export class VictoryScene extends Phaser.Scene {
     // Next is the big main button; Again and Home are small, so a quick tap lands on Next.
     const buttons = 260;
     // Stickers earned in this win get a small strip between the stars and the buttons.
+    const defs = stickerDefsFor((this.registry.get('save') as SaveData | undefined)?.stickers ?? {});
     const newStickers = ((this.registry.get('newStickers') as string[] | undefined) ?? [])
-      .map((id) => stickersData.stickers.find((def) => def.id === id))
+      .map((id) => defs.find((def) => def.id === id))
       .filter((def): def is StickerDef => def !== undefined);
     const stack = victoryStack(newStickers.length > 0, 110, card.h, labeledHeight(buttons));
     const tops = stackTops(board.y + inner.y, inner.h, stack.heights, stack.gap);

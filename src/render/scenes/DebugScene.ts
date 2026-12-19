@@ -4,6 +4,7 @@ import { debugNow, defaultDebug, setDebug, type DebugOption, type DebugSettings 
 import { gameSave } from '../../save/device';
 import { giftReadyNow } from '../../save/dailyGift';
 import { today } from '../../platform/today';
+import { dailyOffsetNow, setDailyOffset } from '../../save/dailyOffset';
 import { fillPowerups } from '../../save/powerups';
 import { allStickers } from '../../save/stickers';
 import { defaultSave, type SaveData } from '../../save/types';
@@ -72,12 +73,20 @@ export class DebugScene extends Phaser.Scene {
     });
 
     const actionY = 170 + 3 * (BTN_H + 30) + 20;
-    this.action(COL_X[0]!, actionY, 'Turn all off', () => {
+    this.action(60, actionY, 'Turn all off', () => {
       setDebug(defaultDebug());
+      setDailyOffset(0);
+      dayLabel.setText(dayText());
       this.armedErase = false;
       this.draw?.();
-    });
-    const eraseLabel = this.action(COL_X[1]!, actionY, 'Erase save', () => this.erase());
+    }, 470, 44);
+    const eraseLabel = this.action(565, actionY, 'Erase save', () => this.erase(), 470, 44);
+    // Previews the Daily Surprise map of a later day (this device only). Each tap goes one more day ahead; Turn all off goes back to today.
+    const dayText = (): string => (dailyOffsetNow() > 0 ? `Next day map (+${dailyOffsetNow()})` : 'Next day map');
+    const dayLabel = this.action(1070, actionY, dayText(), () => {
+      setDailyOffset(dailyOffsetNow() + 1);
+      dayLabel.setText(dayText());
+    }, 470, 38);
     const fillLabel = this.action(40, actionY + 190, 'Fill backpack', () => {
       this.fillBackpack();
       fillLabel.setText('Backpack full!');

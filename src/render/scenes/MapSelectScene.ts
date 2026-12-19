@@ -1,18 +1,26 @@
 import Phaser from 'phaser';
 import { audioBus } from '../../audio/audio';
+import { dailyMapFor } from '../../data/daily';
+import { dailyMapConfig } from '../../data/dailyMap';
 import { loadGameData } from '../../data/load';
 import type { MapDef } from '../../data/schema';
 import { unlockedMapIds } from '../../save/migrate';
+import { today } from '../../platform/today';
 import { debugNow, openMaps } from '../../save/debug';
+import { dailyStickerDef } from '../../save/dailySticker';
+import { dailyDateFor, dailyOffsetNow } from '../../save/dailyOffset';
+import { dailyMapId } from '../../sim/dailyMap';
 import type { SaveData } from '../../save/types';
 import { drawBackdrop } from '../ui/backdrop';
 import { HUD_ART, glyphKey } from '../ui/icons';
+import { dailyCardParts, dailyCardRect, mapThumb } from '../ui/dailyCard';
+import { drawSticker } from '../ui/sticker';
 import { cardParts, mapGridLayout } from '../ui/mapCards';
 import { FONT, contentOf, pictureSign, slice, woodText } from '../ui/menu';
 import { centerOf, cellCenters, opticalY } from '../ui/place';
 import type { Rect } from '../ui/place';
 import { bindView } from '../view/viewport';
-import type { ViewContext } from '../view/viewport';
+import type { ViewContext, ViewRect } from '../view/viewport';
 
 /** Ten levels, each a painted card: the map, its name, and up to three stars (its best). Maps open in order. */
 export class MapSelectScene extends Phaser.Scene {
@@ -38,7 +46,96 @@ export class MapSelectScene extends Phaser.Scene {
       if (at) this.drawCard(map, at.x, at.y, grid.cardW, grid.cardH, open.has(map.id), save?.best[map.id] ?? 0);
     });
 
+    const date = dailyDateFor(today(), dailyOffsetNow());
+    this.drawDailyCard(view, date, dailyMapFor(data, date), save?.stickers?.[dailyMapId(date)] !== undefined);
+
     const back = pictureSign(this, view.left + 140, view.bottom - 160, 180, 'ui/btn_back', () => this.scene.start('Title'));
+  }
+
+  /**
+   * The Daily Surprise: a wrapped present with a tiny picture of today's map and a round slot for the day's sticker.
+   * The slot is an empty dotted ring until the map is won, then holds the sticker. No words: the picture says it.
+   */
+  private drawDailyCard(view: ViewRect, date: string, map: MapDef, won: boolean): void {
+    const card = dailyCardRect(view);
+    const parts = dailyCardParts();
+    const root = this.add.container(card.x, card.y);
+    const pen = this.add.graphics();
+    root.add(pen);
+    const colors = dailyMapConfig.themes.find((entry) => entry.theme === map.theme) ?? dailyMapConfig.themes[0]!;
+    const hex = (text: string): number => Number.parseInt(text.slice(1), 16);
+
+    // Wrapping paper, a red edge and a gold ribbon crossing the card.
+    pen.fillStyle(0xfff3d6, 1);
+    pen.fillRoundedRect(0, 0, card.w, card.h, 34);
+    pen.fillStyle(0xffc928, 1);
+    pen.fillRect(card.w / 2 - 22, 0, 44, card.h);
+    pen.lineStyle(10, 0xd6334a, 1);
+    pen.strokeRoundedRect(5, 5, card.w - 10, card.h - 10, 30);
+    pen.fillStyle(0xffffff, 0.9);
+    for (let n = 0; n < 14; n++) pen.fillCircle(46 + n * 36, 5, 4);
+
+    // Today's map, small: ground, road, scenery, treehouse.
+    const thumb = mapThumb(map, parts.thumb);
+    const tx = parts.thumb.x;
+    const ty = parts.thumb.y;
+    pen.fillStyle(0x7a4a24, 1);
+    pen.fillRoundedRect(tx - 5, ty - 5, parts.thumb.w + 10, parts.thumb.h + 10, 16);
+    pen.fillStyle(hex(colors.ground), 1);
+    pen.fillRoundedRect(tx, ty, parts.thumb.w, parts.thumb.h, 12);
+    for (const blocker of thumb.blockers) {
+      pen.fillStyle(blocker.kind === 'tree' ? 0x2f7d32 : blocker.kind === 'rock' ? 0x8d8d8d : 0x4aa3df, 1);
+      pen.fillRoundedRect(tx + blocker.x, ty + blocker.y, blocker.w, Math.max(6, blocker.h), 5);
+    }
+    for (const [width, color] of [
+      [thumb.roadWidth + 4, hex(colors.edge)],
+      [thumb.roadWidth, hex(colors.road)],
+    ] as const) {
+      pen.lineStyle(width, color, 1);
+      for (const road of thumb.roads) {
+        pen.beginPath();
+        road.forEach((p, i) => (i === 0 ? pen.moveTo(tx + p[0], ty + p[1]) : pen.lineTo(tx + p[0], ty + p[1])));
+        pen.strokePath();
+      }
+    }
+    pen.fillStyle(0x8a5a2a, 1);
+    pen.fillRect(tx + thumb.house[0] - 9, ty + thumb.house[1] - 20, 18, 16);
+    pen.fillStyle(0xd6334a, 1);
+    pen.fillTriangle(tx + thumb.house[0] - 12, ty + thumb.house[1] - 19, tx + thumb.house[0] + 12, ty + thumb.house[1] - 19, tx + thumb.house[0], ty + thumb.house[1] - 34);
+
+    // The sticker slot.
+    const slot = parts.slot;
+    if (won) {
+      root.add(drawSticker(this, slot.x, slot.y, dailyStickerDef(date), slot.size, true));
+    } else {
+      pen.fillStyle(0xffffff, 0.85);
+      pen.fillCircle(slot.x, slot.y, slot.size * 0.42);
+      pen.lineStyle(7, 0xd6334a, 0.8);
+      for (let n = 0; n < 16; n++) {
+        const a = (n * Math.PI * 2) / 16;
+        pen.beginPath();
+        pen.arc(slot.x, slot.y, slot.size * 0.42, a, a + 0.22);
+        pen.strokePath();
+      }
+      root.add(this.add.text(slot.x, slot.y + opticalY(110), '?', woodText(110, { fontFamily: FONT })).setOrigin(0.5));
+    }
+    // A bow on top of the present.
+    const bow = this.add.graphics();
+    const bx = card.w / 2;
+    bow.fillStyle(0xd6334a, 1);
+    bow.fillEllipse(bx - 30, 2, 54, 40);
+    bow.fillEllipse(bx + 30, 2, 54, 40);
+    bow.fillStyle(0xa82339, 1);
+    bow.fillCircle(bx, 4, 15);
+    root.add(bow);
+    // Debug only: how many days ahead this preview is.
+    const ahead = dailyOffsetNow();
+    if (ahead > 0) root.add(this.add.text(10, card.h - 28, `+${ahead}`, woodText(26, { fontFamily: FONT })).setOrigin(0, 0.5));
+
+    const hit = this.add.rectangle(card.w / 2, card.h / 2, card.w, card.h, 0xffffff, 0.001);
+    hit.setInteractive({ useHandCursor: false });
+    hit.on('pointerdown', () => this.pick(dailyMapId(date)));
+    root.add(hit);
   }
 
   private drawCard(map: MapDef, cx: number, cy: number, w: number, h: number, unlocked: boolean, earned: number): void {

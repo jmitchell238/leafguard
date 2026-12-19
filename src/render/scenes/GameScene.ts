@@ -1,12 +1,15 @@
 import Phaser from 'phaser';
 import { audioBus } from '../../audio/audio';
+import { dataForMap } from '../../data/daily';
 import { loadGameData } from '../../data/load';
 import { devHeartOverride } from '../../platform/dev';
 import { changesRun, debugNow, EXTRA_SPEED, simDebugOf } from '../../save/debug';
 import { askToPersist, gameSave } from '../../save/device';
 import type { SaveData, Settings } from '../../save/types';
 import { awardWin } from '../../save/earn';
+import { winStickerDefs } from '../../save/dailySticker';
 import { earnStickers, winFacts } from '../../save/stickers';
+import { dateOfDailyId } from '../../sim/dailyMap';
 import { today } from '../../platform/today';
 import { FixedStepper, STEP } from '../../sim/loop';
 import { mulberry32 } from '../../sim/rng';
@@ -40,8 +43,9 @@ export class GameScene extends Phaser.Scene {
     this.registry.set('newStickers', []);
     this.idleFor = 0;
     this.actors = undefined;
-    const data = loadGameData();
     const run = this.registry.get('run') as RunRequest | undefined;
+    // The Daily Surprise map is not in the data files: it is made from its date, which is in its id.
+    const data = dataForMap(loadGameData(), run?.autosave?.mapId ?? run?.mapId ?? 'meadow');
     const debug = debugNow();
     this.world = run?.autosave
       ? fromAutosave(run.autosave, data)
@@ -114,18 +118,24 @@ export class GameScene extends Phaser.Scene {
     if (!current) return;
     const next: SaveData = { ...current, stars: { ...current.stars }, best: { ...current.best }, autosave: this.world.autosave };
     if (this.world.events.some((event) => event.type === 'victory')) {
-      const previous = next.stars[this.world.map.id] ?? { easy: false, normal: false };
-      next.stars[this.world.map.id] = { ...previous, [this.world.difficultyId]: true };
+      const mapId = this.world.map.id;
+      const day = dateOfDailyId(mapId);
       const won = starsForWin(this.world.hearts, this.world.startHearts);
-      const beat = won > (next.best[this.world.map.id] ?? 0);
-      next.best[this.world.map.id] = Math.max(next.best[this.world.map.id] ?? 0, won) as 1 | 2 | 3;
+      // The Daily Surprise changes every day, so it keeps no stars; its prize is a dated sticker (not for a preview of a later day).
+      let beat = false;
+      if (day === null) {
+        const previous = next.stars[mapId] ?? { easy: false, normal: false };
+        next.stars[mapId] = { ...previous, [this.world.difficultyId]: true };
+        beat = won > (next.best[mapId] ?? 0);
+        next.best[mapId] = Math.max(next.best[mapId] ?? 0, won) as 1 | 2 | 3;
+      }
       // A win earns power-ups. The Victory screen shows them; rememberBackpack saves the new counts.
       const award = awardWin(this.world.backpack, { newBest: beat }, mulberry32(Math.floor(this.world.rng() * 0x7fffffff)));
       this.world.backpack = award.backpack;
       next.powerups = { ...award.backpack };
       this.registry.set('earned', award.won);
       // A win earns the map's sticker (and the gold one with 3 stars). The Victory screen shows them.
-      const stickers = earnStickers(next.stickers ?? {}, winFacts(this.world.map.id, won), today());
+      const stickers = earnStickers(next.stickers ?? {}, winFacts(mapId, won), today(), winStickerDefs(mapId, today()));
       next.stickers = stickers.book;
       this.registry.set('newStickers', stickers.fresh.map((def) => def.id));
       next.tutorialDone = true;

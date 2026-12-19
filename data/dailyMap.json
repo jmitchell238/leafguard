@@ -1,0 +1,63 @@
+{
+  "themes": [
+    { "theme": "meadow", "gloop": "lime", "ground": "#8fcf6a", "road": "#d9b27c", "edge": "#9b7240", "badge": "#ffe27a" },
+    { "theme": "autumn", "gloop": "lemon", "ground": "#d9a441", "road": "#c98f54", "edge": "#8a5a2a", "badge": "#ffb866" },
+    { "theme": "snow", "gloop": "blueberry", "ground": "#e6f1fa", "road": "#cdb79a", "edge": "#8f7a5e", "badge": "#bfe3ff" },
+    { "theme": "beach", "gloop": "bubblegum", "ground": "#f3dfa6", "road": "#d6b36f", "edge": "#9b7a3c", "badge": "#ffd1e6" },
+    { "theme": "twilight", "gloop": "berry", "ground": "#6b5fa8", "road": "#b8a0c8", "edge": "#6e5a8a", "badge": "#d8c6ff" },
+    { "theme": "orchard", "gloop": "lemon", "ground": "#a7d86a", "road": "#d8b98a", "edge": "#9a7a4a", "badge": "#ffd0a0" }
+  ],
+  "bands": [
+    { "map": "meadow", "weight": 3 },
+    { "map": "autumn_woods", "weight": 3 },
+    { "map": "lily_pond", "weight": 2 },
+    { "map": "snowy_hill", "weight": 1 },
+    { "map": "twilight_garden", "weight": 1 }
+  ],
+  "motifs": ["sun", "moon", "flower"],
+  "name": "Daily Surprise",
+  "stickerName": "Surprise sticker",
+  "layout": {
+    "twoRoadChance": 0.3,
+    "verticalChance": 0.5,
+    "laneCounts": [3, 3, 4, 4],
+    "alongStart": [130, 200],
+    "alongEnd": [1110, 1180],
+    "verticalAlongStart": [290, 320],
+    "verticalAlongEnd": [1030, 1070],
+    "acrossStart": 280,
+    "acrossEnd": 1050,
+    "verticalAcrossStart": 170,
+    "verticalAcrossEnd": 1190,
+    "maxWiggle": 55,
+    "turnBulge": 120,
+    "forkEndX": [1000, 1180],
+    "forkEndY": [560, 740],
+    "forkStartA": [260, 380],
+    "forkStartB": [860, 1000],
+    "forkWiggle": 55,
+    "offBoard": 80
+  },
+  "checks": {
+    "minRoadGap": 170,
+    "minLoopArc": 260,
+    "mergeZone": 420,
+    "boardInset": 40,
+    "minSpots": 900,
+    "bigSpotShare": 0.6,
+    "spotGrid": 20,
+    "attempts": 40
+  },
+  "blockers": {
+    "groves": [2, 4],
+    "rocks": [1, 2],
+    "pondChance": 0.6,
+    "roadClearance": 60,
+    "houseClearance": 210,
+    "tries": 90,
+    "minBlockers": 3,
+    "grove": { "w": [200, 260], "h": 60 },
+    "rock": { "w": [140, 200], "h": 50 },
+    "pond": { "w": [240, 300], "h": [110, 130] }
+  }
+}

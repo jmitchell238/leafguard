@@ -36,3 +36,13 @@ test('today reads the clock', () => {
   vi.setSystemTime(new Date(2027, 2, 9, 12, 0));
   expect(today()).toBe('2027-03-09');
 });
+
+test('addDays moves a date across months, years and leap days, forwards and back', async () => {
+  const { addDays } = await import('../../src/platform/today');
+  expect(addDays('2026-12-18', 0)).toBe('2026-12-18');
+  expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+  expect(addDays('2028-02-28', 1)).toBe('2028-02-29');
+  expect(addDays('2027-02-28', 1)).toBe('2027-03-01');
+  expect(addDays('2027-01-01', -1)).toBe('2026-12-31');
+  expect(addDays('2026-12-18', 365)).toBe('2027-12-18');
+});

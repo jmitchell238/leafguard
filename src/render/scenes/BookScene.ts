@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { audioBus } from '../../audio/audio';
 import { speak } from '../../audio/speech';
-import { stickersData, STICKER_PAGES, type StickerDef, type StickerPage } from '../../data/stickers';
+import { STICKER_PAGES, type StickerDef, type StickerPage } from '../../data/stickers';
+import { stickerDefsFor } from '../../save/dailySticker';
 import { countEarned } from '../../save/stickers';
 import type { SaveData } from '../../save/types';
 import { bossFrame, friendFrame, gloopFrame } from '../art';
@@ -28,7 +29,8 @@ const TAB = { w: 150, h: 120, y: 130, gap: 14 };
 
 /** The sticker book: tabs on top, a page of stickers, big arrows to turn it, a counter and Back. */
 export class BookScene extends Phaser.Scene {
-  private pages = bookPages(stickersData.stickers);
+  private defs: StickerDef[] = [];
+  private pages = bookPages([]);
   private index = 0;
   private pageRoot: Phaser.GameObjects.Container | null = null;
   private tabs: { tab: StickerPage; plate: Phaser.GameObjects.NineSlice; art: Phaser.GameObjects.Image }[] = [];
@@ -49,6 +51,10 @@ export class BookScene extends Phaser.Scene {
     const { view } = ctx;
     this.tabs = [];
     this.pageRoot = null;
+    // The special page lists every surprise sticker earned so far (newest first), so the pages are made from this player's book.
+    this.defs = stickerDefsFor((this.registry.get('save') as SaveData | undefined)?.stickers ?? {});
+    this.pages = bookPages(this.defs);
+    this.index = Math.min(this.index, this.pages.length - 1);
     this.add.rectangle((view.left + view.right) / 2, (view.top + view.bottom) / 2, view.width + 8, view.height + 8, 0x7a4a24);
     slice(this, 'board', COVER.x, COVER.y, COVER.w, COVER.h);
     slice(this, 'parchment', PAGE.x, PAGE.y, PAGE.w, PAGE.h);
@@ -141,7 +147,7 @@ export class BookScene extends Phaser.Scene {
     const save = this.registry.get('save') as SaveData | undefined;
     const book = save?.stickers ?? {};
     const root = this.add.container(0, 0).setDepth(2);
-    const defs = page.ids.map((id) => stickersData.stickers.find((def) => def.id === id)!);
+    const defs = page.ids.map((id) => this.defs.find((def) => def.id === id)!);
     const size = stickerSize(PAGE.w - 60, PAGE.h - 60);
     const cells = gridCells(page.ids.length === 0 ? 6 : defs.length, PAGE.x + 30, PAGE.y + 30, PAGE.w - 60, PAGE.h - 60);
     if (defs.length === 0) {

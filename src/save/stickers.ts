@@ -1,4 +1,5 @@
 import { stickersData, type StickerDef, type StickerPage } from '../data/stickers';
+import { dateOfDailyId } from '../sim/dailyMap';
 
 /** Sticker id -> the date it was earned ('YYYY-MM-DD'). Saved per player. */
 export type StickerBook = Record<string, string>;
@@ -103,6 +104,10 @@ export function stickersFrom(raw: unknown, defs: readonly StickerDef[] = sticker
   for (const def of defs) {
     const value = stored[def.id];
     if (typeof value === 'string' && value !== '') book[def.id] = value;
+  }
+  // Surprise stickers ('daily-YYYY-MM-DD') are made day by day, so any well-formed one is kept.
+  for (const [id, value] of Object.entries(stored)) {
+    if (dateOfDailyId(id) !== null && typeof value === 'string' && value !== '') book[id] = value;
   }
   return book;
 }
