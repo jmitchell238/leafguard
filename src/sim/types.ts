@@ -42,6 +42,7 @@ export type SimEvent =
   | { type: 'towerUpgraded'; towerUid: number; path: 0 | 1 | 2; tier: number }
   | { type: 'towerMoved'; towerUid: number }
   | { type: 'towerSold'; towerUid: number; refund: number }
+  | { type: 'powerupEarned'; powerupId: string; x: number; y: number }
   | { type: 'powerupUsed'; powerupId: string; towerUid?: number }
   | { type: 'towerFired'; towerUid: number; kind: string; targetX: number; targetY: number }
   | { type: 'projectileHit'; x: number; y: number; damageType: DamageType }

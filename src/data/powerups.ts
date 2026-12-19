@@ -11,12 +11,19 @@ const itemSchema = z.discriminatedUnion('effect', [
 ]);
 
 const powerupsSchema = z.object({
-  /** Most of each power-up the backpack holds. */
-  cap: z.number().int().min(1),
   /** How many of each a new or migrated save starts with. */
   startCount: z.number().int().min(0),
   /** Spoken when a power-up cannot be used right now. */
   notNowSay: z.string(),
+  /** Power-ups earned by playing: random ones added to the backpack. */
+  earn: z.object({
+    /** Per map win. */
+    mapWin: z.number().int().min(0),
+    /** Extra, when a win beats the best stars for that map. */
+    newBest: z.number().int().min(0),
+    /** Per boss gloop popped during play. */
+    bossDrop: z.number().int().min(0),
+  }),
   /** Looks only (render): how many pictures fly and how long the big effects last. */
   fx: z.object({
     seedIcons: z.number().int().min(1),
@@ -26,6 +33,8 @@ const powerupsSchema = z.object({
     stormLeaves: z.number().int().min(1),
     previewPulseHz: z.number().positive(),
     refuseGreyMs: z.number().positive(),
+    /** How long an earned power-up takes to pop out and fly. */
+    earnMs: z.number().positive(),
   }),
   items: z.array(itemSchema).min(1),
 });
@@ -39,7 +48,6 @@ export function validatePowerups(raw: unknown): PowerupsData {
   const result = powerupsSchema.safeParse(raw);
   if (!result.success) throw new Error(`${file}: powerups: ${result.error.issues.map((issue) => issue.message).join('; ')}`);
   const data = result.data;
-  if (data.startCount > data.cap) throw new Error(`${file}: startCount: ${data.startCount} is above cap ${data.cap}`);
   const ids = new Set<string>();
   for (const item of data.items) {
     if (ids.has(item.id)) throw new Error(`${file}: ${item.id}: duplicate id`);

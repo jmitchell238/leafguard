@@ -1072,6 +1072,15 @@ export class HudScene extends Phaser.Scene {
       else if (event.type === 'towerPlaced' || event.type === 'towerMoved') audioBus.play('place');
       else if (event.type === 'towerUpgraded') audioBus.play('upgrade');
       else if (event.type === 'powerupUsed') audioBus.play('powerup');
+      else if (event.type === 'powerupEarned') {
+        audioBus.play('powerup');
+        const pack = this.lay.backpack;
+        const to = { x: pack.x + pack.w / 2, y: pack.y + pack.h / 2 };
+        this.fx?.playEarned(event.powerupId, { x: event.x, y: event.y }, to, () => {
+          audioBus.play('tap');
+          this.powerBar?.bounceBackpack();
+        });
+      }
       else if (event.type === 'roundStarted') audioBus.play('roundStart');
       else if (event.type === 'bossSpawned') audioBus.play('boss');
       else if (event.type === 'victory') {

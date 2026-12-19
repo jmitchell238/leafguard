@@ -69,6 +69,8 @@ export class World {
   readonly projectiles = new ProjectilePool();
   readonly hash = new SpatialHash();
   readonly rng: () => number;
+  /** Its own stream for earned power-ups, so a drop never changes how the round plays. */
+  readonly earnRng: () => number;
   /** The first road. Maps with a fork or two entrances list more in paths; gloops take them in turn. */
   readonly path: BakedPath;
   readonly paths: BakedPath[];
@@ -135,6 +137,7 @@ export class World {
     const start = map.level.startSeeds;
     this.seeds = options.seeds ?? (typeof start === 'number' ? start : start[difficulty.id]);
     this.rng = mulberry32(options.seed ?? 1);
+    this.earnRng = mulberry32((options.seed ?? 1) ^ 0x5bd1e995);
     this.debug = { ...noDebug(), ...options.debug };
     this.setBackpack(options.backpack);
     if (this.debug.bossesOnly) this.round = this.lastRound;
@@ -142,13 +145,13 @@ export class World {
     this.autosave = toAutosave(this);
   }
 
-  /** Fill the backpack from counts: unknown ids dropped, each clamped to 0..cap. Missing ids get startCount. */
+  /** Fill the backpack from counts: unknown ids dropped, each a whole number, 0 or more. Missing ids get startCount. */
   setBackpack(counts?: Record<string, number>): void {
-    const { items, cap, startCount } = this.source.powerups;
+    const { items, startCount } = this.source.powerups;
     const next: Record<string, number> = {};
     for (const item of items) {
       const have = counts?.[item.id];
-      next[item.id] = typeof have === 'number' && Number.isFinite(have) ? Math.max(0, Math.min(cap, Math.floor(have))) : startCount;
+      next[item.id] = typeof have === 'number' && Number.isFinite(have) ? Math.max(0, Math.floor(have)) : startCount;
     }
     this.backpack = next;
   }

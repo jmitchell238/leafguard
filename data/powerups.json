@@ -1,7 +1,7 @@
 {
-  "cap": 5,
   "startCount": 1,
   "notNowSay": "Not now",
+  "earn": { "mapWin": 1, "newBest": 1, "bossDrop": 1 },
   "fx": {
     "seedIcons": 15,
     "heartIcons": 5,
@@ -9,7 +9,8 @@
     "stormMs": 1400,
     "stormLeaves": 28,
     "previewPulseHz": 1.5,
-    "refuseGreyMs": 450
+    "refuseGreyMs": 450,
+    "earnMs": 1100
   },
   "items": [
     { "id": "snail_shell", "name": "Snail Shell", "say": "Snail Shell", "effect": "slow", "factor": 0.5, "seconds": 10 },

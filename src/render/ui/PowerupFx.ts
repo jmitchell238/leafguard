@@ -177,6 +177,29 @@ export class PowerupFx {
     }
   }
 
+  /** A power-up earned at x,y: its picture pops out, bobs, then flies into the backpack button, which bounces. */
+  playEarned(id: string, from: Point, to: Point, onLand: () => void): void {
+    const scene = this.scene;
+    const total = this.data.fx.earnMs;
+    const image = scene.add.image(from.x, from.y, powerupKey(id)).setDisplaySize(30, 30).setDepth(DEPTH + 1);
+    scene.tweens.add({ targets: image, displayWidth: 130, displayHeight: 130, y: from.y - 70, duration: total * 0.3, ease: 'Back.easeOut' });
+    scene.tweens.add({ targets: image, y: from.y - 95, duration: total * 0.2, delay: total * 0.3, yoyo: true, ease: 'Sine.easeInOut' });
+    scene.tweens.add({
+      targets: image,
+      x: to.x,
+      y: to.y,
+      displayWidth: 60,
+      displayHeight: 60,
+      delay: total * 0.7,
+      duration: total * 0.3 + 200,
+      ease: 'Quad.easeIn',
+      onComplete: () => {
+        image.destroy();
+        onLand();
+      },
+    });
+  }
+
   /** The tap that refuses: grey the picture for a moment. The scene shakes it. */
   refuseGrey(image: Phaser.GameObjects.Image): void {
     image.setTint(0x555555);

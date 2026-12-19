@@ -2,9 +2,10 @@ import { expect, test } from 'vitest';
 import powerupsJson from '../../data/powerups.json';
 import { powerupsData, validatePowerups } from '../../src/data/powerups';
 
-test('the real power-ups file loads: five items, cap 5, start 1', () => {
+test('the real power-ups file loads: five items, no cap, start 1', () => {
   expect(powerupsData.items.map((item) => item.id)).toEqual(['snail_shell', 'golden_acorn', 'seed_rain', 'heart_berry', 'leaf_storm']);
-  expect(powerupsData.cap).toBe(5);
+  expect('cap' in powerupsData).toBe(false);
+  expect(powerupsData.earn).toEqual({ mapWin: 1, newBest: 1, bossDrop: 1 });
   expect(powerupsData.startCount).toBe(1);
   for (const item of powerupsData.items) expect(item.say.length).toBeGreaterThan(0);
 });
@@ -17,8 +18,7 @@ test('the effect tuning numbers live in the data file', () => {
 
 test('bad power-up data is refused with the file named', () => {
   const copy = (): typeof powerupsJson => JSON.parse(JSON.stringify(powerupsJson)) as typeof powerupsJson;
-  expect(() => validatePowerups({ ...copy(), cap: 0 })).toThrow('data/powerups.json');
-  expect(() => validatePowerups({ ...copy(), startCount: 9 })).toThrow('above cap');
+  expect(() => validatePowerups({ ...copy(), startCount: -1 })).toThrow('data/powerups.json');
   expect(() => validatePowerups({ ...copy(), items: [] })).toThrow('data/powerups.json');
   const dup = copy();
   dup.items.push({ ...dup.items[2]! });

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { powerupsData } from '../../src/data/powerups';
 import { readSave } from '../../src/save/migrate';
-import { defaultPowerups, fullPowerups, powerupsFrom } from '../../src/save/powerups';
+import { defaultPowerups, fillPowerups, powerupsFrom } from '../../src/save/powerups';
 import { defaultSave } from '../../src/save/types';
 
 test('a new save starts with one of each power-up', () => {
@@ -19,15 +19,15 @@ test('an older save with no backpack loads with one of each and keeps its progre
   expect(read.save.stars.meadow?.easy).toBe(true);
 });
 
-test('saved counts are kept, clamped to 0..cap, and broken ones fall back', () => {
+test('saved counts are kept, whole and 0 or more, and broken ones fall back', () => {
   const raw = { ...defaultSave(), powerups: { snail_shell: 3, golden_acorn: 99, seed_rain: -2, heart_berry: 'x', ghost: 4 } };
   const loaded = readSave(raw).save.powerups;
-  expect(loaded).toEqual({ snail_shell: 3, golden_acorn: powerupsData.cap, seed_rain: 0, heart_berry: 1, leaf_storm: 1 });
+  expect(loaded).toEqual({ snail_shell: 3, golden_acorn: 99, seed_rain: 0, heart_berry: 1, leaf_storm: 1 });
   expect('ghost' in loaded).toBe(false);
   expect(powerupsFrom('junk')).toEqual(defaultPowerups());
   expect(powerupsFrom([1, 2])).toEqual(defaultPowerups());
 });
 
 test('Fill backpack sets every power-up to the cap', () => {
-  expect(Object.values(fullPowerups())).toEqual([5, 5, 5, 5, 5]);
+  expect(Object.values(fillPowerups(defaultPowerups()))).toEqual([6, 6, 6, 6, 6]);
 });

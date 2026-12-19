@@ -5,7 +5,9 @@ import { devHeartOverride } from '../../platform/dev';
 import { changesRun, debugNow, EXTRA_SPEED, simDebugOf } from '../../save/debug';
 import { askToPersist, gameSave } from '../../save/device';
 import type { SaveData, Settings } from '../../save/types';
+import { awardWin } from '../../save/earn';
 import { FixedStepper, STEP } from '../../sim/loop';
+import { mulberry32 } from '../../sim/rng';
 import { fromAutosave } from '../../sim/snapshot';
 import { starsForWin } from '../../sim/stars';
 import { World } from '../../sim/world';
@@ -32,6 +34,7 @@ export class GameScene extends Phaser.Scene {
     // Phaser reuses this scene object for every map, so each new run must start these afresh.
     // Without this, a second map never showed its win or lose screen.
     this.announced = false;
+    this.registry.set('earned', []);
     this.idleFor = 0;
     this.actors = undefined;
     const data = loadGameData();
@@ -111,7 +114,13 @@ export class GameScene extends Phaser.Scene {
       const previous = next.stars[this.world.map.id] ?? { easy: false, normal: false };
       next.stars[this.world.map.id] = { ...previous, [this.world.difficultyId]: true };
       const won = starsForWin(this.world.hearts, this.world.startHearts);
+      const beat = won > (next.best[this.world.map.id] ?? 0);
       next.best[this.world.map.id] = Math.max(next.best[this.world.map.id] ?? 0, won) as 1 | 2 | 3;
+      // A win earns power-ups. The Victory screen shows them; rememberBackpack saves the new counts.
+      const award = awardWin(this.world.backpack, { newBest: beat }, mulberry32(Math.floor(this.world.rng() * 0x7fffffff)));
+      this.world.backpack = award.backpack;
+      next.powerups = { ...award.backpack };
+      this.registry.set('earned', award.won);
       next.tutorialDone = true;
       next.autosave = null; // a won map has nothing to resume
     }

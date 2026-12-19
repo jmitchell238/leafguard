@@ -1,6 +1,7 @@
 import type { DamageType, EnemyMods } from '../data/schema';
 import { MOD_BOUNCY, MOD_HELMET, MOD_SNEAKY } from './pools';
 import { inheritMods, layerHp } from './stats';
+import { earnFromBoss } from './earn';
 import { spawnOne } from './systems/spawn';
 import type { Hit } from './types';
 import type { World } from './world';
@@ -63,6 +64,7 @@ function popLayer(world: World, enemyIndex: number, hit: Hit, projectileHitList?
     y,
     seeds: def.cash,
   });
+  if (def.boss) earnFromBoss(world, x, y);
 
   const childIndexes: number[] = [];
   pool.free(enemyIndex);

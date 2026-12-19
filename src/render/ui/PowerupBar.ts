@@ -14,6 +14,7 @@ interface Button {
   glow: Phaser.GameObjects.NineSlice;
   badge: Phaser.GameObjects.Container;
   count: Phaser.GameObjects.Text;
+  dot: Phaser.GameObjects.Arc;
   shown: number;
   shake: number;
 }
@@ -74,7 +75,7 @@ export class PowerupBar {
       area.on('pointerdown', () => onUse(item.id));
       const root = scene.add.container(at.x, at.y, [glow, plate, icon, badge, area]).setScale(at.s).setVisible(false);
       this.root.add(root);
-      this.buttons.push({ id: item.id, root, icon, glow, badge, count, shown: -1, shake: 0 });
+      this.buttons.push({ id: item.id, root, icon, glow, badge, count, dot, shown: -1, shake: 0 });
     });
 
     const first = lay.powerups[0]!;
@@ -123,6 +124,12 @@ export class PowerupBar {
     return this.buttons.find((entry) => entry.id === id)?.icon;
   }
 
+  /** A quick bounce of the backpack button (an earned power-up just landed in it). */
+  bounceBackpack(): void {
+    const s = this.lay.backpack.s;
+    this.scene.tweens.add({ targets: this.backpack, scale: s * 1.3, duration: 130, yoyo: true, onComplete: () => this.backpack.setScale(s) });
+  }
+
   shake(id: string): void {
     const button = this.buttons.find((entry) => entry.id === id);
     if (button) button.shake = 0.35;
@@ -135,6 +142,10 @@ export class PowerupBar {
       if (have !== button.shown) {
         button.shown = have;
         button.count.setText(String(have));
+        // Two or three digits: a wider dot and smaller digits so the number stays inside it.
+        const long = String(have).length >= 3;
+        button.dot.setScale(long ? 1.55 : 1, 1);
+        button.count.setFontSize(long ? 24 : 30);
         button.icon.setTint(have > 0 ? 0xffffff : 0x777777);
         button.root.setAlpha(have > 0 ? 1 : 0.55);
       }

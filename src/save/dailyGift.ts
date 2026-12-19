@@ -1,5 +1,4 @@
 import { dailyGiftData } from '../data/dailyGift';
-import { powerupsData } from '../data/powerups';
 import type { Backpack } from './powerups';
 
 /** The daily gift, saved on the device. Dates are local 'YYYY-MM-DD' strings handed in by the caller. */
@@ -59,7 +58,7 @@ export interface GiftClaim {
   backpack: Backpack;
 }
 
-/** Claim today's gift. Returns null when it is not ready. The backpack keeps its cap; extra is lost. */
+/** Claim today's gift. Returns null when it is not ready. The backpack has no limit. */
 export function claimGift(state: GiftState, today: string, backpack: Backpack): GiftClaim | null {
   if (!giftReady(state, today)) return null;
   const day = giftDayFor(state, today);
@@ -68,7 +67,7 @@ export function claimGift(state: GiftState, today: string, backpack: Backpack): 
   for (const reward of dailyGiftData.days[day - 1]!.rewards) {
     for (let n = 0; n < reward.count; n++) {
       won.push(reward.id);
-      next[reward.id] = Math.min(powerupsData.cap, (next[reward.id] ?? 0) + 1);
+      next[reward.id] = (next[reward.id] ?? 0) + 1;
     }
   }
   return { state: { lastClaimDate: today, streakDay: day }, day, won, backpack: next };

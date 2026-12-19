@@ -4,7 +4,7 @@ import { debugNow, defaultDebug, setDebug, type DebugOption, type DebugSettings 
 import { gameSave } from '../../save/device';
 import { giftReadyNow } from '../../save/dailyGift';
 import { today } from '../../platform/today';
-import { fullPowerups } from '../../save/powerups';
+import { fillPowerups } from '../../save/powerups';
 import { defaultSave, type SaveData } from '../../save/types';
 import { inkText, woodText } from '../ui/menu';
 import { slideSwitch, type SlideSwitch } from '../ui/slideSwitch';
@@ -120,10 +120,10 @@ export class DebugScene extends Phaser.Scene {
     return text;
   }
 
-  /** Put every power-up at its cap and save it. */
+  /** Add 5 of every power-up and save it. */
   private fillBackpack(): void {
     const current = (this.registry.get('save') as SaveData | undefined) ?? defaultSave();
-    const next: SaveData = { ...current, powerups: fullPowerups() };
+    const next: SaveData = { ...current, powerups: fillPowerups(current.powerups ?? {}) };
     this.registry.set('save', next);
     void gameSave().then((store) => store.save(next));
   }

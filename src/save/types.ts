@@ -23,7 +23,7 @@ export interface SaveData {
   best: Record<string, 1 | 2 | 3>;
   tutorialDone: boolean;
   autosave: Autosave | null;
-  /** Power-ups in the backpack, by id (max `cap` of each; data/powerups.json). */
+  /** Power-ups in the backpack, by id (no upper limit; data/powerups.json). */
   powerups: Backpack;
   /** The daily gift: last claim date and streak day. */
   gift: GiftState;

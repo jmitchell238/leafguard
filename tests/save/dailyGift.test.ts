@@ -1,9 +1,8 @@
 import { expect, test } from 'vitest';
 import { dailyGiftData, validateDailyGift } from '../../src/data/dailyGift';
-import { powerupsData } from '../../src/data/powerups';
 import { claimGift, dayBefore, defaultGift, giftFrom, giftReady, giftReadyNow, type GiftState } from '../../src/save/dailyGift';
 import { readSave } from '../../src/save/migrate';
-import { defaultPowerups, fullPowerups } from '../../src/save/powerups';
+import { defaultPowerups, fillPowerups } from '../../src/save/powerups';
 import { defaultSave } from '../../src/save/types';
 import { localDateString } from '../../src/platform/today';
 
@@ -82,9 +81,9 @@ test('rewards follow the data and land in the backpack', () => {
   expect(day7.won).toEqual(['golden_acorn', 'leaf_storm']);
 });
 
-test('the backpack cap holds; extra is lost', () => {
-  const claim = claimGift(defaultGift(), '2026-03-10', fullPowerups())!;
-  expect(claim.backpack.seed_rain).toBe(powerupsData.cap);
+test('the backpack has no limit', () => {
+  const claim = claimGift(defaultGift(), '2026-03-10', fillPowerups(defaultPowerups(), 50))!;
+  expect(claim.backpack.seed_rain).toBeGreaterThan(50);
 });
 
 test('Gift ready now makes it ready again today and keeps the streak going', () => {

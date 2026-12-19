@@ -159,9 +159,9 @@ test('an empty slot, an unknown id and a finished game are refused', () => {
   expect(world.dispatch({ type: 'usePowerup', powerupId: 'seed_rain' })).toEqual({ ok: false, reason: 'game_over' });
 });
 
-test('the backpack is clamped to the cap and missing ids start at startCount', () => {
+test('the backpack keeps any count (0 or more) and missing ids start at startCount', () => {
   const world = new World(data, 'meadow', 'easy', { backpack: { seed_rain: 99, heart_berry: -3 } });
-  expect(world.backpack.seed_rain).toBe(data.powerups.cap);
+  expect(world.backpack.seed_rain).toBe(99);
   expect(world.backpack.heart_berry).toBe(0);
   expect(world.backpack.leaf_storm).toBe(data.powerups.startCount);
 });

@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { audioBus } from '../../audio/audio';
+import { powerupKey } from '../ui/icons';
 import { bindView, overlayZoom, zoomedView } from '../view/viewport';
 import type { ViewContext } from '../view/viewport';
 import { goTitle, startRun } from '../flow';
@@ -29,12 +31,14 @@ export class VictoryScene extends Phaser.Scene {
     const dim = this.add.rectangle(800, 600, seen.width + 8, seen.height + 8, 0x143018, 0.45);
     dim.setInteractive({ useHandCursor: false });
     // Wood board; title, star card and buttons are stacked with equal space and centered on its middle line.
-    const board = { x: 360, y: 110, w: 880, h: 900 };
+    const board = { x: 250, y: 80, w: 1100, h: 960 };
     const inner = contentOf('board', board.w, board.h);
     const midX = board.x + board.w / 2;
     slice(this, 'board', board.x, board.y, board.w, board.h);
-    const card = { w: 720, h: 250 };
-    const buttons = 200;
+    const card = { w: 960, h: 250 };
+    // Next is the big main button; Again and Home are small, so a quick tap lands on Next.
+    const buttons = 260;
+    const small = 160;
     const [titleTop, cardTop, rowTop] = stackTops(
       board.y + inner.y,
       inner.h,
@@ -51,7 +55,9 @@ export class VictoryScene extends Phaser.Scene {
     const area = contentOf('parchment', card.w, card.h);
     const fit = 170 / 147;
     const starY = cardTop! + area.y + area.h / 2;
-    cellCenters(3, cardX + area.x, area.w).forEach((x, n) => {
+    // Stars take the left of the card; any earned power-ups open in a gift box on its right.
+    const giftW = 300;
+    cellCenters(3, cardX + area.x, area.w - giftW).forEach((x, n) => {
       this.add.image(x, starY, 'ui/star_off').setScale(fit).setAlpha(0.55);
       if (n >= earned) return;
       const star = this.add.image(x, starY, 'ui/star_on').setScale(fit * 0.2);
@@ -69,13 +75,43 @@ export class VictoryScene extends Phaser.Scene {
       });
     }
 
+    this.showEarned((this.registry.get('earned') as string[] | undefined) ?? [], cardX + area.x + area.w - giftW / 2, starY);
+
     // A map with another map after it offers Next too; the last map has only Again and Home.
     const next = world ? nextMapId(loadGameData(), world.map.id) : undefined;
-    const spots = cellCenters(next ? 3 : 2, cardX + area.x, area.w);
-    const [againX, homeX] = next ? [spots[0], spots[2]] : spots;
-    labeledRound(this, againX!, rowTop!, buttons, 'play', 'Again', () => this.again(), false);
-    if (next) labeledRound(this, spots[1]!, rowTop!, buttons, 'arrowRight', 'Next', () => this.goNext(next), false);
-    labeledRound(this, homeX!, rowTop!, buttons, 'home', 'Home', () => goTitle(this), false);
+    // Small buttons sit low in the row, level with the big one's bottom.
+    const smallTop = rowTop! + labeledHeight(buttons) - labeledHeight(small);
+    const edge = 300;
+    labeledRound(this, midX - edge, smallTop, small, 'home', 'Home', () => goTitle(this), false);
+    if (next) {
+      const go = labeledRound(this, midX, rowTop!, buttons, 'arrowRight', 'Next', () => this.goNext(next), false);
+      // A gentle bounce says "this one".
+      this.tweens.add({ targets: go.root, scale: 1.08, delay: 1200, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      labeledRound(this, midX + edge, smallTop, small, 'play', 'Again', () => this.again(), false);
+    } else {
+      labeledRound(this, midX, rowTop!, buttons, 'play', 'Again', () => this.again(), false);
+    }
+  }
+
+  /** A gift box beside the board pops open and the earned pictures rise out and grow. Nothing earned: nothing shown. */
+  private showEarned(won: readonly string[], x: number, y: number): void {
+    if (won.length === 0) return;
+    const box = this.add.image(x, y, powerupKey('gift')).setDisplaySize(10, 10).setDepth(5);
+    this.tweens.add({ targets: box, displayWidth: 190, displayHeight: 190, delay: 1500, duration: 350, ease: 'Back.easeOut' });
+    this.time.delayedCall(2000, () => {
+      audioBus.play('powerup');
+      // The box bursts and the earned pictures take its place, side by side, inside the card.
+      this.tweens.add({ targets: box, displayWidth: 240, displayHeight: 240, alpha: 0, duration: 260 });
+      const size = won.length > 1 ? 120 : 160;
+      const gap = 10;
+      const start = x - ((won.length - 1) * (size + gap)) / 2;
+      won.forEach((id, n) => {
+        const px = start + n * (size + gap);
+        const pic = this.add.image(x, y, powerupKey(id)).setDisplaySize(20, 20).setDepth(6);
+        this.tweens.add({ targets: pic, x: px, displayWidth: size, displayHeight: size, delay: 150 + n * 200, duration: 500, ease: 'Back.easeOut' });
+        this.tweens.add({ targets: pic, y: y - 10, delay: 700 + n * 200, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      });
+    });
   }
 
   private goNext(mapId: string): void {
