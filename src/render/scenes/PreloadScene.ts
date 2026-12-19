@@ -10,6 +10,7 @@ import { ANIMALS, animalAtlasFiles } from '../anim/animalDefs';
 import { promoteAtlas } from '../kitLoad';
 import { generatePlaceholders } from '../placeholders';
 import { bindView } from '../view/viewport';
+import { decorationsData } from '../../data/decorations';
 import { powerupsData } from '../../data/powerups';
 import { GLYPHS, HAND_KEY, HUD_ART, glyphKey, powerupKey } from '../ui/icons';
 
@@ -66,6 +67,10 @@ export class PreloadScene extends Phaser.Scene {
     for (const name of GLYPHS) this.load.image(glyphKey(name), `${base}assets/ui/icons/icon_${name}.png`);
     for (const id of ['backpack', 'gift', ...powerupsData.items.map((item) => item.id)]) {
       this.load.image(powerupKey(id), `${base}assets/ui/powerups/${id}.png`);
+    }
+    // Painted decorations load only once they are marked ready; until then the title draws a stand-in.
+    for (const def of decorationsData.decorations) {
+      if (def.ready) this.load.image(def.art.replace(/\.png$/, ''), `${base}assets/${def.art}`);
     }
     for (const art of Object.values(HUD_ART)) this.load.image(art.key, `${base}assets/ui/hud/${art.file}`);
   }

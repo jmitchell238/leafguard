@@ -1,4 +1,5 @@
 import type { Autosave } from '../sim/snapshot';
+import { defaultDecor, type DecorState } from './decor';
 import { defaultGift, type GiftState } from './dailyGift';
 import { defaultPowerups, type Backpack } from './powerups';
 
@@ -29,6 +30,8 @@ export interface SaveData {
   gift: GiftState;
   /** Sticker book: sticker id -> the date it was earned ('YYYY-MM-DD'). */
   stickers: Record<string, string>;
+  /** Treehouse decorations: what is bought, where each is placed, and the star wallet's spending. */
+  decor: DecorState;
 }
 
 export function defaultSettings(): Settings {
@@ -55,5 +58,6 @@ export function defaultSave(): SaveData {
     powerups: defaultPowerups(),
     gift: defaultGift(),
     stickers: {},
+    decor: defaultDecor(),
   };
 }

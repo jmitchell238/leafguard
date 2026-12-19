@@ -18,18 +18,20 @@ import { speak } from '../../audio/speech';
 import { starTotal } from '../../save/starTotal';
 import { addTitleLife } from '../ui/TitleLife';
 import { backpackButton, openBackpackPeek } from '../ui/TitleBackpack';
-import { BACKPACK_BUTTON, BOOK_BUTTON, SQUIRREL_HOME, SQUIRREL_SIZE, backpackSpot, bookSpot, playerSpot, starsBadgeSpot } from '../ui/titleLayout';
+import { BACKPACK_BUTTON, BOOK_BUTTON, SQUIRREL_HOME, decorButtonSpot, SQUIRREL_SIZE, backpackSpot, bookSpot, playerSpot, starsBadgeSpot } from '../ui/titleLayout';
 import { bookButton } from '../ui/BookIcon';
 import { openPlayerPicker, playerButton } from '../ui/PlayerPicker';
 import { currentPlayer, defaultProfiles, type Profiles } from '../../save/profiles';
 import { fitSaveToLevels } from '../../save/migrate';
 import { loadGameData } from '../../data/load';
 import { applySave } from '../applySave';
+import { TitleDecor, decorButton } from '../ui/TitleDecor';
 
 /** The front door: a painted meadow, wooden signs, and the parent corner. */
 export class TitleScene extends Phaser.Scene {
   private holdStart = 0;
   private taps = { count: 0, at: 0 };
+  private decor: TitleDecor | null = null;
 
   constructor() {
     super('Title');
@@ -47,12 +49,28 @@ export class TitleScene extends Phaser.Scene {
   private build(ctx: ViewContext): void {
     this.holdStart = 0;
     const { view } = ctx;
+    this.decor?.destroy();
     const back = drawBackdrop(this, view);
     const f = back.signScale;
+    const backdropCount = this.children.length;
+    const decor = new TitleDecor(this, view, {
+      getSave: () => this.registry.get('save') as SaveData | undefined,
+      setSave: (next) => {
+        this.registry.set('save', next);
+        void gameSave().then((store) => store.save(next));
+      },
+    });
+    this.decor = decor;
+    decor.addLayer('back');
+    const backCount = this.children.length;
 
     // Leaves and butterflies first, so every button and sign draws in front of them.
     addTitleLife(this, view, Number(this.registry.get('effectsScale') ?? 100));
     this.drawSquirrel();
+    // Leaves and the squirrel sit between the two decoration layers; buttons and signs sit above everything.
+    this.raise(backCount, 4);
+    decor.addLayer('front');
+    const uiStart = this.children.length;
 
     pictureSign(this, back.signX, 500, 340 * f, 'ui/btn_play', () => {
       this.scene.start('Map');
@@ -64,6 +82,8 @@ export class TitleScene extends Phaser.Scene {
     this.drawPlayer(view);
     const book = bookSpot(view);
     bookButton(this, book.x, book.y, BOOK_BUTTON, () => this.scene.start('Book'));
+    const hammer = decorButtonSpot(view);
+    decorButton(this, hammer.x, hammer.y, () => decor.enter());
     pictureSign(this, view.left + 140, view.bottom - 160, 180, 'ui/btn_home', () => goHub());
     pictureSign(this, view.right - 140, view.bottom - 160, 180, 'ui/btn_settings', () => this.openSettings());
 
@@ -99,6 +119,17 @@ export class TitleScene extends Phaser.Scene {
     corner.on('pointerout', () => {
       this.holdStart = 0;
     });
+    this.raise(uiStart, 10);
+    decor.setUi(this.children.list.slice(uiStart));
+  }
+
+  /** Lift everything added since `from` that is still at a low default depth. */
+  private raise(from: number, depth: number): void {
+    for (const object of this.children.list.slice(from)) {
+      const layered = object as Phaser.GameObjects.GameObject & { depth?: number; setDepth?: (value: number) => unknown };
+      // Small depths (0..4) are a part's own stacking (e.g. a face over its ring): lift them together, keeping their order.
+      if (layered.setDepth && layered.depth !== undefined && layered.depth >= 0 && layered.depth < 5) layered.setDepth(depth + layered.depth);
+    }
   }
 
   update(): void {

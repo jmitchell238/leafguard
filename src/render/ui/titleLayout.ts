@@ -1,3 +1,4 @@
+import { backdropFor, WIDE_PX, WIDE_SCALE } from './backdrop';
 import type { ViewRect } from '../view/viewport';
 
 /** Pure positions for the extras on the title screen. World units; (x, y) is the centre. */
@@ -72,4 +73,63 @@ export function lifeCounts(effects: number): { leaves: number; butterflies: numb
   if (!(effects > 0)) return { leaves: 0, butterflies: 0 };
   if (effects < 50) return { leaves: 6, butterflies: 2 };
   return { leaves: 8, butterflies: 3 };
+}
+
+/** The decorate button (a hammer): above the backpack, same column. */
+export const DECOR_BUTTON = 160;
+export function decorButtonSpot(view: ViewRect): Spot {
+  const pack = backpackSpot(view);
+  return { x: pack.x, y: pack.y - BACKPACK_BUTTON / 2 - 30 - DECOR_BUTTON / 2 };
+}
+
+/** The painting's left edge on the standard 4:3 title. Decoration spots are written for that layout. */
+const STANDARD_LEFT = -0.105 * WIDE_PX.w * WIDE_SCALE;
+
+/** How far the tree has moved from where it is on the 4:3 title (wide screens show more sky on the left). Add it to a decoration's x. */
+export function decorOffset(view: ViewRect): number {
+  return backdropFor(view).left - STANDARD_LEFT;
+}
+
+export const SHELF_HEIGHT = 260;
+export const SHELF_SLOT = 170;
+export const SHELF_GAP = 26;
+
+/** The wooden shelf along the bottom of the view in decorate mode. */
+export function shelfRect(view: ViewRect): { x: number; y: number; w: number; h: number; top: number } {
+  const top = view.bottom - SHELF_HEIGHT;
+  return { x: (view.left + view.right) / 2, y: top + SHELF_HEIGHT / 2, w: view.width, h: SHELF_HEIGHT, top };
+}
+
+/** True when a pointer at this world y is over the shelf (drop here to put a decoration away). */
+export function overShelf(view: ViewRect, worldY: number): boolean {
+  return worldY >= shelfRect(view).top;
+}
+
+/** Slot centres along the (unscrolled) shelf row, starting a little in from the left edge. */
+export function shelfSlots(view: ViewRect, count: number): Spot[] {
+  const shelf = shelfRect(view);
+  const y = shelf.y + 10;
+  return Array.from({ length: count }, (_, n) => ({ x: view.left + SHELF_GAP + SHELF_SLOT / 2 + n * (SHELF_SLOT + SHELF_GAP), y }));
+}
+
+/** Width of the whole row of slots. */
+export function shelfContentWidth(count: number): number {
+  return count <= 0 ? 0 : count * SHELF_SLOT + (count + 1) * SHELF_GAP;
+}
+
+/** Keep the scroll offset (0 or negative) so the row never leaves a gap: a row that fits stays at 0. */
+export function clampShelfScroll(offset: number, count: number, viewWidth: number): number {
+  const min = Math.min(0, viewWidth - shelfContentWidth(count));
+  return Math.max(min, Math.min(0, Number.isFinite(offset) ? offset : 0));
+}
+
+/** The big check button that leaves decorate mode: bottom-right, just above the shelf. */
+export const CHECK_BUTTON = 150;
+export function checkSpot(view: ViewRect): Spot {
+  return { x: view.right - 30 - CHECK_BUTTON / 2, y: shelfRect(view).top - 20 - CHECK_BUTTON / 2 };
+}
+
+/** The star wallet badge: just above the shelf, left. (x, y) is the badge's left edge and centre. */
+export function walletBadgeSpot(view: ViewRect): Spot {
+  return { x: view.left + 20, y: shelfRect(view).top - 20 - 45 };
 }

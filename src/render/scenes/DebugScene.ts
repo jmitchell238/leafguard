@@ -5,6 +5,7 @@ import { gameSave } from '../../save/device';
 import { giftReadyNow } from '../../save/dailyGift';
 import { today } from '../../platform/today';
 import { dailyOffsetNow, setDailyOffset } from '../../save/dailyOffset';
+import { giveStars } from '../../save/decor';
 import { fillPowerups } from '../../save/powerups';
 import { allStickers } from '../../save/stickers';
 import { defaultSave, type SaveData } from '../../save/types';
@@ -87,28 +88,36 @@ export class DebugScene extends Phaser.Scene {
       setDailyOffset(dailyOffsetNow() + 1);
       dayLabel.setText(dayText());
     }, 470, 38);
-    const fillLabel = this.action(40, actionY + 190, 'Fill backpack', () => {
+    const ROW = 222;
+    const W = 214;
+    const FONT = 25;
+    const fillLabel = this.action(20, actionY + 190, 'Fill backpack', () => {
       this.fillBackpack();
       fillLabel.setText('Backpack full!');
       this.time.delayedCall(1500, () => fillLabel.setText('Fill backpack'));
-    }, 225, 27);
-    const giftLabel = this.action(275, actionY + 190, 'Gift ready now', () => {
+    }, W, FONT);
+    const giftLabel = this.action(20 + ROW, actionY + 190, 'Gift ready now', () => {
       this.giftReady();
       giftLabel.setText('Gift ready!');
       this.time.delayedCall(1500, () => giftLabel.setText('Gift ready now'));
-    }, 225, 27);
-    const allLabel = this.action(510, actionY + 190, 'All stickers', () => {
+    }, W, FONT);
+    const allLabel = this.action(20 + ROW * 2, actionY + 190, 'All stickers', () => {
       this.setStickers(true);
       allLabel.setText('Got them!');
       this.time.delayedCall(1500, () => allLabel.setText('All stickers'));
-    }, 225, 27);
-    const clearLabel = this.action(745, actionY + 190, 'Clear stickers', () => {
+    }, W, FONT);
+    const clearLabel = this.action(20 + ROW * 3, actionY + 190, 'Clear stickers', () => {
       this.setStickers(false);
       clearLabel.setText('Cleared!');
       this.time.delayedCall(1500, () => clearLabel.setText('Clear stickers'));
-    }, 225, 27);
-    this.action(980, actionY + 190, 'Animals', () => this.scene.start('AnimalsDebug'), 235, 30);
-    this.action(1215, actionY + 190, 'Back', () => this.scene.start('Title'), 235, 30);
+    }, W, FONT);
+    const starsLabel = this.action(20 + ROW * 4, actionY + 190, 'Give 10 stars', () => {
+      this.giveStars();
+      starsLabel.setText('+10 stars!');
+      this.time.delayedCall(1500, () => starsLabel.setText('Give 10 stars'));
+    }, W, FONT);
+    this.action(20 + ROW * 5, actionY + 190, 'Animals', () => this.scene.start('AnimalsDebug'), W, FONT);
+    this.action(20 + ROW * 6, actionY + 190, 'Back', () => this.scene.start('Title'), W, FONT);
 
     this.draw = (): void => {
       const settings = debugNow();
@@ -144,6 +153,14 @@ export class DebugScene extends Phaser.Scene {
   private fillBackpack(): void {
     const current = (this.registry.get('save') as SaveData | undefined) ?? defaultSave();
     const next: SaveData = { ...current, powerups: fillPowerups(current.powerups ?? {}) };
+    this.registry.set('save', next);
+    void gameSave().then((store) => store.save(next));
+  }
+
+  /** Give the current player 10 stars in the decoration wallet only (the star record is untouched). */
+  private giveStars(): void {
+    const current = (this.registry.get('save') as SaveData | undefined) ?? defaultSave();
+    const next: SaveData = giveStars(current, 10);
     this.registry.set('save', next);
     void gameSave().then((store) => store.save(next));
   }

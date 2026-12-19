@@ -63,3 +63,67 @@ test('the star total adds the best stars of every map', () => {
   expect(starTotal(undefined)).toBe(0);
   expect(starTotal({ meadow: 3, creek: 1, hill: 2 })).toBe(6);
 });
+
+import { CHECK_BUTTON, DECOR_BUTTON, SHELF_SLOT, checkSpot, clampShelfScroll, decorButtonSpot, decorOffset, overShelf, shelfContentWidth, shelfRect, shelfSlots, walletBadgeSpot } from '../../src/render/ui/titleLayout';
+import { bookSpot } from '../../src/render/ui/titleLayout';
+import { decorationsData } from '../../src/data/decorations';
+
+test('the decorate button is a big tap, stacked above the backpack and clear of the other buttons', () => {
+  expect(DECOR_BUTTON).toBeGreaterThanOrEqual(110);
+  for (const view of views) {
+    const at = decorButtonSpot(view);
+    const me = { x: at.x, y: at.y, w: DECOR_BUTTON, h: DECOR_BUTTON };
+    const pack = backpackSpot(view);
+    const book = bookSpot(view);
+    const stars = starsBadgeSpot(view);
+    expect(overlap(me, { x: pack.x, y: pack.y, w: BACKPACK_BUTTON, h: BACKPACK_BUTTON })).toBe(false);
+    expect(overlap(me, { x: book.x, y: book.y, w: 160, h: 160 })).toBe(false);
+    expect(overlap(me, { x: stars.x + 110, y: stars.y, w: 220, h: 90 })).toBe(false);
+    expect(me.x - DECOR_BUTTON / 2).toBeGreaterThanOrEqual(view.left);
+  }
+});
+
+test('decorations sit where the tree is: no shift on the 4:3 title, shifted with the painting on wide ones', () => {
+  expect(decorOffset(viewFor(1600, 1200))).toBe(0);
+  const wide = viewFor(2800, 1200);
+  expect(decorOffset(wide)).toBe(backdropFor(wide).left - backdropFor(viewFor(1600, 1200)).left);
+});
+
+test('the allowed area stays above the shelf so a decoration is never hidden by it', () => {
+  for (const view of views) {
+    expect(decorationsData.area.bottom).toBeLessThan(shelfRect(view).top);
+  }
+});
+
+test('the shelf: slots big enough to tap, in one row, scroll clamped', () => {
+  expect(SHELF_SLOT).toBeGreaterThanOrEqual(110);
+  expect(CHECK_BUTTON).toBeGreaterThanOrEqual(110);
+  for (const view of views) {
+    const shelf = shelfRect(view);
+    expect(shelf.top + shelf.h).toBe(view.bottom);
+    expect(overShelf(view, shelf.top - 1)).toBe(false);
+    expect(overShelf(view, shelf.top)).toBe(true);
+    const slots = shelfSlots(view, 12);
+    for (const slot of slots) {
+      expect(slot.y - SHELF_SLOT / 2).toBeGreaterThanOrEqual(shelf.top);
+      expect(slot.y + SHELF_SLOT / 2).toBeLessThanOrEqual(view.bottom);
+    }
+    for (let n = 1; n < slots.length; n++) expect(slots[n]!.x - slots[n - 1]!.x).toBeGreaterThan(SHELF_SLOT);
+    const check = checkSpot(view);
+    expect(check.y + CHECK_BUTTON / 2).toBeLessThan(shelf.top);
+    expect(check.x + CHECK_BUTTON / 2).toBeLessThanOrEqual(view.right);
+    expect(walletBadgeSpot(view).y + 45).toBeLessThan(shelf.top);
+  }
+});
+
+test('shelf scrolling never leaves a gap and a short row does not move', () => {
+  const view = viewFor(1600, 1200);
+  const total = shelfContentWidth(12);
+  expect(total).toBeGreaterThan(view.width);
+  expect(clampShelfScroll(50, 12, view.width)).toBe(0);
+  expect(clampShelfScroll(-99999, 12, view.width)).toBe(view.width - total);
+  expect(clampShelfScroll(-300, 12, view.width)).toBe(-300);
+  expect(clampShelfScroll(-300, 3, view.width)).toBe(0);
+  expect(clampShelfScroll(Number.NaN, 12, view.width)).toBe(0);
+  expect(shelfContentWidth(0)).toBe(0);
+});
