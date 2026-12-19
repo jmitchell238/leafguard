@@ -186,7 +186,7 @@ export class DebugScene extends Phaser.Scene {
     void gameSave().then((store) => store.save(next, 'debug: stickers'));
   }
 
-  /** Make the daily gift ready again today, keeping the streak going. */
+  /** Make the daily gift ready again today. */
   private giftReady(): void {
     const current = (this.registry.get('save') as SaveData | undefined) ?? defaultSave();
     const next: SaveData = { ...current, gift: giftReadyNow(current.gift, today()) };

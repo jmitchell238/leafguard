@@ -705,10 +705,10 @@ All buttons are at least 110 x 110 units. Words are short and always paired with
 
 ### 12.5b Daily gift
 - Once per calendar day (the device's local date, read in the render layer only and handed to pure code in `src/save/dailyGift.ts`) a painted present box bounces above the PLAY sign on the title screen. When today's gift is already taken there is no box.
-- Tap it: it pops open with confetti, a happy sound and the spoken words "A present!". The power-ups won are shown big, then fly into a backpack picture, and a row of 7 small boxes shows the streak (past days ticked, today's gold). Tap anywhere to close. Nothing to read.
-- Days and rewards are in `data/dailyGift.json`: day 1 Seed Rain, day 2 Heart Berry, day 3 Snail Shell and Seed Rain, day 4 Leaf Storm, day 5 Snail Shell, day 6 Heart Berry, day 7 Golden Acorn and Leaf Storm. Rewards go into the backpack, each capped at 5 (extra is lost).
-- Rules: ready when never claimed or when today is later than the last claim date. A claim the day after the last one advances the streak (after day 7 it wraps to day 1); a missed day, or a first claim, starts at day 1. One claim per date. A clock set back to a date before the last claim gives nothing until the date passes it, so changing the clock cannot farm gifts.
-- Saved as `gift { lastClaimDate, streakDay }` in the save; older saves load as not yet claimed (ready). The debug menu has "Gift ready now": it forgets today's claim but keeps the streak, so pressing it walks through the seven days.
+- Tap it: it pops open with confetti, a happy sound and the spoken words "A present!". The one power-up won is shown big, then flies into a backpack picture. Tap anywhere to close. Nothing to read. There is no streak and no day counter; skipping days costs nothing.
+- Each claim gives exactly one power-up, any of the five in `data/powerups.json`. The pick is a pure function of the date and the player id (FNV-1a hash of `date|playerId`, no random numbers), so reopening the app cannot reroll and two players can differ on the same day. Rewards go into the backpack (no limit).
+- Rules: ready when never claimed or when today is later than the last claim date. One claim per date. A clock set back to a date before the last claim gives nothing until the date passes it, so changing the clock cannot farm gifts.
+- Saved as `gift { lastClaimDate }` in the save; older saves (including a leftover `streakDay`, which is ignored) load fine. The debug menu has "Gift ready now": it forgets today's claim so the gift can be claimed again.
 
 ### 12.5c Title screen life
 - The squirrel bobs and breathes; tapping it makes it hop, wiggle, chitter (the `chatter` sound) and say "Hi!". Leaves drift down and butterflies flutter behind the buttons (6 to 8 leaves, 2 to 3 butterflies; fewer at low Sparkles, none at 0).

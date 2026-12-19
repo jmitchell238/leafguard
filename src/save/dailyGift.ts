@@ -1,30 +1,24 @@
-import { dailyGiftData } from '../data/dailyGift';
+import { powerupsData } from '../data/powerups';
 import type { Backpack } from './powerups';
 
 /** The daily gift, saved on the device. Dates are local 'YYYY-MM-DD' strings handed in by the caller. */
 export interface GiftState {
   /** The date of the last claim, or null when none yet. */
   lastClaimDate: string | null;
-  /** The day (1..7) of the last claim. */
-  streakDay: number;
 }
 
-export const GIFT_DAYS = dailyGiftData.days.length;
-
 export function defaultGift(): GiftState {
-  return { lastClaimDate: null, streakDay: 1 };
+  return { lastClaimDate: null };
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Read a stored gift: anything broken means no gift claimed yet. */
+/** Read a stored gift: anything broken means no gift claimed yet. An old `streakDay` is ignored. */
 export function giftFrom(raw: unknown): GiftState {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return defaultGift();
   const stored = raw as Record<string, unknown>;
   const date = typeof stored.lastClaimDate === 'string' && DATE.test(stored.lastClaimDate) ? stored.lastClaimDate : null;
-  const day = stored.streakDay;
-  const valid = typeof day === 'number' && Number.isInteger(day) && day >= 1 && day <= GIFT_DAYS;
-  return { lastClaimDate: date, streakDay: valid ? day : 1 };
+  return { lastClaimDate: date };
 }
 
 /** The calendar day before a 'YYYY-MM-DD' date (month and year borders included). */
@@ -41,42 +35,40 @@ export function giftReady(state: GiftState, today: string): boolean {
   return state.lastClaimDate === null || today > state.lastClaimDate;
 }
 
-/** The day (1..7) a claim made today would be: next after a claim yesterday, otherwise 1. */
-export function giftDayFor(state: GiftState, today: string): number {
-  if (state.lastClaimDate !== null && state.lastClaimDate === dayBefore(today)) {
-    return state.streakDay >= GIFT_DAYS ? 1 : state.streakDay + 1;
+/** FNV-1a (32 bit) of a string's UTF-16 units, as a number. */
+function fnv1a(text: string): number {
+  let hash = 0x811c9dc5;
+  for (let n = 0; n < text.length; n++) {
+    hash ^= text.charCodeAt(n);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
   }
-  return 1;
+  return hash;
+}
+
+/**
+ * The power-up for a date and a player: the same every time it is asked (no random numbers), so
+ * reopening the app cannot reroll. Every power-up in data/powerups.json can be picked.
+ */
+export function giftItemFor(today: string, playerId: string): string {
+  const ids = powerupsData.items.map((item) => item.id);
+  return ids[fnv1a(`${today}|${playerId}`) % ids.length]!;
 }
 
 export interface GiftClaim {
   state: GiftState;
-  /** Which day of the seven this was (1..7). */
-  day: number;
-  /** The power-up ids won, one entry per item. */
+  /** The power-up ids won: always exactly one. */
   won: string[];
   backpack: Backpack;
 }
 
-/** Claim today's gift. Returns null when it is not ready. The backpack has no limit. */
-export function claimGift(state: GiftState, today: string, backpack: Backpack): GiftClaim | null {
+/** Claim today's gift (one item). Returns null when it is not ready. The backpack has no limit. */
+export function claimGift(state: GiftState, today: string, backpack: Backpack, playerId = 'p1'): GiftClaim | null {
   if (!giftReady(state, today)) return null;
-  const day = giftDayFor(state, today);
-  const won: string[] = [];
-  const next: Backpack = { ...backpack };
-  for (const reward of dailyGiftData.days[day - 1]!.rewards) {
-    for (let n = 0; n < reward.count; n++) {
-      won.push(reward.id);
-      next[reward.id] = (next[reward.id] ?? 0) + 1;
-    }
-  }
-  return { state: { lastClaimDate: today, streakDay: day }, day, won, backpack: next };
+  const id = giftItemFor(today, playerId);
+  return { state: { lastClaimDate: today }, won: [id], backpack: { ...backpack, [id]: (backpack[id] ?? 0) + 1 } };
 }
 
-/**
- * The debug menu's "Gift ready now": forget today's claim but keep the streak going, so repeated
- * presses walk through the seven days (the last claim is set to the day before today).
- */
+/** The debug menu's "Gift ready now": forget today's claim (the last claim is set to the day before today). */
 export function giftReadyNow(state: GiftState, today: string): GiftState {
-  return { lastClaimDate: state.lastClaimDate === null ? null : dayBefore(today), streakDay: state.streakDay };
+  return { lastClaimDate: state.lastClaimDate === null ? null : dayBefore(today) };
 }

@@ -47,7 +47,7 @@ function playerOne(): SaveData {
     tutorialDone: true,
     autosave: { mapId: 'lily_pond', difficultyId: 'easy', round: 12, seeds: 777, hearts: 140, towers: [{ towerId: 'acorn_squirrel', x: 500, y: 360, tiers: [1, 0, 2], targetMode: 'strong', paid: 650 }] },
     powerups: { snail_shell: 4, golden_acorn: 2, seed_rain: 0, heart_berry: 7, leaf_storm: 1 },
-    gift: { lastClaimDate: '2026-12-01', streakDay: 3 },
+    gift: { lastClaimDate: '2026-12-01' },
     stickers: { gloop_berry: '2026-12-18' },
     decor: { owned: ['pumpkin'], placed: { pumpkin: { x: 800, y: 800 } }, spent: 1, bonus: 2 },
   };
@@ -60,7 +60,7 @@ function playerTwo(): SaveData {
     best: { meadow: 2 },
     tutorialDone: true,
     powerups: { snail_shell: 9, golden_acorn: 0, seed_rain: 3, heart_berry: 1, leaf_storm: 5 },
-    gift: { lastClaimDate: '2026-12-17', streakDay: 5 },
+    gift: { lastClaimDate: '2026-12-17' },
     stickers: { gloop_berry: '2026-12-10' },
     decor: { owned: ['pumpkin'], placed: {}, spent: 1, bonus: 0 },
   };
@@ -259,7 +259,7 @@ describe('each change is saved, throttled, and flushed when the page hides', () 
     ['item counts', (s) => ({ ...s, powerups: { ...s.powerups, snail_shell: 99 } })],
     ['stickers', (s) => ({ ...s, stickers: { ...s.stickers, gloop_berry: '2027-01-01' } })],
     ['decorations', (s) => ({ ...s, decor: { ...s.decor, bonus: 9 } })],
-    ['the daily gift', (s) => ({ ...s, gift: { lastClaimDate: '2027-01-01', streakDay: 4 } })],
+    ['the daily gift', (s) => ({ ...s, gift: { lastClaimDate: '2027-01-01' } })],
     ['the run (seeds, hearts, friends)', (s) => ({ ...s, autosave: { mapId: 'meadow', difficultyId: 'easy', round: 3, seeds: 1, hearts: 2, towers: [] } })],
   ];
   test.each(changes)('%s is written for the right player', async (_name, change) => {

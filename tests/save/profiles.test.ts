@@ -28,7 +28,7 @@ function oldSave(): Record<string, unknown> {
     stars: { meadow: { easy: true, normal: true }, lily_pond: { easy: true, normal: false } },
     best: { meadow: 3, lily_pond: 1 },
     powerups: { snail_shell: 4, golden_acorn: 2, seed_rain: 0, heart_berry: 7, leaf_storm: 1 },
-    gift: { lastClaimDate: '2026-12-01', streakDay: 3 },
+    gift: { lastClaimDate: '2026-12-01' },
   };
 }
 

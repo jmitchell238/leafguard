@@ -4,12 +4,10 @@ import enemiesJson from '../../data/enemies.json';
 import roundsJson from '../../data/rounds.json';
 import towersJson from '../../data/towers.json';
 import meadowJson from '../../data/maps/meadow.json';
-import { validateDailyGift } from '../../src/data/dailyGift';
 import { validatePowerups, powerupsData } from '../../src/data/powerups';
 import { placementData } from '../../src/data/placement';
 import { validateGameFiles } from '../../src/data/validators';
 import { loadGameData } from '../../src/data/load';
-import { dailyGiftData } from '../../src/data/dailyGift';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -114,24 +112,6 @@ test('power-up data: duplicate ids, bad numbers and a missing field are rejected
   delete noEarn.earn;
   expect(() => validatePowerups(noEarn)).toThrow();
   expect(() => validatePowerups('nope')).toThrow();
-});
-
-test('daily gift data: seven days, known ids, counts of at least one', () => {
-  const good = JSON.parse(JSON.stringify(dailyGiftData)) as Json;
-  expect(() => validateDailyGift(good)).not.toThrow();
-  const six = clone(good);
-  six.days.pop();
-  expect(() => validateDailyGift(six)).toThrow(/data\/dailyGift\.json/);
-  const unknown = clone(good);
-  unknown.days[2].rewards[0].id = 'mystery';
-  expect(() => validateDailyGift(unknown)).toThrow(/mystery: not a power-up id/);
-  const zero = clone(good);
-  zero.days[0].rewards[0].count = 0;
-  expect(() => validateDailyGift(zero)).toThrow();
-  const empty = clone(good);
-  empty.days[0].rewards = [];
-  expect(() => validateDailyGift(empty)).toThrow();
-  expect(() => validateDailyGift(good, ['only_this'])).toThrow(/not a power-up id/);
 });
 
 test('placement data has positive numbers and loads the maps in level order', () => {

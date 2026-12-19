@@ -287,7 +287,7 @@ export class TitleScene extends Phaser.Scene {
   private claim(view: ViewContext['view'], x: number, y: number): void {
     const save = this.registry.get('save') as SaveData | undefined;
     if (!save) return;
-    const claim = claimGift(save.gift, today(), save.powerups);
+    const claim = claimGift(save.gift, today(), save.powerups, currentPlayer(this.profiles()).id);
     if (!claim) return;
     const next: SaveData = { ...save, gift: claim.state, powerups: claim.backpack };
     this.registry.set('save', next);

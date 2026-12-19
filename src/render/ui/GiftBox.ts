@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
 import { audioBus } from '../../audio/audio';
 import { speak } from '../../audio/speech';
-import { GIFT_DAYS, type GiftClaim } from '../../save/dailyGift';
+import type { GiftClaim } from '../../save/dailyGift';
 import type { ViewRect } from '../view/viewport';
-import { powerupKey, glyphKey } from './icons';
+import { powerupKey } from './icons';
 
 const CONFETTI = [0xe53935, 0xfdd835, 0x43a047, 0x1e88e5, 0xfb8c00, 0x8e24aa];
 const GIFT_KEY = powerupKey('gift');
@@ -44,7 +44,7 @@ function confettiBurst(scene: Phaser.Scene, x: number, y: number, depth: number,
 
 /**
  * The opened present: box pops, confetti, a happy sound, "A present!", the power-ups won big, flying into
- * the backpack, and the seven streak boxes. Tap anywhere (after a short moment) to close. Nothing to read.
+ * the backpack. Tap anywhere (after a short moment) to close. Nothing to read.
  */
 export function openGiftOverlay(scene: Phaser.Scene, view: ViewRect, claim: GiftClaim, fromX: number, fromY: number, onClose: () => void): void {
   const D = 60;
@@ -64,30 +64,9 @@ export function openGiftOverlay(scene: Phaser.Scene, view: ViewRect, claim: Gift
     confettiBurst(scene, cx, boxY, D + 3);
   });
 
-  // Backpack and the seven boxes.
+  // The backpack.
   const packY = 880;
   const pack = scene.add.image(cx, packY, powerupKey('backpack')).setDepth(D + 1).setDisplaySize(190, 190);
-  const streakY = 1075;
-  const gap = 165;
-  const startX = cx - gap * ((GIFT_DAYS - 1) / 2);
-  const streak: Phaser.GameObjects.GameObject[] = [];
-  for (let day = 1; day <= GIFT_DAYS; day++) {
-    const x = startX + (day - 1) * gap;
-    const today = day === claim.day;
-    const past = day < claim.day;
-    if (today) {
-      const ring = scene.add.circle(x, streakY, 84, 0xffd24a, 0.9).setDepth(D + 1);
-      streak.push(ring);
-      scene.tweens.add({ targets: ring, scale: 1.15, duration: 450, yoyo: true, repeat: -1 });
-    }
-    const small = scene.add.image(x, streakY, GIFT_KEY).setDepth(D + 2).setDisplaySize(today ? 128 : 112, today ? 128 : 112);
-    if (!past && !today) small.setTint(0x777777).setAlpha(0.55);
-    streak.push(small);
-    if (past || today) {
-      const tick = scene.add.image(x + 38, streakY + 38, glyphKey('check')).setDepth(D + 3).setDisplaySize(58, 58);
-      streak.push(tick);
-    }
-  }
 
   // The prizes: big pictures in a row, then they fly into the backpack.
   const prizeGap = 270;
@@ -120,7 +99,7 @@ export function openGiftOverlay(scene: Phaser.Scene, view: ViewRect, claim: Gift
   scene.time.delayedCall(900, () => {
     catcher.setInteractive({ useHandCursor: false });
     catcher.once('pointerdown', () => {
-      for (const thing of [dim, box, pack, catcher, ...prizes, ...streak]) thing.destroy();
+      for (const thing of [dim, box, pack, catcher, ...prizes]) thing.destroy();
       onClose();
     });
   });
