@@ -122,10 +122,12 @@ export class GameScene extends Phaser.Scene {
 
   /** A used power-up leaves the backpack for good: save the counts. A run with test switches on keeps its own. */
   private rememberBackpack(): void {
-    if (!this.world.events.some((event) => event.type === 'powerupUsed')) return;
+    // Compare counts, not events: the Hud clears world.events before this scene would see a use made by a tap there.
     if (changesRun(debugNow())) return;
     const current = this.registry.get('save') as SaveData | undefined;
     if (!current) return;
+    const saved = current.powerups ?? {};
+    if (Object.keys(this.world.backpack).every((id) => saved[id] === this.world.backpack[id])) return;
     const next: SaveData = { ...current, powerups: { ...this.world.backpack } };
     this.registry.set('save', next);
     void gameSave().then((store) => store.save(next));
