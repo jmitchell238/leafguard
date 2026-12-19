@@ -7,7 +7,9 @@ import { goTitle, startRun } from '../flow';
 import { contentOf, labeledHeight, labeledRound, slice, woodText } from '../ui/menu';
 import { cellCenters, opticalY, stackTops } from '../ui/place';
 import { loadGameData } from '../../data/load';
-import { victoryButtons } from '../ui/victoryLayout';
+import { STICKER_STRIP, stickerRow, victoryButtons, victoryStack } from '../ui/victoryLayout';
+import { stickersData, type StickerDef } from '../../data/stickers';
+import { drawSticker } from '../ui/sticker';
 import { nextMapId } from '../../save/migrate';
 import { starsForWin } from '../../sim/stars';
 import type { World } from '../../sim/world';
@@ -39,12 +41,16 @@ export class VictoryScene extends Phaser.Scene {
     const card = { w: 960, h: 250 };
     // Next is the big main button; Again and Home are small, so a quick tap lands on Next.
     const buttons = 260;
-    const [titleTop, cardTop, rowTop] = stackTops(
-      board.y + inner.y,
-      inner.h,
-      [110, card.h, labeledHeight(buttons)],
-      40,
-    );
+    // Stickers earned in this win get a small strip between the stars and the buttons.
+    const newStickers = ((this.registry.get('newStickers') as string[] | undefined) ?? [])
+      .map((id) => stickersData.stickers.find((def) => def.id === id))
+      .filter((def): def is StickerDef => def !== undefined);
+    const stack = victoryStack(newStickers.length > 0, 110, card.h, labeledHeight(buttons));
+    const tops = stackTops(board.y + inner.y, inner.h, stack.heights, stack.gap);
+    const titleTop = tops[0];
+    const cardTop = tops[1];
+    const stripTop = newStickers.length > 0 ? tops[2] : undefined;
+    const rowTop = tops[tops.length - 1];
     this.add.text(midX, titleTop! + 55 + opticalY(92), 'Hooray!', woodText(92)).setOrigin(0.5);
     const cardX = midX - card.w / 2;
     slice(this, 'parchment', cardX, cardTop!, card.w, card.h);
@@ -78,6 +84,7 @@ export class VictoryScene extends Phaser.Scene {
     }
 
     this.showEarned(won, cardX + area.x + area.w - giftW / 2, starY);
+    if (stripTop !== undefined) this.showStickers(newStickers, midX, stripTop + STICKER_STRIP / 2, card.w);
 
     // A map with another map after it offers Next too; the last map has only Again and Home.
     const next = world ? nextMapId(loadGameData(), world.map.id) : undefined;
@@ -113,6 +120,18 @@ export class VictoryScene extends Phaser.Scene {
         const pic = this.add.image(x, y, powerupKey(id)).setDisplaySize(20, 20).setDepth(6);
         this.tweens.add({ targets: pic, x: px, displayWidth: size, displayHeight: size, delay: 150 + n * 200, duration: 500, ease: 'Back.easeOut' });
         this.tweens.add({ targets: pic, y: y - 10, delay: 700 + n * 200, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      });
+    });
+  }
+
+  /** New stickers pop onto the strip one after another, with a peel sound. */
+  private showStickers(defs: readonly StickerDef[], cx: number, y: number, width: number): void {
+    const row = stickerRow(defs.length, cx, width - 80);
+    defs.forEach((def, n) => {
+      const sticker = drawSticker(this, row.xs[n]!, y, def, row.size, true).setScale(0.1).setAlpha(0).setDepth(7);
+      this.time.delayedCall(1700 + n * 300, () => {
+        audioBus.play('peel');
+        this.tweens.add({ targets: sticker, alpha: 1, scale: 1, duration: 380, ease: 'Back.easeOut' });
       });
     });
   }

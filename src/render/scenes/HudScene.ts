@@ -38,6 +38,7 @@ import { HelpHand, markTutorialDone } from '../ui/HelpHand';
 import { helpStartStep } from '../ui/helpSteps';
 import type { HelpStep } from '../ui/helpSteps';
 import type { SaveData } from '../../save/types';
+import { awardLiveStickers } from '../ui/StickerEarn';
 
 const DRAG_START = 36;
 /** Counter planks across the top-left: icon and number sit on the middle of the plank's wooden body. */
@@ -215,6 +216,7 @@ export class HudScene extends Phaser.Scene {
     this.powerBar?.sync(this.world, dt);
     this.refreshPowerPreview();
     this.applyButtonSize();
+    awardLiveStickers(this, this.world, this.ctx.view);
     this.world.events.length = 0;
   }
 

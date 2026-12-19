@@ -1,6 +1,7 @@
 import type { Autosave, SavedTower } from '../sim/snapshot';
 import { giftFrom } from './dailyGift';
 import { powerupsFrom } from './powerups';
+import { stickersFrom } from './stickers';
 import { defaultSave, defaultSettings, type SaveData, type Settings } from './types';
 
 export interface ReadSave {
@@ -29,7 +30,7 @@ function asSave(raw: Record<string, unknown>): SaveData {
   const save = raw as unknown as SaveData;
   // Older saves also carry a `placement` choice; tap and drag now always both work, so it is dropped.
   const { placement: _placement, ...settings } = save.settings as SaveData['settings'] & { placement?: unknown };
-  return { ...save, settings: { ...defaultSettings(), ...settings }, best: bestFrom(raw.best, save.stars), powerups: powerupsFrom(raw.powerups), gift: giftFrom(raw.gift) };
+  return { ...save, settings: { ...defaultSettings(), ...settings }, best: bestFrom(raw.best, save.stars), powerups: powerupsFrom(raw.powerups), gift: giftFrom(raw.gift), stickers: stickersFrom(raw.stickers) };
 }
 
 /**

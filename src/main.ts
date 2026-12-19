@@ -3,6 +3,7 @@ import { audioBus } from './audio/audio';
 import { unlockSpeech } from './audio/speech';
 import { startUpdates } from './platform/update';
 import { AnimalsDebugScene } from './render/scenes/AnimalsDebugScene';
+import { BookScene } from './render/scenes/BookScene';
 import { DebugScene } from './render/scenes/DebugScene';
 import { DefeatScene } from './render/scenes/DefeatScene';
 import { DifficultyScene } from './render/scenes/DifficultyScene';
@@ -41,6 +42,7 @@ const config: Phaser.Types.Core.GameConfig = {
     DefeatScene,
     ParentScene,
     DebugScene,
+    BookScene,
     AnimalsDebugScene,
     RotateScene,
   ],

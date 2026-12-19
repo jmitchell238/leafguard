@@ -18,7 +18,13 @@ import { speak } from '../../audio/speech';
 import { starTotal } from '../../save/starTotal';
 import { addTitleLife } from '../ui/TitleLife';
 import { backpackButton, openBackpackPeek } from '../ui/TitleBackpack';
-import { BACKPACK_BUTTON, SQUIRREL_HOME, SQUIRREL_SIZE, backpackSpot, starsBadgeSpot } from '../ui/titleLayout';
+import { BACKPACK_BUTTON, BOOK_BUTTON, SQUIRREL_HOME, SQUIRREL_SIZE, backpackSpot, bookSpot, playerSpot, starsBadgeSpot } from '../ui/titleLayout';
+import { bookButton } from '../ui/BookIcon';
+import { openPlayerPicker, playerButton } from '../ui/PlayerPicker';
+import { currentPlayer, defaultProfiles, type Profiles } from '../../save/profiles';
+import { fitSaveToLevels } from '../../save/migrate';
+import { loadGameData } from '../../data/load';
+import { applySave } from '../applySave';
 
 /** The front door: a painted meadow, wooden signs, and the parent corner. */
 export class TitleScene extends Phaser.Scene {
@@ -55,6 +61,9 @@ export class TitleScene extends Phaser.Scene {
     this.drawGift(view, back.signX);
     this.drawBackpack(view);
     this.drawStars(view);
+    this.drawPlayer(view);
+    const book = bookSpot(view);
+    bookButton(this, book.x, book.y, BOOK_BUTTON, () => this.scene.start('Book'));
     pictureSign(this, view.left + 140, view.bottom - 160, 180, 'ui/btn_home', () => goHub());
     pictureSign(this, view.right - 140, view.bottom - 160, 180, 'ui/btn_settings', () => this.openSettings());
 
@@ -164,6 +173,45 @@ export class TitleScene extends Phaser.Scene {
     const pen = this.add.graphics();
     drawStar(pen, at.x + 52, at.y, 36, 0xffd24a);
     this.add.text(at.x + 100, at.y + 2, String(total), woodText(52)).setOrigin(0, 0.5);
+  }
+
+  private profiles(): Profiles {
+    return (this.registry.get('profiles') as Profiles | undefined) ?? defaultProfiles();
+  }
+
+  /** The round face of whoever is playing, next to the stars. Tap it to pick another player. */
+  private drawPlayer(view: ViewContext['view']): void {
+    const at = playerSpot(view);
+    playerButton(this, at.x, at.y, currentPlayer(this.profiles()), () => this.openPicker(view));
+  }
+
+  private openPicker(view: ViewContext['view']): void {
+    openPlayerPicker(
+      this,
+      view,
+      this.profiles(),
+      (id) => void this.choosePlayer(id),
+      () => void this.addPlayer(view),
+      () => undefined,
+    );
+  }
+
+  /** Switch to another player's save and redraw the title. */
+  private async choosePlayer(id: string): Promise<void> {
+    const store = await gameSave();
+    if (store.profiles().current !== id) {
+      const save = fitSaveToLevels(await store.switchTo(id), loadGameData());
+      applySave(this.registry, save);
+    }
+    this.registry.set('profiles', store.profiles());
+    this.scene.restart();
+  }
+
+  /** Add a player (up to 4), then show the picker again with the new face. */
+  private async addPlayer(view: ViewContext['view']): Promise<void> {
+    const store = await gameSave();
+    this.registry.set('profiles', await store.addPlayer());
+    this.openPicker(view);
   }
 
   private tapVersion(): void {

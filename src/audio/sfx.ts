@@ -1,6 +1,6 @@
 /** Soft synthesized sound effects. Each one is a few short oscillators that stop by themselves. */
 
-export type Cue = 'pop' | 'place' | 'upgrade' | 'leak' | 'win' | 'lose' | 'tap' | 'boss' | 'roundStart' | 'powerup' | 'chatter';
+export type Cue = 'pop' | 'place' | 'upgrade' | 'leak' | 'win' | 'lose' | 'tap' | 'boss' | 'roundStart' | 'powerup' | 'chatter' | 'peel';
 
 interface Voice {
   type: OscillatorType;
@@ -57,6 +57,12 @@ export function cueVoices(cue: Cue, variant = 0): Voice[] {
       return [0, 0.09, 0.18, 0.3].map((at, n) => ({
         type: 'triangle' as const, from: 1100 + n * 120, to: 1700 + n * 120, at, dur: 0.07, peak: 0.45, attack: 0.005,
       }));
+    case 'peel':
+      // A sticker coming off the page: a quick scratchy rise, then a soft pop.
+      return [
+        { type: 'triangle', from: 300, to: 1100, at: 0, dur: 0.12, peak: 0.3, attack: 0.005 },
+        { type: 'sine', from: 700, to: 300, at: 0.13, dur: 0.09, peak: 0.6, attack: 0.005 },
+      ];
     case 'win':
       return [523, 659, 784, 1047, 784, 1047].map((freq, n) => ({
         type: 'triangle' as const, from: freq, at: n * 0.16, dur: n === 5 ? 0.9 : 0.3, peak: 0.6, attack: 0.015,

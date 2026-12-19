@@ -27,6 +27,8 @@ export interface SaveData {
   powerups: Backpack;
   /** The daily gift: last claim date and streak day. */
   gift: GiftState;
+  /** Sticker book: sticker id -> the date it was earned ('YYYY-MM-DD'). */
+  stickers: Record<string, string>;
 }
 
 export function defaultSettings(): Settings {
@@ -52,5 +54,6 @@ export function defaultSave(): SaveData {
     autosave: null,
     powerups: defaultPowerups(),
     gift: defaultGift(),
+    stickers: {},
   };
 }

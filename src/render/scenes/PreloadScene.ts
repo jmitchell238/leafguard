@@ -3,7 +3,9 @@ import { loadGameData } from '../../data/load';
 import { audioBus } from '../../audio/audio';
 import { gameSave } from '../../save/device';
 import { fitSaveToLevels } from '../../save/migrate';
+import { defaultProfiles } from '../../save/profiles';
 import { defaultSave, type SaveData } from '../../save/types';
+import { applySave } from '../applySave';
 import { ANIMALS, animalAtlasFiles } from '../anim/animalDefs';
 import { promoteAtlas } from '../kitLoad';
 import { generatePlaceholders } from '../placeholders';
@@ -72,12 +74,12 @@ export class PreloadScene extends Phaser.Scene {
     for (const name of ATLASES) promoteAtlas(this, name);
     generatePlaceholders(this, loadGameData());
     const save = await this.readSave();
-    this.registry.set('save', save);
-    this.registry.set('settings', save.settings);
-    this.registry.set('effectsScale', save.settings.effectsScale);
-    this.registry.set('colorBlindRange', save.settings.colorBlindRange);
-    audioBus.setMusicVolume(save.settings.musicVolume);
-    audioBus.setEffectsVolume(save.settings.effectsVolume);
+    applySave(this.registry, save);
+    try {
+      this.registry.set('profiles', (await gameSave()).profiles());
+    } catch {
+      this.registry.set('profiles', defaultProfiles());
+    }
     audioBus.setTrack('menu');
     this.scene.start('Title');
     // After the title opens, so the rotate card only ever holds scenes that stay.

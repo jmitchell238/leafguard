@@ -32,7 +32,7 @@ class Ctx {
   createOscillator(): Node { const n = new Node(); oscs.push(n); return n; }
 }
 
-const CUES: Cue[] = ['pop', 'place', 'upgrade', 'leak', 'win', 'lose', 'tap', 'boss', 'roundStart', 'powerup', 'chatter'];
+const CUES: Cue[] = ['pop', 'place', 'upgrade', 'leak', 'win', 'lose', 'tap', 'boss', 'roundStart', 'powerup', 'chatter', 'peel'];
 
 test('every cue schedules one oscillator per voice and runs its onended cleanup', () => {
   for (const cue of CUES) {

@@ -6,6 +6,8 @@ import { changesRun, debugNow, EXTRA_SPEED, simDebugOf } from '../../save/debug'
 import { askToPersist, gameSave } from '../../save/device';
 import type { SaveData, Settings } from '../../save/types';
 import { awardWin } from '../../save/earn';
+import { earnStickers, winFacts } from '../../save/stickers';
+import { today } from '../../platform/today';
 import { FixedStepper, STEP } from '../../sim/loop';
 import { mulberry32 } from '../../sim/rng';
 import { fromAutosave } from '../../sim/snapshot';
@@ -35,6 +37,7 @@ export class GameScene extends Phaser.Scene {
     // Without this, a second map never showed its win or lose screen.
     this.announced = false;
     this.registry.set('earned', []);
+    this.registry.set('newStickers', []);
     this.idleFor = 0;
     this.actors = undefined;
     const data = loadGameData();
@@ -121,6 +124,10 @@ export class GameScene extends Phaser.Scene {
       this.world.backpack = award.backpack;
       next.powerups = { ...award.backpack };
       this.registry.set('earned', award.won);
+      // A win earns the map's sticker (and the gold one with 3 stars). The Victory screen shows them.
+      const stickers = earnStickers(next.stickers ?? {}, winFacts(this.world.map.id, won), today());
+      next.stickers = stickers.book;
+      this.registry.set('newStickers', stickers.fresh.map((def) => def.id));
       next.tutorialDone = true;
       next.autosave = null; // a won map has nothing to resume
     }

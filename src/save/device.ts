@@ -4,6 +4,10 @@ import { createSaveStore, type BlobStore, type SaveStore } from './saveStore';
 const LOCAL: Record<string, string> = {
   save: 'leafguard.save',
   'save.corrupt': 'leafguard.save.corrupt',
+  profiles: 'leafguard.profiles',
+  'save.p2': 'leafguard.save.p2',
+  'save.p3': 'leafguard.save.p3',
+  'save.p4': 'leafguard.save.p4',
 };
 
 /** localStorage fallback. A broken JSON string is returned as-is so it can be kept. */

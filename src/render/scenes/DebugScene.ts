@@ -5,6 +5,7 @@ import { gameSave } from '../../save/device';
 import { giftReadyNow } from '../../save/dailyGift';
 import { today } from '../../platform/today';
 import { fillPowerups } from '../../save/powerups';
+import { allStickers } from '../../save/stickers';
 import { defaultSave, type SaveData } from '../../save/types';
 import { inkText, woodText } from '../ui/menu';
 import { slideSwitch, type SlideSwitch } from '../ui/slideSwitch';
@@ -77,18 +78,28 @@ export class DebugScene extends Phaser.Scene {
       this.draw?.();
     });
     const eraseLabel = this.action(COL_X[1]!, actionY, 'Erase save', () => this.erase());
-    const fillLabel = this.action(60, actionY + 190, 'Fill backpack', () => {
+    const fillLabel = this.action(40, actionY + 190, 'Fill backpack', () => {
       this.fillBackpack();
       fillLabel.setText('Backpack full!');
       this.time.delayedCall(1500, () => fillLabel.setText('Fill backpack'));
-    }, 360, 38);
-    const giftLabel = this.action(440, actionY + 190, 'Gift ready now', () => {
+    }, 225, 27);
+    const giftLabel = this.action(275, actionY + 190, 'Gift ready now', () => {
       this.giftReady();
       giftLabel.setText('Gift ready!');
       this.time.delayedCall(1500, () => giftLabel.setText('Gift ready now'));
-    }, 360, 38);
-    this.action(820, actionY + 190, 'Animals', () => this.scene.start('AnimalsDebug'), 360, 38);
-    this.action(1200, actionY + 190, 'Back', () => this.scene.start('Title'), 340, 38);
+    }, 225, 27);
+    const allLabel = this.action(510, actionY + 190, 'All stickers', () => {
+      this.setStickers(true);
+      allLabel.setText('Got them!');
+      this.time.delayedCall(1500, () => allLabel.setText('All stickers'));
+    }, 225, 27);
+    const clearLabel = this.action(745, actionY + 190, 'Clear stickers', () => {
+      this.setStickers(false);
+      clearLabel.setText('Cleared!');
+      this.time.delayedCall(1500, () => clearLabel.setText('Clear stickers'));
+    }, 225, 27);
+    this.action(980, actionY + 190, 'Animals', () => this.scene.start('AnimalsDebug'), 235, 30);
+    this.action(1215, actionY + 190, 'Back', () => this.scene.start('Title'), 235, 30);
 
     this.draw = (): void => {
       const settings = debugNow();
@@ -124,6 +135,14 @@ export class DebugScene extends Phaser.Scene {
   private fillBackpack(): void {
     const current = (this.registry.get('save') as SaveData | undefined) ?? defaultSave();
     const next: SaveData = { ...current, powerups: fillPowerups(current.powerups ?? {}) };
+    this.registry.set('save', next);
+    void gameSave().then((store) => store.save(next));
+  }
+
+  /** Give the current player every sticker, or none. Only the current player's book changes. */
+  private setStickers(all: boolean): void {
+    const current = (this.registry.get('save') as SaveData | undefined) ?? defaultSave();
+    const next: SaveData = { ...current, stickers: all ? allStickers(current.stickers ?? {}, today()) : {} };
     this.registry.set('save', next);
     void gameSave().then((store) => store.save(next));
   }
