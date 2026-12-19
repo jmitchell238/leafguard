@@ -1,3 +1,4 @@
+import { towerAtPoint } from '../ui/towerHit';
 import Phaser from 'phaser';
 import { audioBus } from '../../audio/audio';
 import { speak } from '../../audio/speech';
@@ -1124,17 +1125,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   private towerAt(x: number, y: number): { uid: number } | undefined {
-    let best: { uid: number; d: number } | undefined;
-    for (const tower of this.world.towers) {
-      // A tall box over the whole drawn animal (head to feet), at least 120 wide,
-      // so small friends like the bee and bear are as easy to tap as the rest.
-      const dx = x - tower.x;
-      const dy = y - tower.y;
-      if (Math.abs(dx) > 60 || dy < -75 || dy > 70) continue;
-      const d = dx * dx + dy * dy;
-      if (!best || d < best.d) best = { uid: tower.uid, d };
-    }
-    return best;
+    return towerAtPoint(this.world.towers, x, y);
   }
 
   private overMark(x: number, y: number): boolean {

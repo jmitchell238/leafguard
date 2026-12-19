@@ -6,5 +6,10 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     // Map scans and bot playthroughs take seconds each, and longer when every file runs at once.
     testTimeout: 60_000,
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      reporter: ['text-summary', 'text'],
+    },
   },
 });

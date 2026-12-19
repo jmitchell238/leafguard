@@ -7,6 +7,7 @@ import { goTitle, startRun } from '../flow';
 import { contentOf, labeledHeight, labeledRound, slice, woodText } from '../ui/menu';
 import { cellCenters, opticalY, stackTops } from '../ui/place';
 import { loadGameData } from '../../data/load';
+import { victoryButtons } from '../ui/victoryLayout';
 import { nextMapId } from '../../save/migrate';
 import { starsForWin } from '../../sim/stars';
 import type { World } from '../../sim/world';
@@ -38,7 +39,6 @@ export class VictoryScene extends Phaser.Scene {
     const card = { w: 960, h: 250 };
     // Next is the big main button; Again and Home are small, so a quick tap lands on Next.
     const buttons = 260;
-    const small = 160;
     const [titleTop, cardTop, rowTop] = stackTops(
       board.y + inner.y,
       inner.h,
@@ -82,20 +82,17 @@ export class VictoryScene extends Phaser.Scene {
     // A map with another map after it offers Next too; the last map has only Again and Home.
     const next = world ? nextMapId(loadGameData(), world.map.id) : undefined;
     // Small buttons sit low in the row, level with the big one's bottom.
-    const smallTop = rowTop! + labeledHeight(buttons) - labeledHeight(small);
-    const edge = 300;
-    if (next) {
-      labeledRound(this, midX - edge, smallTop, small, 'home', 'Home', () => goTitle(this), false);
-      const go = labeledRound(this, midX, rowTop!, buttons, 'arrowRight', 'Next', () => this.goNext(next), false);
+    const specs = victoryButtons(next !== undefined);
+    for (const spec of specs) {
+      const top = spec.align === 'row' ? rowTop! : rowTop! + labeledHeight(buttons) - labeledHeight(spec.diameter);
+      const onPress = spec.id === 'home' ? () => goTitle(this) : spec.id === 'next' ? () => this.goNext(next!) : () => this.again();
+      const icon = spec.id === 'home' ? 'home' : spec.id === 'next' ? 'arrowRight' : 'play';
+      const label = spec.id === 'home' ? 'Home' : spec.id === 'next' ? 'Next' : 'Again';
+      const made = labeledRound(this, midX + spec.dx, top, spec.diameter, icon, label, onPress, false);
       // A gentle bounce says "this one".
-      this.tweens.add({ targets: go.root, scale: 1.08, delay: 1200, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-      labeledRound(this, midX + edge, smallTop, small, 'play', 'Again', () => this.again(), false);
-    } else {
-      // The last map has no Next: Home and Again sit as an even pair in the middle.
-      const big = 220;
-      const top = rowTop! + labeledHeight(buttons) - labeledHeight(big);
-      labeledRound(this, midX - 160, top, big, 'home', 'Home', () => goTitle(this), false);
-      labeledRound(this, midX + 160, top, big, 'play', 'Again', () => this.again(), false);
+      if (spec.id === 'next') {
+        this.tweens.add({ targets: made.root, scale: 1.08, delay: 1200, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      }
     }
   }
 

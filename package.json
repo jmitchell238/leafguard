@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
     "report:rounds": "node --experimental-strip-types tools/rounds-report.ts"
   },
@@ -19,6 +20,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
     "typescript": "7.0.2",
     "vite": "8.4.2",
     "vite-plugin-pwa": "^2.0.0",
