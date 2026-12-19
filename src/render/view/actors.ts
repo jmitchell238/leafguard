@@ -28,6 +28,10 @@ interface Rig {
   offY: number;
 }
 
+/** The tint of a gloop slowed by the Snail Shell. */
+const SNAIL_BLUE = 0x8fd8ff;
+const GOLD = 0xffd24a;
+
 /** Every road starts 80 units past a board edge (left, top, right or bottom). Gloops fade in over their first 60 units of road. */
 const GLOOP_FADE_WIDTH = 60;
 
@@ -80,6 +84,7 @@ export class ActorView {
     this.startPulses(world);
     this.syncFriends(world, rangeUid);
     this.fireFriends(world);
+    this.giftFriends(world);
     for (const rig of this.rigs.values()) rig.sprite.update(animMs);
     this.syncShots(world);
     this.pulses.step(world.time);
@@ -113,6 +118,9 @@ export class ActorView {
       // Gloops walk in from the woods past an edge of the board: they fade in over their first stretch of road.
       const fade = entryFade(pool.distance[index]!);
       sprite.setAlpha((sneaky ? 0.4 : 1) * fade);
+      // Snail Shell: slowed gloops wear a soft snail blue for as long as the shell lasts.
+      if (world.time < world.snailUntil) sprite.setTint(SNAIL_BLUE);
+      else sprite.clearTint();
       // Gentle squash and stretch, each gloop on its own beat. Off when effects are off.
       const wobbleOn = Number(this.scene.registry.get('effectsScale') ?? 100) > 0;
       const swing = wobbleOn ? Math.sin(world.time * 6 + uid * 1.7) * 0.05 : 0;
@@ -242,6 +250,34 @@ export class ActorView {
     }
   }
 
+  /**
+   * Golden Acorn used on a friend: it does its special pose (when it has one) while a golden ring and
+   * golden sparkles burst from it. The pose and ring are kept even with Sparkles off; only the confetti is dropped.
+   */
+  private giftFriends(world: World): void {
+    for (const event of world.events) {
+      if (event.type !== 'powerupUsed' || event.towerUid === undefined) continue;
+      const tower = world.towers.find((t) => t.uid === event.towerUid);
+      const rig = this.rigs.get(event.towerUid);
+      if (!tower) continue;
+      rig?.sprite.play('special', { fireSeconds: 0.9 });
+      const effects = Number(this.scene.registry.get('effectsScale') ?? 100);
+      if (effects <= 0) continue;
+      const ring = this.scene.add.circle(tower.x, tower.y, 40, GOLD, 0.35).setStrokeStyle(10, GOLD, 1).setDepth(7);
+      this.scene.tweens.add({ targets: ring, scale: 3.2, alpha: 0, duration: 700, ease: 'Cubic.easeOut', onComplete: () => ring.destroy() });
+      const bits = 14;
+      for (let n = 0; n < bits; n++) {
+        const image = this.sparePops.pop() ?? this.scene.add.image(0, 0, confettiFrame(n));
+        image.setActive(true).setVisible(true).setDepth(7).setTint(GOLD);
+        image.setPosition(tower.x, tower.y);
+        image.setDisplaySize(30, 30);
+        image.setAlpha(1);
+        const angle = (n / bits) * Math.PI * 2;
+        this.pops.push({ image, vx: Math.cos(angle) * 190, vy: Math.sin(angle) * 190 - 60, life: 0.45 });
+      }
+    }
+  }
+
   /** Pulse friends (the penguin) have no shot to draw, so each pulse gets a snowball burst. */
   private startPulses(world: World): void {
     const scale = Number(this.scene.registry.get('effectsScale') ?? 100);
@@ -299,7 +335,7 @@ export class ActorView {
       if (event.type !== 'enemyPopped') continue;
       for (let n = 0; n < bits; n++) {
         const image = this.sparePops.pop() ?? this.scene.add.image(0, 0, confettiFrame(n));
-        image.setActive(true).setVisible(true).setDepth(6);
+        image.setActive(true).setVisible(true).setDepth(6).clearTint();
         image.setPosition(event.x, event.y);
         image.setDisplaySize(28, 28);
         image.setAlpha(1);

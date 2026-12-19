@@ -31,6 +31,8 @@ import { bindView } from '../view/viewport';
 import type { ViewContext } from '../view/viewport';
 import { UpgradePanel } from '../ui/UpgradePanel';
 import { PowerupBar } from '../ui/PowerupBar';
+import { PowerupFx } from '../ui/PowerupFx';
+import { powerupRefusal } from '../../sim/systems/powerups';
 import { HelpHand, markTutorialDone } from '../ui/HelpHand';
 import { helpStartStep } from '../ui/helpSteps';
 import type { HelpStep } from '../ui/helpSteps';
@@ -125,9 +127,22 @@ export class HudScene extends Phaser.Scene {
   private markSize = CONFIRM_SIZE;
   private bossBar: BossBar | null = null;
   private powerBar: PowerupBar | null = null;
-  /** The power-up waiting for a friend to be tapped (the Golden Acorn), or null. */
-  private waitingFor: string | null = null;
-  private friendGlow!: Phaser.GameObjects.Graphics;
+  /** The power-up being previewed (waiting for the check mark), or null. */
+  private previewId: string | null = null;
+  /** Game speed to go back to when a power-up preview ends (the game holds still while choosing). */
+  private previewResume: 0 | 1 | 2 | 3 | null = null;
+  /** Pointer-down time of the tap that opened the preview, so that same tap does not also reach the board and cancel it. */
+  private previewDownAt = -1;
+  /** Golden Acorn: the friend chosen to receive it, or null. */
+  private acornFriend: number | null = null;
+  private fx: PowerupFx | null = null;
+  private useCheck!: Phaser.GameObjects.Container;
+  private useCancel!: Phaser.GameObjects.Container;
+  private seedIcon!: Phaser.GameObjects.Image;
+  private heartIcon!: Phaser.GameObjects.Image;
+  /** Centres of the counter pictures inside the left group, before its scale. */
+  private seedLocal = { x: 0, y: 0 };
+  private heartLocal = { x: 0, y: 0 };
 
   constructor() {
     super({ key: 'Hud', active: false });
@@ -197,7 +212,7 @@ export class HudScene extends Phaser.Scene {
     this.refreshBossBar(dt);
     this.updateHelp();
     this.powerBar?.sync(this.world, dt);
-    this.refreshFriendGlow();
+    this.refreshPowerPreview();
     this.applyButtonSize();
     this.world.events.length = 0;
   }
@@ -364,13 +379,17 @@ export class HudScene extends Phaser.Scene {
     const seedIcon = this.add.image(iconX(PLANK_X[0]), cy, SEED_KEY).setDisplaySize(COUNTER_ICON, COUNTER_ICON);
     this.seedsText = this.add.text(textX(PLANK_X[0]), textY, '', woodText(COUNTER_TEXT)).setOrigin(0, 0.5);
     this.leftRoot.add([seedIcon, this.seedsText]);
+    this.seedIcon = seedIcon;
+    this.seedLocal = { x: iconX(PLANK_X[0]), y: cy };
+    this.heartLocal = { x: iconX(PLANK_X[1]), y: cy };
 
     // The hearts group shakes as one when a heart is lost; it is placed from its own left edge.
     this.heartsRoot = this.add.container(HEARTS_BOX.x, 0);
     this.leftRoot.add(this.heartsRoot);
     const left = PLANK_X[1];
     const dx = HEARTS_BOX.x;
-    this.heartsRoot.add(this.add.image(iconX(left) - dx, cy, glyphKey('heart')).setDisplaySize(COUNTER_ICON, COUNTER_ICON));
+    this.heartIcon = this.add.image(iconX(left) - dx, cy, glyphKey('heart')).setDisplaySize(COUNTER_ICON, COUNTER_ICON);
+    this.heartsRoot.add(this.heartIcon);
     this.heartsText = this.add.text(textX(left) - dx, textY, '', woodText(COUNTER_TEXT)).setOrigin(0, 0.5);
     this.heartsRoot.add(this.heartsText);
 
@@ -575,8 +594,9 @@ export class HudScene extends Phaser.Scene {
     if (this.overMark(pointer.worldX, pointer.worldY)) return;
     if (this.help?.overSkip(pointer.worldX, pointer.worldY)) return;
     if (this.powerBar?.covers(pointer.worldX, pointer.worldY)) return;
-    if (this.waitingFor) {
-      this.giveToFriend(pointer.worldX, pointer.worldY);
+    if (this.previewId) {
+      if (pointer.downTime === this.previewDownAt) return;
+      this.tapDuringPreview(pointer.worldX, pointer.worldY);
       return;
     }
     if (this.pickedId) {
@@ -865,98 +885,173 @@ export class HudScene extends Phaser.Scene {
   }
 
   private drawPowerups(): void {
-    this.friendGlow = this.add.graphics().setDepth(16);
+    const s = this.lay.left.s;
+    const at = (local: { x: number; y: number }): { x: number; y: number } => ({ x: this.lay.left.x + local.x * s, y: this.lay.left.y + local.y * s });
     this.powerBar = new PowerupBar(
       this,
       this.lay,
       powerupsData.items,
       () => this.onBackpack(),
       (id) => this.usePowerup(id),
+      powerupsData.fx.previewPulseHz,
+      () => this.cancelPowerup(),
     );
-    this.powerBar.setActive(this.waitingFor);
+    const first = this.lay.powerups[0]!;
+    this.fx = new PowerupFx(this, powerupsData, {
+      seed: at(this.seedLocal),
+      heart: at({ x: this.heartLocal.x, y: this.heartLocal.y }),
+      chip: { x: first.x + first.w / 2, y: first.y + first.h / 2 },
+      snail: { x: this.lay.stripLeft - 90, y: this.ctx.view.top + 170 },
+      scale: s,
+      bounceSeeds: () => this.bump([this.seedIcon, this.seedsText]),
+      bounceHearts: () => this.bump([this.heartIcon, this.heartsText]),
+    });
+    this.useCheck = this.powerMark(true);
+    this.useCancel = this.powerMark(false);
+    this.useCheck.setVisible(false);
+    this.useCancel.setVisible(false);
+    this.powerBar.setPreview(this.previewId);
   }
 
-  /** Tap the backpack: open or close the row. While a power-up waits for a friend, tapping it again cancels. */
+  /** The check and X for a power-up: the same buttons, same size, as the ones for placing a friend. */
+  private powerMark(check: boolean): Phaser.GameObjects.Container {
+    const button = roundButton(this, this.markSize / 2, this.markSize / 2, this.markSize, check ? 'check' : 'cross', () => {
+      if (check) this.confirmPowerup();
+      else this.cancelPowerup();
+    });
+    const root = button.root.setDepth(22);
+    root.setSize(this.markSize, this.markSize);
+    return root;
+  }
+
+  /** A quick grow-and-settle on a counter, so the eye goes to it. */
+  private bump(targets: (Phaser.GameObjects.Image | Phaser.GameObjects.Text)[]): void {
+    for (const target of targets) {
+      const sx = target.scaleX;
+      const sy = target.scaleY;
+      this.tweens.add({ targets: target, scaleX: sx * 1.45, scaleY: sy * 1.45, duration: 150, yoyo: true, repeat: 1, onComplete: () => target.setScale(sx, sy) });
+    }
+  }
+
+  /** Tap the backpack: open or close the row. While a power-up is previewed, tapping it cancels. */
   private onBackpack(): void {
     if (this.blocked()) return;
     const bar = this.powerBar;
     if (!bar) return;
-    if (this.waitingFor) {
+    if (this.previewId) {
       this.cancelPowerup();
-      bar.setOpen(false);
       return;
     }
     if (!bar.isOpen()) this.clearPick();
     bar.setOpen(!bar.isOpen());
   }
 
-  /** Stop waiting for a friend to be tapped. */
+  /** Stop previewing: the pictures go back to normal and nothing is used. */
   private cancelPowerup(): void {
-    this.waitingFor = null;
-    this.powerBar?.setActive(null);
+    this.previewId = null;
+    this.acornFriend = null;
+    this.powerBar?.setPreview(null);
+    if (this.previewResume !== null) {
+      if (this.world.phase === 'running') this.world.dispatch({ type: 'setSpeed', speed: this.previewResume });
+      this.previewResume = null;
+    }
   }
 
-  /** Tap a power-up picture. Speak its name inside the tap; most work at once, the Golden Acorn then asks for a friend. */
+  /**
+   * Tap a power-up picture. One that cannot be used now shakes and greys (nothing is spent, no preview).
+   * Otherwise it is only previewed: its name is spoken, the picture grows, and the board shows what it will touch.
+   * The check mark uses it; the X, the picture again, or an empty tap cancels.
+   */
   private usePowerup(id: string): void {
     if (this.blocked()) return;
     const item = powerupsData.items.find((entry) => entry.id === id);
     if (!item) return;
-    const refuse = (): void => {
+    if (powerupRefusal(this.world, id)) {
       speak(powerupsData.notNowSay);
       this.powerBar?.shake(id);
-    };
-    if ((this.world.backpack[id] ?? 0) <= 0) {
-      refuse();
+      const icon = this.powerBar?.iconOf(id);
+      if (icon && this.fx) this.fx.refuseGrey(icon);
       return;
     }
-    if (item.effect === 'maxFriend') {
-      if (this.world.towers.length === 0) {
-        refuse();
-        return;
-      }
-      this.clearPick();
-      this.registry.set('rangeUid', 0);
-      this.waitingFor = id;
-      this.powerBar?.setActive(id);
-      this.powerBar?.setOpen(false);
-      speak(item.say);
-      return;
-    }
-    const result = this.world.dispatch({ type: 'usePowerup', powerupId: id });
-    if (!result.ok) {
-      refuse();
-      return;
+    this.clearPick();
+    this.registry.set('rangeUid', 0);
+    this.previewId = id;
+    this.previewDownAt = this.input.activePointer.downTime;
+    this.acornFriend = null;
+    this.powerBar?.setPreview(id);
+    // Hold the game still while he decides, so nothing moves out of the preview.
+    if (this.previewResume === null && this.world.phase === 'running' && this.world.speed > 0) {
+      this.previewResume = this.world.speed;
+      this.world.dispatch({ type: 'setSpeed', speed: 0 });
     }
     speak(item.say);
-    this.powerBar?.setOpen(false);
   }
 
-  /** The Golden Acorn is waiting: a tap on a friend gives it. A tap on empty grass does nothing. */
-  private giveToFriend(x: number, y: number): void {
-    const id = this.waitingFor;
+  /** While previewing: the Golden Acorn takes a tap on a friend; any other tap on the board cancels. */
+  private tapDuringPreview(x: number, y: number): void {
+    const id = this.previewId;
+    const item = powerupsData.items.find((entry) => entry.id === id);
+    if (!id || !item) return;
+    if (item.effect !== 'maxFriend') {
+      this.cancelPowerup();
+      return;
+    }
     const tower = this.towerAt(x, y);
-    if (!id || !tower) return;
-    const result = this.world.dispatch({ type: 'usePowerup', powerupId: id, towerUid: tower.uid });
+    if (!tower) {
+      this.cancelPowerup();
+      return;
+    }
+    const can = this.world.towers.find((entry) => entry.uid === tower.uid)?.tiers.some((tier) => tier < 3);
+    if (!can) {
+      speak(powerupsData.notNowSay);
+      return;
+    }
+    this.acornFriend = tower.uid;
+  }
+
+  /** The check mark: spend it, then show the big effect. */
+  private confirmPowerup(): void {
+    const id = this.previewId;
+    const item = powerupsData.items.find((entry) => entry.id === id);
+    if (!id || !item) return;
+    if (item.effect === 'maxFriend' && this.acornFriend === null) return;
+    const friend = this.acornFriend ?? undefined;
+    const result = this.world.dispatch({ type: 'usePowerup', powerupId: id, towerUid: friend });
+    this.cancelPowerup();
     if (!result.ok) {
       speak(powerupsData.notNowSay);
       return;
     }
-    this.cancelPowerup();
-    this.registry.set('rangeUid', tower.uid);
+    this.fx?.playUse(id, this.ctx.view, this.world);
+    if (friend !== undefined) this.registry.set('rangeUid', friend);
   }
 
-  /** While the Golden Acorn waits, every friend wears a soft pulsing gold ring (about 1.5 pulses a second). */
-  private refreshFriendGlow(): void {
-    const pen = this.friendGlow;
-    pen.clear();
-    if (!this.waitingFor) return;
-    const pulse = 0.55 + 0.35 * Math.sin((this.time.now / 1000) * Math.PI * 3);
-    for (const tower of this.world.towers) {
-      const reach = (this.world.towersById.get(tower.towerId)?.footprint ?? 28) + 22;
-      pen.lineStyle(10, 0xffd24a, pulse);
-      pen.strokeCircle(tower.x, tower.y, reach);
-      pen.fillStyle(0xffd24a, pulse * 0.25);
-      pen.fillCircle(tower.x, tower.y, reach);
+  /** Every frame: draw what the previewed item will touch, the snail countdown, and the check and X. */
+  private refreshPowerPreview(): void {
+    const id = this.previewId;
+    // Something changed (the last gloop popped, hearts filled): the preview has nothing left to do.
+    if (id && powerupRefusal(this.world, id)) this.cancelPowerup();
+    if (this.acornFriend !== null && !this.world.towers.some((entry) => entry.uid === this.acornFriend)) this.acornFriend = null;
+    this.fx?.drawPreview(this.world, this.previewId, this.acornFriend);
+    this.fx?.drawSnail(this.world);
+    const showing = this.previewId !== null;
+    const acorn = powerupsData.items.find((entry) => entry.id === this.previewId)?.effect === 'maxFriend';
+    const m = this.markSize;
+    const slots = this.lay.powerups;
+    const y = slots[0]!.y + (slots[0]!.h - m) / 2;
+    const friend = this.acornFriend === null ? undefined : this.world.towers.find((entry) => entry.uid === this.acornFriend);
+    this.useCheck.setVisible(showing && (!acorn || friend !== undefined));
+    this.useCancel.setVisible(showing);
+    if (friend) {
+      // Like placing a friend: the check and X sit beside the chosen friend.
+      const left = friend.x + 80 > 1240;
+      const x = left ? friend.x - 80 - m * 2 : friend.x + 80;
+      const cy = Phaser.Math.Clamp(friend.y - m / 2, 110, 1190 - m);
+      this.useCheck.setPosition(x, cy);
+      this.useCancel.setPosition(x + m + 8, cy);
+    } else {
+      this.useCheck.setPosition(slots[1]!.x, y);
+      this.useCancel.setPosition(acorn ? slots[1]!.x : slots[2]!.x, y);
     }
   }
 
@@ -1034,7 +1129,12 @@ export class HudScene extends Phaser.Scene {
   }
 
   private overMark(x: number, y: number): boolean {
-    return this.inside(this.checkRoot, x, y) || this.inside(this.cancelRoot, x, y);
+    return (
+      this.inside(this.checkRoot, x, y) ||
+      this.inside(this.cancelRoot, x, y) ||
+      (this.useCheck.visible && this.inside(this.useCheck, x, y)) ||
+      (this.useCancel.visible && this.inside(this.useCancel, x, y))
+    );
   }
 
   private inside(root: Phaser.GameObjects.Container, x: number, y: number): boolean {

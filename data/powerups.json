@@ -2,6 +2,15 @@
   "cap": 5,
   "startCount": 1,
   "notNowSay": "Not now",
+  "fx": {
+    "seedIcons": 15,
+    "heartIcons": 5,
+    "flyMs": 900,
+    "stormMs": 1400,
+    "stormLeaves": 28,
+    "previewPulseHz": 1.5,
+    "refuseGreyMs": 450
+  },
   "items": [
     { "id": "snail_shell", "name": "Snail Shell", "say": "Snail Shell", "effect": "slow", "factor": 0.5, "seconds": 10 },
     { "id": "golden_acorn", "name": "Golden Acorn", "say": "Golden Acorn. Tap a friend!", "effect": "maxFriend" },

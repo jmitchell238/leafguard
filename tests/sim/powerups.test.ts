@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { loadGameData } from '../../src/data/load';
 import { STEP } from '../../src/sim/loop';
+import { powerupRefusal, previewTargets } from '../../src/sim/systems/powerups';
 import { spawnOne } from '../../src/sim/systems/spawn';
 import { World } from '../../src/sim/world';
 
@@ -168,4 +169,66 @@ test('the backpack is clamped to the cap and missing ids start at startCount', (
 test('using power-ups does not change the stars rule', async () => {
   const { starsForWin } = await import('../../src/sim/stars');
   expect(starsForWin(150, 150)).toBe(3);
+});
+
+test('previewTargets: Leaf Storm lists every gloop it will pop and skips bosses', () => {
+  const world = running();
+  const a = spawnOne(world, 'lemon', {}, 100, -1, 0);
+  const b = spawnOne(world, 'jelly_blimp', {}, 200, -1, 0);
+  const boss = spawnOne(world, 'big_berry', {}, 300, -1, 0);
+  const targets = previewTargets(world, 'leaf_storm');
+  expect(targets.sort()).toEqual([world.enemies.uid[a]!, world.enemies.uid[b]!].sort());
+  expect(targets).not.toContain(world.enemies.uid[boss]!);
+  // The preview matches what the storm really pops.
+  world.events.length = 0;
+  world.dispatch({ type: 'usePowerup', powerupId: 'leaf_storm' });
+  const popped = world.events.flatMap((event) => (event.type === 'enemyPopped' ? [event.uid] : []));
+  expect(popped.sort()).toEqual(targets);
+});
+
+test('previewTargets: Snail Shell lists every gloop, bosses too', () => {
+  const world = running();
+  const a = spawnOne(world, 'lemon', {}, 100, -1, 0);
+  const boss = spawnOne(world, 'big_berry', {}, 300, -1, 0);
+  expect(previewTargets(world, slow.id).sort()).toEqual([world.enemies.uid[a]!, world.enemies.uid[boss]!].sort());
+});
+
+test('previewTargets: Golden Acorn lists friends with upgrades left; counters have no targets', () => {
+  const world = new World(data, 'meadow', 'normal');
+  const one = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 500, y: 360 });
+  const two = world.dispatch({ type: 'placeTower', towerId: 'acorn_squirrel', x: 700, y: 360 });
+  if (!one.ok || !two.ok || one.towerUid === undefined || two.towerUid === undefined) throw new Error('could not place');
+  expect(previewTargets(world, 'golden_acorn').sort()).toEqual([one.towerUid, two.towerUid].sort());
+  world.dispatch({ type: 'usePowerup', powerupId: 'golden_acorn', towerUid: one.towerUid });
+  expect(previewTargets(world, 'golden_acorn')).toEqual([two.towerUid]);
+  expect(previewTargets(world, seedRain.id)).toEqual([]);
+  expect(previewTargets(world, heartBerry.id)).toEqual([]);
+  expect(previewTargets(world, 'nope')).toEqual([]);
+});
+
+test('powerupRefusal explains every refused case and agrees with usePowerup', () => {
+  const idle = new World(data, 'meadow', 'easy');
+  expect(powerupRefusal(idle, slow.id)).toBe('not_running');
+  expect(powerupRefusal(idle, 'leaf_storm')).toBe('not_running');
+  expect(powerupRefusal(idle, 'golden_acorn')).toBe('not_needed'); // no friends
+  expect(powerupRefusal(idle, heartBerry.id)).toBe('not_needed'); // hearts full
+  expect(powerupRefusal(idle, seedRain.id)).toBeNull();
+  expect(powerupRefusal(idle, 'nope')).toBe('unknown_powerup');
+
+  const world = running();
+  expect(powerupRefusal(world, slow.id)).toBe('not_needed'); // no gloops
+  expect(powerupRefusal(world, 'leaf_storm')).toBe('not_needed');
+  expect(world.dispatch({ type: 'usePowerup', powerupId: slow.id })).toEqual({ ok: false, reason: 'not_needed' });
+  expect(world.backpack[slow.id]).toBe(data.powerups.startCount);
+  spawnOne(world, 'big_berry', {}, 0, -1, 0);
+  expect(powerupRefusal(world, slow.id)).toBeNull();
+  expect(powerupRefusal(world, 'leaf_storm')).toBe('not_needed'); // only a boss
+
+  const hurt = new World(data, 'meadow', 'easy', { hearts: 5 });
+  expect(powerupRefusal(hurt, heartBerry.id)).toBeNull();
+
+  const empty = new World(data, 'meadow', 'easy', { backpack: { seed_rain: 0 } });
+  expect(powerupRefusal(empty, seedRain.id)).toBe('none_left');
+  empty.phase = 'defeat';
+  expect(powerupRefusal(empty, seedRain.id)).toBe('game_over');
 });

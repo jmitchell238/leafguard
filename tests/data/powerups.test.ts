@@ -9,6 +9,12 @@ test('the real power-ups file loads: five items, cap 5, start 1', () => {
   for (const item of powerupsData.items) expect(item.say.length).toBeGreaterThan(0);
 });
 
+test('the effect tuning numbers live in the data file', () => {
+  expect(powerupsData.fx.seedIcons).toBeGreaterThanOrEqual(10);
+  expect(powerupsData.fx.heartIcons).toBe(5);
+  expect(powerupsData.fx.flyMs).toBeGreaterThan(0);
+});
+
 test('bad power-up data is refused with the file named', () => {
   const copy = (): typeof powerupsJson => JSON.parse(JSON.stringify(powerupsJson)) as typeof powerupsJson;
   expect(() => validatePowerups({ ...copy(), cap: 0 })).toThrow('data/powerups.json');
@@ -20,6 +26,9 @@ test('bad power-up data is refused with the file named', () => {
   const fast = copy();
   (fast.items[0] as { factor: number }).factor = 1.5;
   expect(() => validatePowerups(fast)).toThrow('data/powerups.json');
+  const noFx = copy() as unknown as { fx?: unknown };
+  delete noFx.fx;
+  expect(() => validatePowerups(noFx)).toThrow('data/powerups.json');
   const odd = copy();
   (odd.items[0] as { effect: string }).effect = 'explode';
   expect(() => validatePowerups(odd)).toThrow('data/powerups.json');

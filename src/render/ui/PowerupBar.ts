@@ -29,6 +29,11 @@ export class PowerupBar {
   private readonly backpackGlow: Phaser.GameObjects.NineSlice;
   private readonly snail: Phaser.GameObjects.Image;
   private open = false;
+  /** The big picture of the chosen power-up, shown where the row opens while it is previewed. */
+  private readonly chip: Phaser.GameObjects.Container;
+  private readonly chipIcon: Phaser.GameObjects.Image;
+  private previewing = false;
+  private readonly pulseHz: number;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -36,7 +41,10 @@ export class PowerupBar {
     items: readonly PowerupDef[],
     onBackpack: () => void,
     onUse: (id: string) => void,
+    pulseHz = 1.5,
+    onChip: () => void = () => undefined,
   ) {
+    this.pulseHz = pulseHz;
     this.root = scene.add.container(0, 0).setDepth(13);
 
     const b = lay.backpack;
@@ -68,6 +76,20 @@ export class PowerupBar {
       this.root.add(root);
       this.buttons.push({ id: item.id, root, icon, glow, badge, count, shown: -1, shake: 0 });
     });
+
+    const first = lay.powerups[0]!;
+    const chipGlow = slice(scene, 'frame', -14, -14, POWERUP_SIZE + 28, POWERUP_SIZE + 28).setTint(0xffd24a);
+    const chipPlate = slice(scene, 'frame', 0, 0, POWERUP_SIZE, POWERUP_SIZE);
+    this.chipIcon = scene.add.image(POWERUP_SIZE / 2, POWERUP_SIZE / 2, powerupKey('seed_rain')).setDisplaySize(96, 96);
+    this.chip = scene.add.container(first.x + first.w / 2, first.y + first.h / 2, [chipGlow, chipPlate, this.chipIcon]).setVisible(false);
+    const chipHit = scene.add.rectangle(0, 0, POWERUP_SIZE, POWERUP_SIZE, 0xffffff, 0.001);
+    chipHit.setInteractive({ useHandCursor: false });
+    chipHit.on('pointerdown', () => onChip());
+    this.chip.add(chipHit);
+    chipGlow.setPosition(-POWERUP_SIZE / 2 - 14, -POWERUP_SIZE / 2 - 14);
+    chipPlate.setPosition(-POWERUP_SIZE / 2, -POWERUP_SIZE / 2);
+    this.chipIcon.setPosition(0, 0);
+    this.root.add(this.chip);
   }
 
   isOpen(): boolean {
@@ -83,6 +105,22 @@ export class PowerupBar {
   setActive(id: string | null): void {
     for (const button of this.buttons) button.glow.setVisible(button.id === id);
     this.backpackGlow.setVisible(id !== null);
+  }
+
+  /** Show the chosen power-up as one big pulsing picture (and close the row), or hide it with null. */
+  setPreview(id: string | null): void {
+    this.previewing = id !== null;
+    this.chip.setVisible(id !== null);
+    if (id !== null) {
+      this.chipIcon.setTexture(powerupKey(id));
+      this.setOpen(false);
+    }
+    this.setActive(id);
+  }
+
+  /** The picture of one power-up in the row, so the scene can grey it. */
+  iconOf(id: string): Phaser.GameObjects.Image | undefined {
+    return this.buttons.find((entry) => entry.id === id)?.icon;
   }
 
   shake(id: string): void {
@@ -107,12 +145,21 @@ export class PowerupBar {
       } else button.root.x = base;
     }
     this.snail.setVisible(world.time < world.snailUntil);
+    if (this.previewing) {
+      const beat = 0.5 + 0.5 * Math.sin((this.chip.scene.time.now / 1000) * Math.PI * 2 * this.pulseHz);
+      this.chip.setScale(this.lay.powerups[0]!.s * (1.08 + 0.14 * beat));
+    }
   }
 
   /** True when a world point is over the backpack or (while open) the row. Board taps there must be ignored. */
   covers(x: number, y: number): boolean {
     const b = this.lay.backpack;
     if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return true;
+    if (this.previewing) {
+      const a = this.lay.powerups[0]!;
+      const c = this.lay.powerups[2]!;
+      return x >= a.x - 10 && x <= c.x + c.w && y >= a.y - 10 && y <= a.y + a.h;
+    }
     if (!this.open) return false;
     const first = this.lay.powerups[0]!;
     const last = this.lay.powerups[this.lay.powerups.length - 1]!;

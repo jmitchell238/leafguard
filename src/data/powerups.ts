@@ -17,6 +17,16 @@ const powerupsSchema = z.object({
   startCount: z.number().int().min(0),
   /** Spoken when a power-up cannot be used right now. */
   notNowSay: z.string(),
+  /** Looks only (render): how many pictures fly and how long the big effects last. */
+  fx: z.object({
+    seedIcons: z.number().int().min(1),
+    heartIcons: z.number().int().min(1),
+    flyMs: z.number().positive(),
+    stormMs: z.number().positive(),
+    stormLeaves: z.number().int().min(1),
+    previewPulseHz: z.number().positive(),
+    refuseGreyMs: z.number().positive(),
+  }),
   items: z.array(itemSchema).min(1),
 });
 
