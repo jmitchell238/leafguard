@@ -128,6 +128,8 @@ export class HudScene extends Phaser.Scene {
   private strip!: Phaser.GameObjects.Container;
   private markSize = CONFIRM_SIZE;
   private bossBar: BossBar | null = null;
+  /** The big boss picture that zooms in when a boss walks in, while it is on screen. */
+  private bossAnnounce: Phaser.GameObjects.Container | null = null;
   private powerBar: PowerupBar | null = null;
   /** The power-up being previewed (waiting for the check mark), or null. */
   private previewId: string | null = null;
@@ -174,6 +176,8 @@ export class HudScene extends Phaser.Scene {
     this.lay = hudLayout(ctx.view, ctx.uiScale);
     this.cards = [];
     this.bossBar = null;
+    this.bossAnnounce?.destroy();
+    this.bossAnnounce = null;
     this.markSize = CONFIRM_SIZE * ctx.uiScale;
     this.playLook = '';
     this.leftRoot = this.add.container(this.lay.left.x, this.lay.left.y).setScale(this.lay.left.s).setDepth(12);
@@ -345,6 +349,58 @@ export class HudScene extends Phaser.Scene {
     bar.fill.setSize(width, bar.fill.height);
     bar.shine.setSize(width, bar.shine.height);
     bar.notch.setVisible(phases).setX(bar.fill.x + (bar.trackW * base) / total);
+  }
+
+  /**
+   * A big boss picture zooms into the middle of the board with a drum roll, holds a moment, then shrinks and flies to the boss bar.
+   * With effects turned off the picture still shows (it only stops the extra sparkles).
+   */
+  private announceBoss(enemyId: string): void {
+    const bar = this.bossBar;
+    if (!bar) return;
+    this.bossAnnounce?.destroy();
+    const area = this.world.map.playArea;
+    const cx = area.x + area.width / 2;
+    const cy = area.y + area.height / 2;
+    const image = this.add.image(0, 0, bossPicture(this.textures, enemyId));
+    const frame = image.frame;
+    const big = Math.min(area.width, area.height) * 0.62;
+    const fit = big / Math.max(frame.width, frame.height);
+    const root = this.add.container(cx, cy, [image]).setDepth(30).setScale(0.05).setAlpha(0);
+    this.bossAnnounce = root;
+    const effects = Number(this.registry.get('effectsScale') ?? 100);
+    if (effects > 0) {
+      const halo = this.add.circle(0, 0, big * 0.62, 0xfff3b0, 0.35);
+      root.addAt(halo, 0);
+      this.tweens.add({ targets: halo, scale: 1.25, alpha: 0.1, duration: 500, yoyo: true, repeat: 1 });
+    }
+    const finish = (): void => {
+      if (this.bossAnnounce === root) this.bossAnnounce = null;
+      root.destroy();
+    };
+    this.tweens.add({
+      targets: root,
+      scale: fit,
+      alpha: 1,
+      duration: 880,
+      ease: 'Cubic.easeIn',
+      onComplete: () => {
+        if (!root.scene) return;
+        if (effects > 0) this.cameras.main.shake(260, 0.006);
+        // Hold (with a little thump), then fly to the boss bar and shrink.
+        this.tweens.add({ targets: root, scale: fit * 1.08, duration: 150, yoyo: true });
+        this.tweens.add({
+          targets: root,
+          delay: 1200,
+          duration: 550,
+          ease: 'Cubic.easeInOut',
+          x: bar.root.x + (BOSS_BAR.portrait / 2 - 4) * bar.scale,
+          y: bar.root.y + (BOSS_BAR.h / 2) * bar.scale,
+          scale: (BOSS_BAR.portrait * 1.05 * bar.scale) / Math.max(frame.width, frame.height),
+          onComplete: finish,
+        });
+      },
+    });
   }
 
   private introduceBoss(bar: BossBar, enemyId: string, color: string): void {
@@ -1085,7 +1141,10 @@ export class HudScene extends Phaser.Scene {
         });
       }
       else if (event.type === 'roundStarted') audioBus.play('roundStart');
-      else if (event.type === 'bossSpawned') audioBus.play('boss');
+      else if (event.type === 'bossSpawned') {
+        audioBus.play('drum');
+        this.announceBoss(event.enemyId);
+      }
       else if (event.type === 'victory') {
         audioBus.play('win');
         audioBus.setTrack('menu', 3);

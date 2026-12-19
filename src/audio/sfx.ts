@@ -1,6 +1,6 @@
 /** Soft synthesized sound effects. Each one is a few short oscillators that stop by themselves. */
 
-export type Cue = 'pop' | 'place' | 'upgrade' | 'leak' | 'win' | 'lose' | 'tap' | 'boss' | 'roundStart' | 'powerup' | 'chatter' | 'peel';
+export type Cue = 'pop' | 'place' | 'upgrade' | 'leak' | 'win' | 'lose' | 'tap' | 'boss' | 'roundStart' | 'powerup' | 'chatter' | 'peel' | 'drum';
 
 interface Voice {
   type: OscillatorType;
@@ -62,6 +62,15 @@ export function cueVoices(cue: Cue, variant = 0): Voice[] {
       return [
         { type: 'triangle', from: 300, to: 1100, at: 0, dur: 0.12, peak: 0.3, attack: 0.005 },
         { type: 'sine', from: 700, to: 300, at: 0.13, dur: 0.09, peak: 0.6, attack: 0.005 },
+      ];
+    case 'drum':
+      // A drum roll that speeds up and swells, then one big boom as the boss picture lands.
+      return [
+        ...[0, 0.14, 0.28, 0.4, 0.5, 0.58, 0.65, 0.71, 0.77, 0.82].map((at, n) => ({
+          type: 'sine' as const, from: 150, to: 80, at, dur: 0.12, peak: 0.45 + n * 0.04, attack: 0.005,
+        })),
+        { type: 'sine', from: 95, to: 38, at: 0.88, dur: 1, peak: 1, attack: 0.01 },
+        { type: 'triangle', from: 150, to: 60, at: 0.88, dur: 0.6, peak: 0.4, attack: 0.01 },
       ];
     case 'win':
       return [523, 659, 784, 1047, 784, 1047].map((freq, n) => ({

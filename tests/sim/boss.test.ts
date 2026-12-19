@@ -206,9 +206,10 @@ test('the four earlier bosses still behave as they did', () => {
   expect(BOSSES.map((id) => data.enemiesById.get(id)!.boss!.move)).toEqual(['shed', 'hide', 'hop', 'phases']);
 });
 
-test('the boss walks in after the last gloop of the round, and the round waits for it', () => {
+test('the boss walks in together with the last group (halfway through its spawn span plus the delay), and the round waits for it', () => {
   const world = worldWith('big_berry', [{ enemy: 'berry', count: 3, start: 0, end: 2 }]);
-  const arrival = 2 + data.enemiesById.get('big_berry')!.boss!.arrivalDelay;
+  const def = data.enemiesById.get('big_berry')!.boss!;
+  const arrival = 2 * def.joinsLastGroupAt + def.arrivalDelay;
   run(world, arrival - 0.2);
   expect(world.events.some((event) => event.type === 'bossSpawned')).toBe(false);
   run(world, 0.4);

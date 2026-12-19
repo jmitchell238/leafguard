@@ -196,6 +196,7 @@
       "move": "shed",
       "leakHearts": 40,
       "arrivalDelay": 2,
+      "joinsLastGroupAt": 0.5,
       "interval": 4,
       "gloop": "berry",
       "minCount": 2,
@@ -220,6 +221,7 @@
       "move": "hide",
       "leakHearts": 60,
       "arrivalDelay": 2,
+      "joinsLastGroupAt": 0.5,
       "interval": 6,
       "hideSeconds": 2,
       "hiddenSpeedMult": 0.5
@@ -243,6 +245,7 @@
       "move": "hop",
       "leakHearts": 80,
       "arrivalDelay": 2,
+      "joinsLastGroupAt": 0.5,
       "interval": 5,
       "hopDistance": 240
     }
@@ -267,6 +270,7 @@
       "move": "phases",
       "leakHearts": 100,
       "arrivalDelay": 2,
+      "joinsLastGroupAt": 0.5,
       "summon": "jelly_blimp"
     }
   },
@@ -288,6 +292,7 @@
       "move": "shell",
       "leakHearts": 110,
       "arrivalDelay": 2,
+      "joinsLastGroupAt": 0.5,
       "interval": 7,
       "shellSeconds": 3
     }
@@ -310,6 +315,7 @@
       "move": "shed",
       "leakHearts": 115,
       "arrivalDelay": 2,
+      "joinsLastGroupAt": 0.5,
       "interval": 4,
       "gloop": "lime",
       "minCount": 3,
@@ -334,6 +340,7 @@
       "move": "heal",
       "leakHearts": 120,
       "arrivalDelay": 2,
+      "joinsLastGroupAt": 0.5,
       "interval": 4,
       "healFraction": 0.04
     }
@@ -356,6 +363,7 @@
       "move": "dash",
       "leakHearts": 125,
       "arrivalDelay": 2,
+      "joinsLastGroupAt": 0.5,
       "interval": 6,
       "dashSeconds": 2,
       "dashSpeedMult": 3
@@ -381,6 +389,7 @@
       "move": "phases",
       "leakHearts": 130,
       "arrivalDelay": 2,
+      "joinsLastGroupAt": 0.5,
       "summon": "jelly_blimp",
       "summonCount": 2
     }

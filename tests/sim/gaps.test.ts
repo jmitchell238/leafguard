@@ -99,16 +99,22 @@ test('spawnOne refuses an unknown gloop and a full pool, and clamps a negative d
   expect(shots.alloc()).toBe(-1);
 });
 
-test('bossSchedule: a single boss waits for its arrival delay after the last gloop; a list is sorted by time', () => {
+test('bossSchedule: a single boss joins the last-starting group part-way through, plus its delay; a list is sorted by time', () => {
   const world = new World(data, 'meadow', 'easy');
   const one = bossSchedule({ round: 1, groups: [{ enemy: 'berry', count: 1, start: 0, end: 12 }], boss: 'big_berry' }, world);
-  const delay = world.enemiesById.get('big_berry')!.boss!.arrivalDelay;
-  expect(one).toEqual([{ id: 'big_berry', at: 12 + delay }]);
+  const def = world.enemiesById.get('big_berry')!.boss!;
+  expect(one).toEqual([{ id: 'big_berry', at: 12 * def.joinsLastGroupAt + def.arrivalDelay }]);
+  // The anchor is the group that starts latest, not the one that ends latest.
+  const late = bossSchedule(
+    { round: 1, groups: [{ enemy: 'berry', count: 1, start: 0, end: 30 }, { enemy: 'berry', count: 5, start: 10, end: 20 }], boss: 'big_berry' },
+    world,
+  );
+  expect(late).toEqual([{ id: 'big_berry', at: 10 + 10 * def.joinsLastGroupAt + def.arrivalDelay }]);
   const two = bossSchedule(
     { round: 1, groups: [{ enemy: 'berry', count: 1, start: 0, end: 5 }], bosses: [{ id: 'b', delay: 9 }, { id: 'a', delay: 2 }] } as never,
     world,
   );
-  expect(two).toEqual([{ id: 'a', at: 7 }, { id: 'b', at: 14 }]);
+  expect(two).toEqual([{ id: 'a', at: 2 }, { id: 'b', at: 9 }]);
   expect(bossSchedule({ round: 1, groups: [] }, world)).toEqual([]);
   expect(bossSchedule({ round: 1, groups: [], boss: 'not_a_boss' }, world)).toEqual([{ id: 'not_a_boss', at: 0 }]);
 });

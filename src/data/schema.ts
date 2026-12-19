@@ -69,7 +69,8 @@ export interface TowerDef {
 /** A map's boss. Every boss has a fixed leak cost and arrives after its round's normal wave has finished spawning. */
 interface BossBase {
   leakHearts: number; // hearts lost if this boss reaches the treehouse (fixed, whatever is left of it)
-  arrivalDelay: number; // seconds after the last gloop of the round spawns
+  arrivalDelay: number; // seconds after the boss's anchor moment (see joinsLastGroupAt)
+  joinsLastGroupAt: number; // 0..1: how far through the round's last-starting group's spawn window the boss's anchor moment falls (0 = its start, 0.5 = halfway), so the path is never empty before the boss
 }
 export type BossDef =
   | (BossBase & { move: 'shed'; interval: number; gloop: string; minCount: number; maxCount: number })
@@ -109,7 +110,7 @@ export interface SpawnGroup {
 /** One boss of a round that brings back several (the boss rush). */
 export interface BossEntry {
   id: string; // EnemyDef id of a boss
-  delay: number; // seconds after the round's last gloop spawns (replaces that boss's own arrivalDelay)
+  delay: number; // seconds after the boss anchor moment (replaces that boss's own arrivalDelay)
 }
 export interface RoundDef {
   round: number; // 1-based

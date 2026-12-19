@@ -82,6 +82,7 @@ const towerSchema = z.object({
 const bossBase = {
   leakHearts: z.number().int().min(1),
   arrivalDelay: z.number().min(0),
+  joinsLastGroupAt: z.number().min(0).max(1),
 };
 const bossSchema = z.discriminatedUnion('move', [
   z.object({

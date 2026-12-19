@@ -67,15 +67,24 @@ export function spawnOne(world: World, enemyId: string, mods: EnemyMods, distanc
   return index;
 }
 
-/** The bosses a round brings, with the second each one walks in: after the last gloop spawns, plus its arrival delay. */
+/**
+ * The bosses a round brings, with the second each one walks in. A boss walks in together with the round's last group,
+ * so the path is never empty before it: its anchor is a set share (joinsLastGroupAt) of the way through the spawn span
+ * of the group that starts latest, plus its arrival delay.
+ */
 export function bossSchedule(round: RoundDef, world: World): { id: string; at: number }[] {
-  let last = 0;
-  for (const group of round.groups) last = Math.max(last, group.end);
+  let latest: SpawnGroup | undefined;
+  for (const group of round.groups) if (!latest || group.start >= latest.start) latest = group;
+  const anchor = (id: string): number => {
+    if (!latest) return 0;
+    const share = world.enemiesById.get(id)?.boss?.joinsLastGroupAt ?? 0;
+    return latest.start + (latest.end - latest.start) * share;
+  };
   if (round.bosses) {
-    return round.bosses.map((entry) => ({ id: entry.id, at: last + entry.delay })).sort((a, b) => a.at - b.at);
+    return round.bosses.map((entry) => ({ id: entry.id, at: anchor(entry.id) + entry.delay })).sort((a, b) => a.at - b.at);
   }
   if (round.boss === undefined) return [];
-  return [{ id: round.boss, at: last + (world.enemiesById.get(round.boss)?.boss?.arrivalDelay ?? 0) }];
+  return [{ id: round.boss, at: anchor(round.boss) + (world.enemiesById.get(round.boss)?.boss?.arrivalDelay ?? 0) }];
 }
 
 function spawnBoss(world: World, bossId: string): void {
