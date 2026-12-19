@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { decodeBlob } from '../../src/save/codec';
 
 function fakeLocalStorage(): Storage & { map: Map<string, string> } {
   const map = new Map<string, string>();
@@ -29,7 +30,7 @@ test('localStorage store maps keys, round-trips JSON and returns undefined when 
   expect(store.map.get('leafguard.save')).toBe('{"a":1}');
   expect(await s.get('save')).toEqual({ a: 1 });
   await s.set('other', 5);
-  expect(store.map.get('other')).toBe('5');
+  expect(store.map.get('leafguard.other')).toBe('5');
 });
 
 test('a broken JSON string comes back as the raw text so it can be kept', async () => {
@@ -81,7 +82,7 @@ test('a working IndexedDB is used as the primary store', async () => {
   data.tutorialDone = true;
   save.save(data);
   await save.idle();
-  expect((kv.get("save") as { tutorialDone: boolean } | undefined)?.tutorialDone).toBe(true);
+  expect((decodeBlob(kv.get('save')) as { value: { tutorialDone: boolean } }).value.tutorialDone).toBe(true);
   expect(store.map.has('leafguard.save')).toBe(false);
   vi.doUnmock('idb-keyval');
 });

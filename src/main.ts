@@ -1,7 +1,11 @@
 import Phaser from 'phaser';
 import { audioBus } from './audio/audio';
 import { unlockSpeech } from './audio/speech';
+import { startDiagnostics } from './platform/diagnostics';
+import { log } from './platform/log';
 import { startUpdates } from './platform/update';
+import { askToPersist } from './save/device';
+import { watchGame } from './render/diag';
 import { AnimalsDebugScene } from './render/scenes/AnimalsDebugScene';
 import { BookScene } from './render/scenes/BookScene';
 import { DebugScene } from './render/scenes/DebugScene';
@@ -20,6 +24,7 @@ import { TitleScene } from './render/scenes/TitleScene';
 import { VictoryScene } from './render/scenes/VictoryScene';
 import { fillScale } from './render/scale';
 
+startDiagnostics();
 startUpdates();
 
 const config: Phaser.Types.Core.GameConfig = {
@@ -48,7 +53,11 @@ const config: Phaser.Types.Core.GameConfig = {
   ],
 };
 
+log('boot', 'creating the game', { phaser: Phaser.VERSION });
 const game = new Phaser.Game(config);
+watchGame(game);
+// The first tap also asks the browser to keep the save (the answer goes in the log).
+let firstTap = true;
 // Any tap wakes the sound (iPad Safari only allows it after a gesture).
 for (const name of ['pointerdown', 'pointerup', 'touchend', 'click']) {
   window.addEventListener(

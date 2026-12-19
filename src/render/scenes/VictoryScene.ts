@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { log } from '../../platform/log';
 import { audioBus } from '../../audio/audio';
 import { powerupKey } from '../ui/icons';
 import { bindView, overlayZoom, zoomedView } from '../view/viewport';
@@ -95,7 +96,7 @@ export class VictoryScene extends Phaser.Scene {
     const specs = victoryButtons(next !== undefined);
     for (const spec of specs) {
       const top = spec.align === 'row' ? rowTop! : rowTop! + labeledHeight(buttons) - labeledHeight(spec.diameter);
-      const onPress = spec.id === 'home' ? () => goTitle(this) : spec.id === 'next' ? () => this.goNext(next!) : () => this.again();
+      const onPress = spec.id === 'home' ? () => { log('tap', 'Victory > Home'); goTitle(this); } : spec.id === 'next' ? () => this.goNext(next!) : () => this.again();
       const icon = spec.id === 'home' ? 'home' : spec.id === 'next' ? 'arrowRight' : 'play';
       const label = spec.id === 'home' ? 'Home' : spec.id === 'next' ? 'Next' : 'Again';
       const made = labeledRound(this, midX + spec.dx, top, spec.diameter, icon, label, onPress, false);
@@ -140,11 +141,13 @@ export class VictoryScene extends Phaser.Scene {
   }
 
   private goNext(mapId: string): void {
+    log('tap', 'Victory > Next', { to: mapId });
     const world = this.registry.get('world') as World | undefined;
     startRun(this, { mapId, difficultyId: world?.difficultyId ?? 'easy', autosave: null });
   }
 
   private again(): void {
+    log('tap', 'Victory > Again');
     const world = this.registry.get('world') as World | undefined;
     startRun(this, {
       mapId: world?.map.id ?? 'meadow',

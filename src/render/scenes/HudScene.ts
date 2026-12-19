@@ -1,5 +1,9 @@
 import { towerAtPoint } from '../ui/towerHit';
 import Phaser from 'phaser';
+import { log, logWarn } from '../../platform/log';
+import { eventLogLines } from '../eventLog';
+import { starsForWin } from '../../sim/stars';
+import { loadGameData } from '../../data/load';
 import { audioBus } from '../../audio/audio';
 import { speak } from '../../audio/speech';
 import { powerupsData } from '../../data/powerups';
@@ -221,7 +225,38 @@ export class HudScene extends Phaser.Scene {
     this.refreshPowerPreview();
     this.applyButtonSize();
     awardLiveStickers(this, this.world, this.ctx.view);
+    this.logSimEvents();
     this.world.events.length = 0;
+  }
+
+  /** Write this frame's sim events into the log. Done here, just before the list is cleared, so none are missed. */
+  private logSimEvents(): void {
+    const world = this.world;
+    if (world.events.length === 0) return;
+    try {
+      const data = loadGameData();
+      const lines = eventLogLines(world.events, {
+        tag: `run #${Number(this.registry.get('runNumber') ?? 0)}`,
+        mapId: world.map.id,
+        first: world.firstRound,
+        total: world.lastRound - world.firstRound + 1,
+        seeds: world.seeds,
+        hearts: world.hearts,
+        friends: world.towers.length,
+        enemies: world.groups.reduce((sum, group) => sum + group.count, 0),
+        bosses: world.bossQueue.map((boss) => boss.id),
+        round: world.round,
+        stars: starsForWin(world.hearts, world.startHearts),
+        isBoss: (id) => data.enemiesById.get(id)?.boss !== undefined,
+        backpack: world.backpack,
+      });
+      for (const line of lines) {
+        if (line.level === 'warn') logWarn(line.category, line.message, line.data);
+        else log(line.category, line.message, line.data);
+      }
+    } catch {
+      // logging must never stop the game
+    }
   }
 
   /** Turn what the player has done into help events. */
@@ -799,8 +834,12 @@ export class HudScene extends Phaser.Scene {
   }
 
   private onPlay(): void {
-    if (this.blocked()) return;
+    if (this.blocked()) {
+      log('tap', 'Play/Fast ignored: an overlay is open');
+      return;
+    }
     if (this.world.phase === 'victory' || this.world.phase === 'defeat') return;
+    log('tap', this.world.phase !== 'running' ? 'Play (start round)' : 'Fast toggle', { round: this.world.round, phase: this.world.phase });
     if (this.world.phase !== 'running') {
       this.world.dispatch({ type: 'setSpeed', speed: 1 });
       this.fast = false;
@@ -813,6 +852,7 @@ export class HudScene extends Phaser.Scene {
 
   private pause(): void {
     if (this.blocked()) return;
+    log('tap', 'Pause', { phase: this.world.phase });
     const running = this.world.phase === 'running';
     this.registry.set('pausedRound', running);
     this.registry.set('resumeSpeed', running && this.world.speed === 3 ? 3 : 1);
@@ -1007,6 +1047,7 @@ export class HudScene extends Phaser.Scene {
 
   /** Stop previewing: the pictures go back to normal and nothing is used. */
   private cancelPowerup(): void {
+    if (this.previewId !== null) log('powerup', 'preview closed', { id: this.previewId });
     this.previewId = null;
     this.acornFriend = null;
     this.powerBar?.setPreview(null);
@@ -1026,12 +1067,14 @@ export class HudScene extends Phaser.Scene {
     const item = powerupsData.items.find((entry) => entry.id === id);
     if (!item) return;
     if (powerupRefusal(this.world, id)) {
+      log('powerup', 'refused (not now)', { id, reason: powerupRefusal(this.world, id) });
       speak(powerupsData.notNowSay);
       this.powerBar?.shake(id);
       const icon = this.powerBar?.iconOf(id);
       if (icon && this.fx) this.fx.refuseGrey(icon);
       return;
     }
+    log('powerup', 'preview', { id });
     this.clearPick();
     this.registry.set('rangeUid', 0);
     this.previewId = id;
@@ -1076,6 +1119,7 @@ export class HudScene extends Phaser.Scene {
     if (item.effect === 'maxFriend' && this.acornFriend === null) return;
     const friend = this.acornFriend ?? undefined;
     const result = this.world.dispatch({ type: 'usePowerup', powerupId: id, towerUid: friend });
+    log('powerup', result.ok ? 'used' : 'use failed', { id, friend, result });
     this.cancelPowerup();
     if (!result.ok) {
       speak(powerupsData.notNowSay);

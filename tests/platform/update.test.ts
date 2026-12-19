@@ -29,19 +29,19 @@ test('a waiting version is not applied while a map is open', () => {
   expect(apply).not.toHaveBeenCalled();
 });
 
-test('a waiting version is applied when the title screen opens', () => {
+test('a waiting version is applied when the title screen opens', async () => {
   update.startUpdates();
   hooks.onNeedRefresh?.();
   update.setOnTitle(true);
-  expect(apply).toHaveBeenCalledWith(true);
+  await vi.waitFor(() => expect(apply).toHaveBeenCalledWith(true));
 });
 
-test('a version that arrives while the title shows is applied at once', () => {
+test('a version that arrives while the title shows is applied at once', async () => {
   update.startUpdates();
   update.setOnTitle(true);
   expect(apply).not.toHaveBeenCalled();
   hooks.onNeedRefresh?.();
-  expect(apply).toHaveBeenCalledWith(true);
+  await vi.waitFor(() => expect(apply).toHaveBeenCalledWith(true));
 });
 
 test('leaving the title does not apply anything', () => {

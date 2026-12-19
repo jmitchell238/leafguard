@@ -36,3 +36,4 @@ art/cache/
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+.playwright-mcp/

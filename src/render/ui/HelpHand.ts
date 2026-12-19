@@ -15,7 +15,7 @@ export function markTutorialDone(registry: Phaser.Data.DataManager): void {
   if (!current || current.tutorialDone) return;
   const next: SaveData = { ...current, tutorialDone: true };
   registry.set('save', next);
-  void gameSave().then((store) => store.save(next));
+  void gameSave().then((store) => store.save(next, 'tutorial'));
 }
 
 /** A friendly bouncing hand and a big X to skip it. Picture only. */

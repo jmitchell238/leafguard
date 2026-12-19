@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { log } from '../../platform/log';
 import { bindView, overlayZoom, zoomedView } from '../view/viewport';
 import type { ViewContext } from '../view/viewport';
 import { goTitle, releasePlayInput, startRun } from '../flow';
@@ -59,6 +60,7 @@ export class PauseScene extends Phaser.Scene {
   }
 
   private resume(): void {
+    log('tap', 'Pause > Resume');
     const world = this.registry.get('world') as World | undefined;
     const pausedRound = this.registry.get('pausedRound') === true;
     const speed = this.registry.get('resumeSpeed') === 3 ? 3 : 1;
@@ -69,11 +71,13 @@ export class PauseScene extends Phaser.Scene {
 
   private openSettings(): void {
     if (this.scene.isActive('Settings')) return;
+    log('tap', 'Pause > Settings');
     this.scene.launch('Settings');
   }
 
   private ask(kind: 'restart' | 'home'): void {
     if (this.asking) return;
+    log('tap', `Pause > ${kind === 'home' ? 'Home' : 'Again'} (asking to confirm)`);
     this.asking = kind;
     // A parchment card centered over the buttons; the two answers sit in equal halves.
     const w = 520;
@@ -96,6 +100,7 @@ export class PauseScene extends Phaser.Scene {
     this.asking = null;
     this.askRoot?.destroy();
     this.askRoot = null;
+    log('tap', `Pause confirm ${kind ?? '?'}: ${yes ? 'yes' : 'no'}`);
     if (!yes || !kind) return;
     if (kind === 'home') {
       goTitle(this);

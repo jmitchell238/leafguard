@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { log } from '../../platform/log';
 import { friendFrame } from '../art';
 import { glyphKey } from '../ui/icons';
 import { slice, woodText } from '../ui/menu';
@@ -69,10 +70,12 @@ export class RotateScene extends Phaser.Scene {
       if (key === 'Rotate') continue;
       this.held.push(key);
       this.scene.pause(key);
+      log('scene', `Rotate card pauses ${key} (screen is upright)`);
     }
   }
 
   private letGo(): void {
+    if (this.held.length > 0) log('scene', `Rotate card resumes ${this.held.join(',')}`);
     for (const key of this.held) this.scene.resume(key);
     this.held = [];
   }

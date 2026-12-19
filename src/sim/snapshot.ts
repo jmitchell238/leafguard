@@ -72,3 +72,31 @@ export function fromAutosave(save: Autosave, data: WorldData): World {
   world.autosave = toAutosave(world);
   return world;
 }
+
+/**
+ * What to save after the player does something during a run.
+ * Between rounds this is the board exactly as it stands. In the middle of a round a resume starts that round
+ * again from its beginning, so it keeps the round's starting seeds and hearts and the friends as they are now;
+ * seeds drop by what was spent on friends since the round began (a sold friend gives its full price back here).
+ */
+export function liveAutosave(world: World): Autosave {
+  const now = toAutosave(world);
+  if (world.phase !== 'running') return now;
+  const start = world.autosave;
+  const paid = (towers: readonly SavedTower[]): number => towers.reduce((sum, tower) => sum + tower.paid, 0);
+  const spent = paid(now.towers) - paid(start.towers);
+  return { ...start, towers: now.towers, seeds: Math.max(0, start.seeds - spent) };
+}
+
+/**
+ * A short text that changes whenever the player does something worth saving mid-run: a friend placed, moved,
+ * upgraded, sold or re-aimed, a power-up used, or a round started or ended. Seeds earned from pops do not count.
+ */
+export function playSignature(world: World): string {
+  const towers = world.towers.map((t) => `${t.uid}:${t.x},${t.y}:${t.tiers.join('')}:${t.targetMode}:${t.paid}`).join('|');
+  const pack = Object.keys(world.backpack)
+    .sort()
+    .map((id) => `${id}=${world.backpack[id]}`)
+    .join(',');
+  return `${world.phase}/${world.round}/${towers}/${pack}${world.phase === 'idle' ? `/${world.seeds}/${world.hearts}` : ''}`;
+}

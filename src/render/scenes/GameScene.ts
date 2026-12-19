@@ -10,10 +10,12 @@ import { awardWin } from '../../save/earn';
 import { winStickerDefs } from '../../save/dailySticker';
 import { earnStickers, winFacts } from '../../save/stickers';
 import { dateOfDailyId } from '../../sim/dailyMap';
+import { log } from '../../platform/log';
 import { today } from '../../platform/today';
+import { currentPlayer, defaultProfiles, type Profiles } from '../../save/profiles';
 import { FixedStepper, STEP } from '../../sim/loop';
 import { mulberry32 } from '../../sim/rng';
-import { fromAutosave } from '../../sim/snapshot';
+import { fromAutosave, liveAutosave, playSignature } from '../../sim/snapshot';
 import { starsForWin } from '../../sim/stars';
 import { World } from '../../sim/world';
 import type { RunRequest } from '../flow';
@@ -22,6 +24,9 @@ import { ActorView } from '../view/actors';
 import { drawBoard } from '../view/board';
 import { bindView } from '../view/viewport';
 
+/** How many runs this launch has started (for the log). */
+let gameRuns = 0;
+
 /** The meadow and the round. The shop lives in HudScene. */
 export class GameScene extends Phaser.Scene {
   private readonly stepper = new FixedStepper();
@@ -29,6 +34,8 @@ export class GameScene extends Phaser.Scene {
   private actors: ActorView | undefined;
   private idleFor = 0;
   private announced = false;
+  private runNumber = 0;
+  private lastSignature = '';
 
   constructor() {
     super('Game');
@@ -53,6 +60,8 @@ export class GameScene extends Phaser.Scene {
     this.world.debug = simDebugOf(debug);
     this.world.holdSeeds();
     this.world.setBackpack((this.registry.get('save') as SaveData | undefined)?.powerups);
+    this.lastSignature = playSignature(this.world);
+    this.logRunStart(run);
     this.stepper.boost = debug.extraSpeed ? EXTRA_SPEED : 1;
     const map = this.world.map;
     const extraHearts = devHeartOverride(window.location.search, import.meta.env.DEV);
@@ -86,6 +95,7 @@ export class GameScene extends Phaser.Scene {
     const steps = this.stepper.advance(delta / 1000);
     for (let n = 0; n < steps; n++) this.world.tick(STEP);
     this.rememberSave();
+    this.rememberPlay();
     this.rememberBackpack();
     this.announceEnd();
     const rangeUid = Number(this.registry.get('rangeUid') ?? 0);
@@ -139,11 +149,50 @@ export class GameScene extends Phaser.Scene {
       next.stickers = stickers.book;
       this.registry.set('newStickers', stickers.fresh.map((def) => def.id));
       next.tutorialDone = true;
+      if (stickers.fresh.length > 0) log('stickers', 'earned on win', { ids: stickers.fresh.map((def) => def.id) });
       next.autosave = null; // a won map has nothing to resume
     }
     this.registry.set('save', next);
-    askToPersist();
-    void gameSave().then((store) => store.save(next));
+    void askToPersist();
+    void gameSave().then((store) => store.save(next, 'round progress'));
+  }
+
+  /**
+   * Save the run after anything the player does in it (a friend placed, moved, upgraded, sold or re-aimed, a power-up used),
+   * not only at round boundaries. The store writes at most once a second and keeps the last one.
+   * Mid-round, the saved run restarts that round from its start with these friends (see liveAutosave).
+   */
+  private rememberPlay(): void {
+    const signature = playSignature(this.world);
+    if (signature === this.lastSignature) return;
+    this.lastSignature = signature;
+    if (changesRun(debugNow())) return;
+    if (this.world.phase !== 'idle' && this.world.phase !== 'running') return;
+    const current = this.registry.get('save') as SaveData | undefined;
+    if (!current) return;
+    const next: SaveData = { ...current, autosave: liveAutosave(this.world), powerups: { ...this.world.backpack } };
+    this.registry.set('save', next);
+    void gameSave().then((store) => store.save(next, 'run: player action'));
+  }
+
+  private logRunStart(run: RunRequest | undefined): void {
+    gameRuns += 1;
+    this.runNumber = gameRuns;
+    this.registry.set('runNumber', gameRuns);
+    const world = this.world;
+    const profiles = (this.registry.get('profiles') as Profiles | undefined) ?? defaultProfiles();
+    log('run', `run #${this.runNumber} start`, {
+      map: world.map.id,
+      daily: dateOfDailyId(world.map.id),
+      difficulty: world.difficultyId,
+      player: currentPlayer(profiles).id,
+      from: run?.autosave ? 'autosave (continue)' : 'fresh',
+      round: world.round,
+      shown: `${world.round - world.firstRound + 1}/${world.lastRound - world.firstRound + 1}`,
+      seeds: world.seeds,
+      hearts: world.hearts,
+      friends: world.towers.length,
+    });
   }
 
   /** A used power-up leaves the backpack for good: save the counts. A run with test switches on keeps its own. */
@@ -156,7 +205,7 @@ export class GameScene extends Phaser.Scene {
     if (Object.keys(this.world.backpack).every((id) => saved[id] === this.world.backpack[id])) return;
     const next: SaveData = { ...current, powerups: { ...this.world.backpack } };
     this.registry.set('save', next);
-    void gameSave().then((store) => store.save(next));
+    void gameSave().then((store) => store.save(next, 'backpack counts'));
   }
 
   private announceEnd(): void {
@@ -164,6 +213,7 @@ export class GameScene extends Phaser.Scene {
     const phase = this.world.phase;
     if (phase !== 'victory' && phase !== 'defeat') return;
     this.announced = true;
+    log('run', `run #${this.runNumber} ${phase} screen opens`);
     this.world.dispatch({ type: 'setSpeed', speed: 0 });
     if (this.scene.isActive('Hud')) this.scene.get('Hud').input.enabled = false;
     this.scene.launch(phase === 'victory' ? 'Victory' : 'Defeat');

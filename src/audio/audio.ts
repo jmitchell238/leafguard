@@ -1,5 +1,6 @@
 /** Sound and music made in the browser. Nothing plays until the first tap. */
 import { eventsAt, midiToFreq, stepSeconds, TRACKS, type NoteEvent, type Track, type TrackId } from './music';
+import { log, logWarn } from '../platform/log';
 import { playCue, type Cue } from './sfx';
 
 export type { Cue } from './sfx';
@@ -46,6 +47,11 @@ export class AudioBus {
     return this.running?.id ?? null;
   }
 
+  /** For the log: whether sound is unlocked and what the audio context says. */
+  debugState(): string {
+    return `unlocked=${this.unlocked} ctx=${this.ctx?.state ?? 'none'}`;
+  }
+
   /** Call from a tap. iPad Safari only allows sound after a gesture. */
   unlock(): void {
     if (this.unlocked) {
@@ -64,11 +70,13 @@ export class AudioBus {
       this.fxGain.connect(this.ctx.destination);
       this.applyVolumes();
       this.unlocked = true;
+      log('audio', 'unlocked', { ctx: this.ctx.state });
       if (typeof document !== 'undefined') {
         document.addEventListener('visibilitychange', this.onVisibility);
       }
       this.syncMusic();
-    } catch {
+    } catch (error) {
+      logWarn('audio', 'unlock failed', { error: String(error) });
       this.ctx = null;
       this.unlocked = false;
     }

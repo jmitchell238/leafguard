@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { stored } from '../save/stored';
 import { loadGameData } from '../../src/data/load';
 import { circleTouchesPolygon, distanceToPath } from '../../src/sim/geometry';
 import { layerHpOf } from '../../src/sim/damage';
@@ -174,12 +175,12 @@ test('the real save clock works: a first save writes at once', async () => {
   save.tutorialDone = true;
   store.save(save);
   await store.idle();
-  expect((values.get('save') as { tutorialDone: boolean }).tutorialDone).toBe(true);
+  expect((stored(values, 'save') as { tutorialDone: boolean }).tutorialDone).toBe(true);
   // a second save inside a second is queued with the real timer, and lands later
   const second = { ...save, tutorialDone: false };
   store.save(second);
   store.save({ ...second, tutorialDone: false });
   await new Promise((resolve) => setTimeout(resolve, 1100));
   await store.idle();
-  expect((values.get('save') as { tutorialDone: boolean }).tutorialDone).toBe(false);
+  expect((stored(values, 'save') as { tutorialDone: boolean }).tutorialDone).toBe(false);
 });

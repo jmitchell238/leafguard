@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { addPlayer, canAddPlayer, currentPlayer, defaultProfiles, profilesFrom, saveKeyFor, switchPlayer } from '../../src/save/profiles';
 import { createSaveStore, type BlobStore, type Clock } from '../../src/save/saveStore';
+import { stored } from './stored';
 import { defaultSave, type SaveData } from '../../src/save/types';
 
 function memory(): BlobStore & { values: Map<string, unknown> } {
@@ -53,11 +54,11 @@ test('player 2 starts empty and does not touch player 1', async () => {
   const second = await store.switchTo('p2');
   expect(second).toEqual(defaultSave());
   expect(store.profiles().current).toBe('p2');
-  expect(primary.values.get('profiles')).toEqual(store.profiles());
+  expect(stored(primary.values, 'profiles')).toEqual(store.profiles());
   const changed: SaveData = { ...second, best: { meadow: 1 }, stickers: { gloop_berry: '2026-12-18' } };
   store.save(changed);
   await store.idle();
-  expect(primary.values.get('save.p2')).toEqual(changed);
+  expect(stored(primary.values, 'save.p2')).toEqual(changed);
   expect((primary.values.get('save') as Record<string, unknown>).best).toEqual({ meadow: 3, lily_pond: 1 });
 });
 
@@ -82,7 +83,7 @@ test('a write waiting its turn is saved to the player who made it before switchi
   store.save({ ...defaultSave(), best: { meadow: 1 } });
   store.save({ ...defaultSave(), best: { meadow: 2 } });
   await store.switchTo('p2');
-  expect((primary.values.get('save') as SaveData).best).toEqual({ meadow: 2 });
+  expect((stored(primary.values, 'save') as SaveData).best).toEqual({ meadow: 2 });
 });
 
 test('the current player is remembered across launches', async () => {

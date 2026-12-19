@@ -196,7 +196,7 @@ export class SettingsScene extends Phaser.Scene {
     if (world) world.dispatch({ type: 'setAutoStart', on: settings.autoStart });
     audioBus.setMusicVolume(settings.musicVolume);
     audioBus.setEffectsVolume(settings.effectsVolume);
-    void gameSave().then((store) => store.save(next));
+    void gameSave().then((store) => store.save(next, 'settings'));
     this.redraw();
   }
 

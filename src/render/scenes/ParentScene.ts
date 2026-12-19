@@ -80,7 +80,7 @@ export class ParentScene extends Phaser.Scene {
       ? { ...current, stars: {}, best: {}, autosave: null }
       : defaultSave();
     this.registry.set('save', next);
-    void gameSave().then((store) => store.save(next));
+    void gameSave().then((store) => store.save(next, 'progress cleared by parent'));
   }
 
   private close(): void {

@@ -60,3 +60,30 @@ mocks would test the mock, not the game, so they are checked by playing the game
 - `src/main.ts` (boot).
 - Defensive lines that data validation makes unreachable (three in `data/validators.ts`, the double
   check in `audio/audio.ts` 211-212).
+
+## Reading device logs
+
+The game keeps its own log on the device (last 5000 lines, kept across relaunches, each launch starts with
+`=== launch N ===`). To read what happened on the iPad or iPhone:
+
+1. On the title screen, hold the version tag (bottom right) for 3 seconds, then tap the big **Share log**
+   button. (Or tap the version tag 5 times for the Debug menu and tap **Share log** there.)
+2. Pick **Mail** in the share sheet and send it to yourself. The file is called
+   `leafguard-log-<version>-<date-time>.txt` and the mail starts with "Leafguard log <version> <device> <date time>".
+   On a desktop browser the same button downloads the file.
+3. Summarize it: `node tools/read-log.mjs path/to/leafguard-log-....txt` prints launches, errors and warnings,
+   lost taps and input-off periods, rounds per run (repeated rounds flagged) and the last 50 lines.
+
+Line format: `+12345ms 2026-12-18T14:03:22.123Z WARN [tap] message {"data":1}`. Categories: start, boot, page, tap,
+input, scene, game, run, save, storage, sw, audio, share, backup, powerup, stickers, flow, gl, load, error, console.
+A `LOST TAP` warning means the canvas got a touch that no Phaser scene saw (the first-load "touch does nothing" bug);
+the line lists each scene, whether it is active, and whether its input is on.
+
+The same hold-the-version-tag overlay and the Debug menu also have **Back up save** (one encoded text file with every
+player's save, mailed or downloaded) and **Restore save** (pick that file, confirm with the check mark).
+
+## Saves
+
+Each blob is stored as `LG1:` + base64(JSON) + `.` + checksum. The last good copy is kept as `<key>.prev` and an unreadable
+one as `<key>.corrupt`. Older plain-object saves still load and are re-written encoded on the next save.
+`tests/save/survive-update.test.ts` loads fixtures of every past save shape through the real store.

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { log } from '../../platform/log';
 import { bindView, overlayZoom, zoomedView } from '../view/viewport';
 import type { ViewContext } from '../view/viewport';
 import { goTitle, releasePlayInput, startRun } from '../flow';
@@ -43,10 +44,11 @@ export class DefeatScene extends Phaser.Scene {
     labeledRound(this, midX, bigTop!, big, 'play', 'Try again', () => this.tryAgain(), false);
     const [startX, homeX] = cellCenters(2, midX - 360, 720);
     labeledRound(this, startX!, rowTop!, small, 'restart', 'Start over', () => this.startOver(), false);
-    labeledRound(this, homeX!, rowTop!, small, 'home', 'Home', () => goTitle(this), false);
+    labeledRound(this, homeX!, rowTop!, small, 'home', 'Home', () => { log('tap', 'Defeat > Home'); goTitle(this); }, false);
   }
 
   private tryAgain(): void {
+    log('tap', 'Defeat > Try again');
     const world = this.registry.get('world') as World | undefined;
     world?.tryRoundAgain();
     if (this.scene.isActive('Hud')) this.scene.get('Hud').input.enabled = true;
@@ -54,6 +56,7 @@ export class DefeatScene extends Phaser.Scene {
   }
 
   private startOver(): void {
+    log('tap', 'Defeat > Start over');
     const world = this.registry.get('world') as World | undefined;
     startRun(this, {
       mapId: world?.map.id ?? 'meadow',

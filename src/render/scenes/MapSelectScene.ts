@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { log } from '../../platform/log';
 import { audioBus } from '../../audio/audio';
 import { dailyMapFor } from '../../data/daily';
 import { dailyMapConfig } from '../../data/dailyMap';
@@ -216,6 +217,7 @@ export class MapSelectScene extends Phaser.Scene {
   }
 
   private pick(mapId: string): void {
+    log('tap', 'Map chosen', { map: mapId });
     this.registry.set('mapId', mapId);
     this.scene.start('Difficulty');
   }

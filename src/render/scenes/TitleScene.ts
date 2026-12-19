@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { log } from '../../platform/log';
 import { audioBus } from '../../audio/audio';
 import { friendFrame } from '../art';
 import { setOnTitle } from '../../platform/update';
@@ -26,10 +27,13 @@ import { fitSaveToLevels } from '../../save/migrate';
 import { loadGameData } from '../../data/load';
 import { applySave } from '../applySave';
 import { TitleDecor, decorButton } from '../ui/TitleDecor';
+import { openLogOverlay } from '../ui/LogOverlay';
 
 /** The front door: a painted meadow, wooden signs, and the parent corner. */
 export class TitleScene extends Phaser.Scene {
   private holdStart = 0;
+  private versionHold = 0;
+  private view: ViewContext['view'] | null = null;
   private taps = { count: 0, at: 0 };
   private decor: TitleDecor | null = null;
 
@@ -41,6 +45,7 @@ export class TitleScene extends Phaser.Scene {
     audioBus.setTrack('menu');
     // A new version waiting to go on is switched on here, never during a map.
     setOnTitle(true);
+    log('scene', 'Title shown', { player: currentPlayer(this.profiles()).id });
     this.events.once('shutdown', () => setOnTitle(false));
     this.cameras.main.setBackgroundColor('#f3d7a4');
     bindView(this, { rebuild: (ctx) => this.build(ctx) });
@@ -48,7 +53,9 @@ export class TitleScene extends Phaser.Scene {
 
   private build(ctx: ViewContext): void {
     this.holdStart = 0;
+    this.versionHold = 0;
     const { view } = ctx;
+    this.view = view;
     this.decor?.destroy();
     const back = drawBackdrop(this, view);
     const f = back.signScale;
@@ -57,7 +64,7 @@ export class TitleScene extends Phaser.Scene {
       getSave: () => this.registry.get('save') as SaveData | undefined,
       setSave: (next) => {
         this.registry.set('save', next);
-        void gameSave().then((store) => store.save(next));
+        void gameSave().then((store) => store.save(next, 'decorations'));
       },
     });
     this.decor = decor;
@@ -73,6 +80,7 @@ export class TitleScene extends Phaser.Scene {
     const uiStart = this.children.length;
 
     pictureSign(this, back.signX, 500, 340 * f, 'ui/btn_play', () => {
+      log('tap', 'Title > Play');
       this.scene.start('Map');
     });
     this.drawContinue(back.signX, 800, 200 * f);
@@ -103,7 +111,16 @@ export class TitleScene extends Phaser.Scene {
     // A wide patch around the version: five quick taps in a row open the parent's debug menu.
     const tap = this.add.rectangle(versionX, versionY, 260, 110, 0xffffff, 0.001);
     tap.setInteractive({ useHandCursor: false });
-    tap.on('pointerdown', () => this.tapVersion());
+    tap.on('pointerdown', () => {
+      this.versionHold = this.time.now;
+      this.tapVersion();
+    });
+    tap.on('pointerup', () => {
+      this.versionHold = 0;
+    });
+    tap.on('pointerout', () => {
+      this.versionHold = 0;
+    });
     if (anyDebug(debugNow())) {
       this.add.text(view.left + 20, view.top + 16, 'DEBUG', woodText(34, { backgroundColor: '#c62828' })).setOrigin(0, 0);
     }
@@ -133,6 +150,12 @@ export class TitleScene extends Phaser.Scene {
   }
 
   update(): void {
+    // Hold the version tag for three seconds: grown-up tools (share the log in one tap).
+    if (this.versionHold !== 0 && this.view && this.time.now - this.versionHold >= 3000) {
+      this.versionHold = 0;
+      this.taps = { count: 0, at: 0 };
+      openLogOverlay(this, this.view, () => this.scene.start('Debug'));
+    }
     if (this.holdStart === 0) return;
     if (this.time.now - this.holdStart >= 2000) {
       this.holdStart = 0;
@@ -230,6 +253,7 @@ export class TitleScene extends Phaser.Scene {
   /** Switch to another player's save and redraw the title. */
   private async choosePlayer(id: string): Promise<void> {
     const store = await gameSave();
+    log('save', 'player picked', { id });
     if (store.profiles().current !== id) {
       const save = fitSaveToLevels(await store.switchTo(id), loadGameData());
       applySave(this.registry, save);
@@ -267,7 +291,7 @@ export class TitleScene extends Phaser.Scene {
     if (!claim) return;
     const next: SaveData = { ...save, gift: claim.state, powerups: claim.backpack };
     this.registry.set('save', next);
-    void gameSave().then((store) => store.save(next));
+    void gameSave().then((store) => store.save(next, 'daily gift'));
     openGiftOverlay(this, view, claim, x, y, () => this.scene.restart());
   }
 
@@ -278,6 +302,7 @@ export class TitleScene extends Phaser.Scene {
       const latest = this.registry.get('save') as SaveData | undefined;
       const autosave = latest?.autosave;
       if (!autosave) return;
+      log('tap', 'Title > Continue', { map: autosave.mapId, round: autosave.round });
       this.registry.set('run', {
         mapId: autosave.mapId,
         difficultyId: autosave.difficultyId,
@@ -289,6 +314,7 @@ export class TitleScene extends Phaser.Scene {
 
   private openSettings(): void {
     if (this.scene.isActive('Settings')) return;
+    log('tap', 'Title > Settings');
     this.input.enabled = false;
     this.scene.launch('Settings');
   }

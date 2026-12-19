@@ -157,3 +157,26 @@ export function nextMapId(data: { maps: readonly { id: string; level: { order: n
   const index = ordered.findIndex((map) => map.id === mapId);
   return index >= 0 ? ordered[index + 1]?.id : undefined;
 }
+
+/**
+ * A last resort for a version 1 save that fails the strict check (for example one field is off): keep every
+ * part that is still valid instead of dropping the whole save. Returns null when it is not even a version 1 record.
+ */
+export function salvageSave(raw: unknown): SaveData | null {
+  if (!isRecord(raw) || raw.version !== 1) return null;
+  const save = defaultSave();
+  if (isRecord(raw.settings)) save.settings = settingsFrom(raw.settings);
+  if (typeof raw.tutorialDone === 'boolean') save.tutorialDone = raw.tutorialDone;
+  if (isRecord(raw.stars)) {
+    for (const [mapId, flags] of Object.entries(raw.stars)) {
+      if (isRecord(flags)) save.stars[mapId] = { easy: flags.easy === true, normal: flags.normal === true };
+    }
+  }
+  save.best = bestFrom(raw.best, save.stars);
+  if (isAutosave(raw.autosave)) save.autosave = raw.autosave;
+  save.powerups = powerupsFrom(raw.powerups);
+  save.gift = giftFrom(raw.gift);
+  save.stickers = stickersFrom(raw.stickers);
+  save.decor = decorFrom(raw.decor);
+  return save;
+}

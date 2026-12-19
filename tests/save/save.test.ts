@@ -5,6 +5,7 @@ import { loadGameData } from '../../src/data/load';
 import { fitSaveToLevels, nextMapId, unlockedMapIds } from '../../src/save/migrate';
 import { fromAutosave } from '../../src/sim/snapshot';
 import { createSaveStore, type BlobStore, type Clock } from '../../src/save/saveStore';
+import { stored } from './stored';
 import { defaultSave, type SaveData } from '../../src/save/types';
 
 function memory(): BlobStore & { values: Map<string, unknown> } {
@@ -101,7 +102,7 @@ test('a missing IndexedDB uses the localStorage fallback', async () => {
   const data = { ...defaultSave(), tutorialDone: true };
   store.save(data);
   await store.idle();
-  expect(fallback.values.get('save')).toEqual(data);
+  expect(stored(fallback.values, 'save')).toEqual(data);
   expect(await store.load()).toEqual(data);
 });
 
@@ -113,10 +114,10 @@ test('writes are at most one per second and keep the latest blob', async () => {
   await store.idle();
   store.save({ ...defaultSave(), tutorialDone: true });
   store.save({ ...defaultSave(), stars: { meadow: { easy: true, normal: false } } });
-  expect(primary.values.get('save')).toEqual({ ...defaultSave(), tutorialDone: false });
+  expect(stored(primary.values, 'save')).toEqual({ ...defaultSave(), tutorialDone: false });
   timer.fire();
   await store.idle();
-  expect(primary.values.get('save')).toEqual({
+  expect(stored(primary.values, 'save')).toEqual({
     ...defaultSave(),
     stars: { meadow: { easy: true, normal: false } },
   });

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { loadGameData } from '../../data/load';
 import { audioBus } from '../../audio/audio';
+import { log, logError, logWarn } from '../../platform/log';
 import { gameSave } from '../../save/device';
 import { fitSaveToLevels } from '../../save/migrate';
 import { defaultProfiles } from '../../save/profiles';

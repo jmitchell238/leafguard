@@ -1,3 +1,4 @@
+import { log } from '../platform/log';
 import { audioBus } from './audio';
 
 /** The small part of the browser's speech voice this game uses. */
@@ -43,6 +44,7 @@ export function createSpeaker(env: () => SpeechEnv): { speak(text: string): void
         utterance.volume = 0;
         synth.speak(utterance);
         unlocked = true;
+        log('audio', 'speech unlocked');
       } catch {
         // ignore
       }

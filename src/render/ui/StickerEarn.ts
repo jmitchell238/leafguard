@@ -31,7 +31,7 @@ export function awardLiveStickers(scene: Phaser.Scene, world: World, view: ViewR
   if (fresh.length === 0) return;
   const next: SaveData = { ...save, stickers: book };
   scene.registry.set('save', next);
-  void gameSave().then((store) => store.save(next));
+  void gameSave().then((store) => store.save(next, 'sticker earned'));
 
   const spot = (event: SimEvent | undefined): { x: number; y: number } => {
     if (event && 'x' in event && 'y' in event) return { x: event.x, y: event.y };

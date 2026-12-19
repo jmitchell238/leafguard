@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { log } from '../../platform/log';
 import { audioBus } from '../../audio/audio';
 import { loadGameData } from '../../data/load';
 import { drawBackdrop } from '../ui/backdrop';
@@ -32,6 +33,7 @@ export class DifficultyScene extends Phaser.Scene {
   private choice(id: 'easy' | 'normal', x: number, y: number, height: number, key: string, hearts: number): void {
     pictureSign(this, x, y, height, key, () => {
       const mapId = (this.registry.get('mapId') as string | undefined) ?? 'meadow';
+      log('tap', 'Difficulty chosen', { map: mapId, difficulty: id });
       this.registry.set('run', { mapId, difficultyId: id, autosave: null });
       this.scene.start('Game');
     });
