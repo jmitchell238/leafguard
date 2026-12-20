@@ -25,12 +25,11 @@ test('every sticker in the data has a hint', () => {
 
 const bounds = { left: 0, right: 1600, top: 0, bottom: 1200 };
 
-test('the hint sits above the sticker, and below it when there is no room above', () => {
+test('the hint sits on the tapped sticker itself', () => {
   const hint = hintFor(byId('gloop_berry'));
-  const high = hintLayout(hint, { x: 800, y: 700, size: 200 }, bounds);
-  expect(high.y).toBeLessThan(700 - 100);
-  const low = hintLayout(hint, { x: 800, y: 150, size: 200 }, bounds);
-  expect(low.y).toBeGreaterThan(150 + 100);
+  const layout = hintLayout(hint, { x: 800, y: 700, size: 200 }, bounds);
+  expect(layout.x).toBe(800);
+  expect(layout.y).toBe(700);
 });
 
 test('the hint stays inside the bounds and has stars or arrows when asked', () => {

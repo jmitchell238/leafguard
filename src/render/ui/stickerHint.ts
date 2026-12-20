@@ -58,11 +58,8 @@ export function hintLayout(hint: StickerHint, sticker: { x: number; y: number; s
   const pad = art * 0.25;
   const w = pad * 2 + art + (count > 0 ? pad + count * small + (count - 1) * pad * 0.3 : 0);
   const h = art + pad * 2;
-  const gap = sticker.size * 0.1;
-  const above = sticker.y - sticker.size / 2 - gap - h / 2;
-  const below = sticker.y + sticker.size / 2 + gap + h / 2;
-  let y = above - h / 2 >= bounds.top ? above : below;
-  y = Math.min(Math.max(y, bounds.top + h / 2), bounds.bottom - h / 2);
+  // Centred on the tapped sticker itself, so it never looks like a different sticker lit up.
+  const y = Math.min(Math.max(sticker.y, bounds.top + h / 2), bounds.bottom - h / 2);
   const x = Math.min(Math.max(sticker.x, bounds.left + w / 2), bounds.right - w / 2);
   const parts: HintPart[] = [{ type: 'art', x: -w / 2 + pad + art / 2, y: 0, size: art }];
   for (let n = 0; n < count; n++) {
