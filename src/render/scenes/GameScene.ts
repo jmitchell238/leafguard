@@ -122,8 +122,7 @@ export class GameScene extends Phaser.Scene {
         event.type === 'defeat',
     );
     if (!ended) return;
-    // A run played with test switches on never touches the real progress.
-    if (changesRun(debugNow())) return;
+    // Wins always count (stars, best, stickers), even with test switches on: a switch left on must never hide a child's progress.
     const current = this.registry.get('save') as SaveData | undefined;
     if (!current) return;
     const next: SaveData = { ...current, stars: { ...current.stars }, best: { ...current.best }, autosave: this.world.autosave };

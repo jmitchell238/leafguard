@@ -43,29 +43,26 @@ test('openMaps gives a fresh copy of the earned set, or every map when unlocked'
 beforeEach(() => vi.resetModules());
 afterEach(() => vi.unstubAllGlobals());
 
-test('switches left in storage by an old build are cleared on load and never turn a run into a test run', async () => {
+test('stored switches come back on a new page load (they survive updates)', async () => {
   const s = memory();
-  s.map.set(DEBUG_KEY, JSON.stringify({ bossesOnly: true, infiniteSeeds: true, cantLose: true, friendsMaxed: true }));
+  s.map.set(DEBUG_KEY, JSON.stringify({ unlockAllMaps: true, cantLose: true, junk: true }));
   vi.stubGlobal('localStorage', s);
   const mod = await import('../../src/save/debug');
-  expect(mod.changesRun(mod.debugNow())).toBe(false);
-  expect(mod.anyDebug(mod.debugNow())).toBe(false);
-  expect(s.map.has(DEBUG_KEY)).toBe(false);
+  expect(mod.debugNow()).toEqual({ ...mod.defaultDebug(), unlockAllMaps: true, cantLose: true });
 });
 
-test('setDebug keeps a copy for this page only and never writes to storage', async () => {
+test('setDebug saves a copy to storage that a reload reads back; broken values read as off', async () => {
   const s = memory();
   vi.stubGlobal('localStorage', s);
   const mod = await import('../../src/save/debug');
-  const next = { ...mod.defaultDebug(), cantLose: true };
+  const next = { ...mod.defaultDebug(), extraSpeed: true };
   mod.setDebug(next);
-  next.cantLose = false;
-  expect(mod.debugNow().cantLose).toBe(true);
-  expect(s.map.size).toBe(0);
-  // A new page load (fresh module) starts with everything off.
+  next.extraSpeed = false;
+  expect(mod.debugNow().extraSpeed).toBe(true);
   vi.resetModules();
   const reloaded = await import('../../src/save/debug');
-  expect(reloaded.anyDebug(reloaded.debugNow())).toBe(false);
+  expect(reloaded.debugNow().extraSpeed).toBe(true);
+  expect(reloaded.parseDebug('{not json')).toEqual(reloaded.defaultDebug());
 });
 
 test('with no localStorage the switches simply last for the page', async () => {

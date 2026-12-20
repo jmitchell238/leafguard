@@ -2,7 +2,6 @@ import type Phaser from 'phaser';
 import { audioBus } from '../../audio/audio';
 import { loadGameData } from '../../data/load';
 import { today } from '../../platform/today';
-import { changesRun, debugNow } from '../../save/debug';
 import { gameSave } from '../../save/device';
 import { earnStickers, factsFromEvents } from '../../save/stickers';
 import type { SaveData } from '../../save/types';
@@ -16,10 +15,9 @@ const MAX_FLIGHTS = 3;
 /**
  * Look at this frame's sim events, give the player any stickers they earn, save them, and fly each new
  * sticker from where it happened to the top-left. Same save pattern as the backpack: compare and save.
- * A run with test switches on never changes the real book.
  */
 export function awardLiveStickers(scene: Phaser.Scene, world: World, view: ViewRect): void {
-  if (world.events.length === 0 || changesRun(debugNow())) return;
+  if (world.events.length === 0) return;
   const save = scene.registry.get('save') as SaveData | undefined;
   if (!save) return;
   const data = loadGameData();

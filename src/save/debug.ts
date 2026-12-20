@@ -69,24 +69,41 @@ function browserStorage(): TextStorage | null {
 
 let current: DebugSettings | null = null;
 
+/** Stored switches, keeping only known ones that are true. Anything else reads as off. */
+export function parseDebug(raw: string | null): DebugSettings {
+  const settings = defaultDebug();
+  if (!raw) return settings;
+  try {
+    const stored = JSON.parse(raw) as Record<string, unknown>;
+    for (const key of DEBUG_OPTIONS) settings[key] = stored[key] === true;
+  } catch {
+    // A broken value reads as all off.
+  }
+  return settings;
+}
+
 /**
- * The live switches for this page. They are kept in memory only, so closing the page turns them all off:
- * a test switch left on must never silently stop a child's stickers and stars. A value an older build
- * stored on the device is removed the first time this runs.
+ * The live switches. They are kept on the device, so they stay on across page loads and updates.
+ * Stickers and stars still count with them on, so a switch left on never hides a child's progress.
  */
 export function debugNow(): DebugSettings {
   if (current === null) {
-    current = defaultDebug();
+    let raw: string | null = null;
     try {
-      browserStorage()?.removeItem(DEBUG_KEY);
+      raw = browserStorage()?.getItem(DEBUG_KEY) ?? null;
     } catch {
-      // Storage may be blocked; there is nothing to clear then.
+      raw = null;
     }
+    current = parseDebug(raw);
   }
   return current;
 }
 
 export function setDebug(settings: DebugSettings): void {
-  debugNow();
   current = { ...settings };
+  try {
+    browserStorage()?.setItem(DEBUG_KEY, JSON.stringify(current));
+  } catch {
+    // Storage may be full or blocked; the switches then last until the page closes.
+  }
 }
