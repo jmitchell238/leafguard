@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { audioBus } from './audio/audio';
-import { unlockSpeech } from './audio/speech';
+import { loadVoiceManifest, unlockSpeech } from './audio/speech';
 import { startDiagnostics } from './platform/diagnostics';
 import { log } from './platform/log';
 import { startUpdates } from './platform/update';
@@ -53,6 +53,7 @@ const config: Phaser.Types.Core.GameConfig = {
   ],
 };
 
+void loadVoiceManifest();
 log('boot', 'creating the game', { phaser: Phaser.VERSION });
 const game = new Phaser.Game(config);
 watchGame(game);

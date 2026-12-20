@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { audioBus } from '../../audio/audio';
 import { speak } from '../../audio/speech';
+import { SAY_PRESENT } from '../../audio/voiceLines';
 import type { GiftClaim } from '../../save/dailyGift';
 import type { ViewRect } from '../view/viewport';
 import { powerupKey } from './icons';
@@ -53,7 +54,7 @@ export function openGiftOverlay(scene: Phaser.Scene, view: ViewRect, claim: Gift
   scene.tweens.add({ targets: dim, alpha: 1, duration: 250 });
   audioBus.play('win');
   audioBus.play('powerup');
-  speak('A present!');
+  speak(SAY_PRESENT);
 
   // The box pops: it grows from where it sat, overshoots, and settles.
   const boxY = 250;

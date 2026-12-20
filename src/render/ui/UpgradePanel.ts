@@ -7,6 +7,7 @@ import { canBuyUpgrade } from '../../sim/upgrades';
 import type { TowerState } from '../../sim/types';
 import type { World } from '../../sim/world';
 import { speak } from '../../audio/speech';
+import { SAY_HOLD_TO_SELL } from '../../audio/voiceLines';
 import type { Settings } from '../../save/types';
 import { SEED_KEY, UpgradeIcon, glyphKey, targetModePart, upgradeIconKind } from './icons';
 import type { UpgradeIconKind } from './icons';
@@ -309,7 +310,7 @@ export class UpgradePanel {
   private releaseSell(): void {
     const step = holdRelease(this.hold);
     this.endSell();
-    if (step.quick) speak('Hold to sell!');
+    if (step.quick) speak(SAY_HOLD_TO_SELL);
   }
 
   private endSell(): void {

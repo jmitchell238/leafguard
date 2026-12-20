@@ -16,6 +16,7 @@ import { gameSave } from '../../save/device';
 import { today } from '../../platform/today';
 import { bouncingGift, openGiftOverlay } from '../ui/GiftBox';
 import { speak } from '../../audio/speech';
+import { SAY_HI } from '../../audio/voiceLines';
 import { starTotal } from '../../save/starTotal';
 import { addTitleLife } from '../ui/TitleLife';
 import { backpackButton, openBackpackPeek } from '../ui/TitleBackpack';
@@ -189,7 +190,7 @@ export class TitleScene extends Phaser.Scene {
       bob.pause();
       breathe.pause();
       audioBus.play('chatter');
-      speak('Hi!');
+      speak(SAY_HI);
       this.tweens.add({ targets: squirrel, y: y - 140, duration: 190, yoyo: true, ease: 'Quad.easeOut' });
       this.tweens.add({
         targets: squirrel,

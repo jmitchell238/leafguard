@@ -28,6 +28,10 @@ export class AudioBus {
   private ctx: AudioContext | null = null;
   private musicGain: GainNode | null = null;
   private fxGain: GainNode | null = null;
+  private voiceGain: GainNode | null = null;
+  private voiceSource: AudioBufferSourceNode | null = null;
+  private voiceToken = 0;
+  private readonly voiceBuffers = new Map<string, Promise<AudioBuffer>>();
   private running: Running | null = null;
   private wanted: TrackId | null = null;
   private wantedAfter = 0;
@@ -68,6 +72,8 @@ export class AudioBus {
       this.fxGain = this.ctx.createGain();
       this.musicGain.connect(this.ctx.destination);
       this.fxGain.connect(this.ctx.destination);
+      this.voiceGain = this.ctx.createGain();
+      this.voiceGain.connect(this.ctx.destination);
       this.applyVolumes();
       this.unlocked = true;
       log('audio', 'unlocked', { ctx: this.ctx.state });
@@ -117,6 +123,59 @@ export class AudioBus {
     }
   }
 
+  /**
+   * Play a recorded voice clip (an mp3 at `url`) through the Web Audio context the first tap unlocked, which is
+   * what iPad Safari allows. Stops the clip before it. Resolves true when it started, false when it could not
+   * (not unlocked, Sounds off, fetch or decode failed, or a newer clip took over), so the caller can fall back.
+   */
+  async playVoice(url: string): Promise<boolean> {
+    const token = ++this.voiceToken;
+    this.stopVoice(false);
+    const ctx = this.ctx;
+    const gain = this.voiceGain;
+    if (!this.unlocked || !ctx || !gain || this.effectsVolume <= 0) return false;
+    try {
+      let pending = this.voiceBuffers.get(url);
+      if (!pending) {
+        pending = fetch(url)
+          .then((response) => {
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.arrayBuffer();
+          })
+          // The callback form works on every Safari; the promise form is newer.
+          .then((bytes) => new Promise<AudioBuffer>((resolve, reject) => void ctx.decodeAudioData(bytes, resolve, reject)));
+        this.voiceBuffers.set(url, pending);
+        pending.catch(() => this.voiceBuffers.delete(url));
+      }
+      const buffer = await pending;
+      if (token !== this.voiceToken) return false;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(gain);
+      source.onended = () => {
+        if (this.voiceSource === source) this.voiceSource = null;
+      };
+      this.voiceSource = source;
+      source.start();
+      return true;
+    } catch (error) {
+      logWarn('audio', 'voice clip failed', { url, error: String(error) });
+      return false;
+    }
+  }
+
+  /** Stop the clip that is playing, if any. */
+  stopVoice(cancelPending = true): void {
+    if (cancelPending) this.voiceToken++;
+    const source = this.voiceSource;
+    this.voiceSource = null;
+    try {
+      source?.stop();
+    } catch {
+      // ignore
+    }
+  }
+
   private readonly onVisibility = (): void => {
     if (!this.ctx) return;
     try {
@@ -132,6 +191,7 @@ export class AudioBus {
     const now = this.ctx.currentTime;
     this.musicGain.gain.setValueAtTime((Math.max(0, this.musicVolume) / 100) * MUSIC_LEVEL, now);
     this.fxGain.gain.setValueAtTime((Math.max(0, this.effectsVolume) / 100) * FX_LEVEL, now);
+    this.voiceGain?.gain.setValueAtTime(Math.max(0, this.effectsVolume) / 100, now);
   }
 
   /** Make what is sounding match what was asked for. */

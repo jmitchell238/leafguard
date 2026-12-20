@@ -54,7 +54,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg,json,webmanifest,woff2}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg,json,webmanifest,woff2,mp3}'],
         // scenery.png is about 2.5 MB. The default cap would leave it out of the install.
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         // Only Vite's own hashed code files may skip the version check. Left to the default, every file in

@@ -1,4 +1,5 @@
 import type { StickerDef } from '../../data/stickers';
+import { HINT_SAY } from '../../audio/voiceLines';
 import { isDailyStickerId } from '../../save/dailySticker';
 
 /** What a locked sticker teaches. Pictures first (the child cannot read); the line is spoken. */
@@ -12,16 +13,7 @@ export interface StickerHint {
   extra: 'none' | 'stars' | 'arrows';
 }
 
-const SAY: Record<HintKind, string> = {
-  popped: 'Pop one!',
-  boss: 'Beat the boss!',
-  win: 'Win this map!',
-  threeStars: 'Get three stars!',
-  placed: 'Put this friend out!',
-  tier3: 'Make it super strong!',
-  used: 'Use this from your backpack!',
-  daily: 'Play the daily level!',
-};
+const SAY: Record<HintKind, string> = HINT_SAY;
 
 export const HINT_MS = 2000;
 
