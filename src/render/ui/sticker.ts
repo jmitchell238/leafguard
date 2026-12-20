@@ -29,7 +29,15 @@ export function drawSticker(scene: Phaser.Scene, x: number, y: number, def: Stic
   const root = scene.add.container(x, y);
   root.setAngle(tiltFor(def.id));
   if (!earned) {
+    if (isGold(def)) {
+      // Locked gold stickers get a faint gold ring and their mark, so they never look like the plain one.
+      const ring = Math.max(5, size * 0.05);
+      for (const dir of RING) {
+        root.add(filled(scene.add.image(dir.x * ring, dir.y * ring, key).setDisplaySize(w, h), 0xffc928, 0.85));
+      }
+    }
     root.add(filled(scene.add.image(0, 0, key).setDisplaySize(w, h), 0x3a3a3a, 0.5));
+    if (isGold(def)) addGoldMark(scene, root, def, w, h, size);
     return root;
   }
   const border = Math.max(5, size * 0.05);
@@ -44,10 +52,28 @@ export function drawSticker(scene: Phaser.Scene, x: number, y: number, def: Stic
   // Fill the gaps between the eight copies so the border is solid.
   root.add(filled(scene.add.image(0, 0, key).setDisplaySize(w + border * 1.6, h + border * 1.6), edge, 1));
   root.add(scene.add.image(0, 0, key).setDisplaySize(w, h));
-  if (isGold(def)) {
-    const pen = scene.add.graphics();
-    drawStar(pen, w / 2 - size * 0.02, -h / 2 + size * 0.02, size * 0.14, 0xffd24a);
-    root.add(pen);
-  }
+  if (isGold(def)) addGoldMark(scene, root, def, w, h, size);
   return root;
+}
+
+/** The mark on a gold sticker: up arrows for a super-strong friend, three stars for a 3-star map. */
+function addGoldMark(scene: Phaser.Scene, root: Phaser.GameObjects.Container, def: StickerDef, w: number, h: number, size: number): void {
+  const pen = scene.add.graphics();
+  if (def.rule.kind === 'tier3') {
+    const s = size * 0.11;
+    for (const dx of [-s * 1.1, s * 1.1]) {
+      const cx = w / 2 - size * 0.12 + dx;
+      const cy = h / 2 - size * 0.12;
+      pen.fillStyle(0x6b3d00, 1);
+      pen.fillTriangle(cx - s - 3, cy + 3, cx + s + 3, cy + 3, cx, cy - s * 1.3 - 4);
+      pen.fillRect(cx - s * 0.45 - 3, cy, s * 0.9 + 6, s * 1.1 + 3);
+      pen.fillStyle(0x3fcf4a, 1);
+      pen.fillTriangle(cx - s, cy, cx + s, cy, cx, cy - s * 1.3);
+      pen.fillRect(cx - s * 0.45, cy, s * 0.9, s * 1.1);
+    }
+  } else {
+    const r = size * 0.1;
+    [-1, 0, 1].forEach((n) => drawStar(pen, n * r * 2.1, -h / 2 - r * 0.2 + (n === 0 ? -r * 0.4 : 0), r, 0xffd24a));
+  }
+  root.add(pen);
 }
