@@ -96,6 +96,9 @@ interface PathButton {
 }
 
 /** The panel that replaces the shop while a friend is selected. */
+const NAME_W = 108;
+const NAME_H = 80;
+
 export class UpgradePanel {
   readonly root: Phaser.GameObjects.Container;
   private readonly face: Phaser.GameObjects.Image;
@@ -126,7 +129,7 @@ export class UpgradePanel {
     const headY = head.y + head.h / 2;
     this.face = scene.add.image(ICON_CX, headY, friendFrame('acorn_squirrel', 'base', 'idle', 0));
     this.face.setDisplaySize(80, 80);
-    this.nameText = scene.add.text(TEXT_X, headY, '', inkText(24, { wordWrap: { width: 108 } })).setOrigin(0, 0.5);
+    this.nameText = scene.add.text(TEXT_X, headY, '', inkText(24, { wordWrap: { width: NAME_W } })).setOrigin(0, 0.5);
 
     const headerPlate = this.plate(scene, PANEL_HEADER.w, PANEL_HEADER.h);
     const header = scene.add.container(0, 0, [headerPlate, this.face, this.nameText]);
@@ -207,7 +210,12 @@ export class UpgradePanel {
     const aim = this.showAim();
     this.target.setVisible(aim);
     this.face.setTexture(friendFrame(def.id, 'base', 'idle', 0));
+    // Shrink long names (like Thunderclap Bear) until every word fits the plate.
     this.nameText.setText(def.name);
+    for (let size = 24; size > 14; size -= 1) {
+      this.nameText.setFontSize(size);
+      if (this.nameText.width <= NAME_W && this.nameText.height <= NAME_H) break;
+    }
     this.targetText.setText(LABEL[tower.targetMode]);
     this.drawTargetIcon(tower.targetMode);
     this.sellText.setText(String(sellRefund(tower.paid, world.sellRate)));
