@@ -1,6 +1,6 @@
 import type { SimDebug } from '../sim/world';
 
-/** The parent's test switches. Kept on the device under their own key, never inside the save. */
+/** The parent's test switches. Memory only (they last until the page closes), never in the save or on the device. */
 export interface DebugSettings {
   unlockAllMaps: boolean;
   infiniteSeeds: boolean;
@@ -10,6 +10,7 @@ export interface DebugSettings {
   extraSpeed: boolean;
 }
 
+/** Where older builds kept the switches; cleared on load. */
 export const DEBUG_KEY = 'leafguard-debug';
 /** How much faster the game runs with Extra speed on, on top of the normal speed buttons. */
 export const EXTRA_SPEED = 3;
@@ -32,30 +33,6 @@ export interface TextStorage {
 
 export function defaultDebug(): DebugSettings {
   return { unlockAllMaps: false, infiniteSeeds: false, friendsMaxed: false, cantLose: false, bossesOnly: false, extraSpeed: false };
-}
-
-/** Read the switches. Anything missing, broken or not a boolean is Off. */
-export function loadDebug(storage: TextStorage | null): DebugSettings {
-  const settings = defaultDebug();
-  if (!storage) return settings;
-  try {
-    const raw: unknown = JSON.parse(storage.getItem(DEBUG_KEY) ?? 'null');
-    if (typeof raw !== 'object' || raw === null) return settings;
-    for (const key of DEBUG_OPTIONS) if ((raw as Record<string, unknown>)[key] === true) settings[key] = true;
-  } catch {
-    // A broken value just means everything is Off.
-  }
-  return settings;
-}
-
-export function saveDebug(storage: TextStorage | null, settings: DebugSettings): void {
-  if (!storage) return;
-  try {
-    if (anyDebug(settings)) storage.setItem(DEBUG_KEY, JSON.stringify(settings));
-    else storage.removeItem(DEBUG_KEY);
-  } catch {
-    // Storage may be full or blocked; the switches then last until the page closes.
-  }
 }
 
 export function anyDebug(settings: DebugSettings): boolean {
@@ -92,13 +69,24 @@ function browserStorage(): TextStorage | null {
 
 let current: DebugSettings | null = null;
 
-/** The live switches for this page. */
+/**
+ * The live switches for this page. They are kept in memory only, so closing the page turns them all off:
+ * a test switch left on must never silently stop a child's stickers and stars. A value an older build
+ * stored on the device is removed the first time this runs.
+ */
 export function debugNow(): DebugSettings {
-  current ??= loadDebug(browserStorage());
+  if (current === null) {
+    current = defaultDebug();
+    try {
+      browserStorage()?.removeItem(DEBUG_KEY);
+    } catch {
+      // Storage may be blocked; there is nothing to clear then.
+    }
+  }
   return current;
 }
 
 export function setDebug(settings: DebugSettings): void {
+  debugNow();
   current = { ...settings };
-  saveDebug(browserStorage(), current);
 }

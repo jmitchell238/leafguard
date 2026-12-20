@@ -1,15 +1,11 @@
 import { expect, test } from 'vitest';
 import { loadGameData } from '../../src/data/load';
 import {
-  DEBUG_KEY,
   anyDebug,
   changesRun,
   defaultDebug,
-  loadDebug,
   openMaps,
-  saveDebug,
   simDebugOf,
-  type TextStorage,
 } from '../../src/save/debug';
 import { nextTap } from '../../src/save/debugTaps';
 import { STEP, FixedStepper } from '../../src/sim/loop';
@@ -18,35 +14,9 @@ import { DEBUG_SEEDS, World } from '../../src/sim/world';
 
 const data = loadGameData();
 
-function memory(): TextStorage & { map: Map<string, string> } {
-  const map = new Map<string, string>();
-  return {
-    map,
-    getItem: (k) => map.get(k) ?? null,
-    setItem: (k, v) => void map.set(k, v),
-    removeItem: (k) => void map.delete(k),
-  };
-}
-
-test('debug settings default to all off and survive a round trip under their own key', () => {
-  const store = memory();
-  expect(loadDebug(store)).toEqual(defaultDebug());
+test('debug settings default to all off', () => {
   expect(anyDebug(defaultDebug())).toBe(false);
-  const on = { ...defaultDebug(), infiniteSeeds: true, bossesOnly: true };
-  saveDebug(store, on);
-  expect([...store.map.keys()]).toEqual([DEBUG_KEY]);
-  expect(loadDebug(store)).toEqual(on);
-  saveDebug(store, defaultDebug());
-  expect(store.map.size).toBe(0);
-});
-
-test('broken or odd stored values load as off', () => {
-  const store = memory();
-  store.setItem(DEBUG_KEY, '{nope');
-  expect(loadDebug(store)).toEqual(defaultDebug());
-  store.setItem(DEBUG_KEY, JSON.stringify({ cantLose: 'yes', friendsMaxed: true }));
-  expect(loadDebug(store)).toEqual({ ...defaultDebug(), friendsMaxed: true });
-  expect(loadDebug(null)).toEqual(defaultDebug());
+  expect(changesRun(defaultDebug())).toBe(false);
 });
 
 test('unlock all maps opens every map without changing the earned set', () => {

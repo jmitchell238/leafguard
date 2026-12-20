@@ -5,9 +5,7 @@ import {
   anyDebug,
   changesRun,
   defaultDebug,
-  loadDebug,
   openMaps,
-  saveDebug,
   simDebugOf,
   type DebugOption,
   type TextStorage,
@@ -34,36 +32,6 @@ test('simDebugOf passes the four run switches and leaves out map and speed switc
   expect(simDebugOf(all)).toEqual({ infiniteSeeds: true, friendsMaxed: false, cantLose: false, bossesOnly: true });
 });
 
-test('loadDebug with no storage, bad JSON, a non-object or non-true values is all Off', () => {
-  expect(loadDebug(null)).toEqual(defaultDebug());
-  const s = memory();
-  s.map.set(DEBUG_KEY, '{oops');
-  expect(loadDebug(s)).toEqual(defaultDebug());
-  s.map.set(DEBUG_KEY, '5');
-  expect(loadDebug(s)).toEqual(defaultDebug());
-  s.map.set(DEBUG_KEY, 'null');
-  expect(loadDebug(s)).toEqual(defaultDebug());
-  s.map.set(DEBUG_KEY, JSON.stringify({ cantLose: 'true', bossesOnly: 1, infiniteSeeds: true, extra: true }));
-  expect(loadDebug(s)).toEqual({ ...defaultDebug(), infiniteSeeds: true });
-});
-
-test('saveDebug writes only when something is on, removes the key when all Off, and survives a full store', () => {
-  const s = memory();
-  saveDebug(s, { ...defaultDebug(), extraSpeed: true });
-  expect(JSON.parse(s.map.get(DEBUG_KEY)!)).toMatchObject({ extraSpeed: true });
-  saveDebug(s, defaultDebug());
-  expect(s.map.has(DEBUG_KEY)).toBe(false);
-  expect(() => saveDebug(null, defaultDebug())).not.toThrow();
-  const full: TextStorage = {
-    getItem: () => null,
-    setItem: () => {
-      throw new Error('quota');
-    },
-    removeItem: () => undefined,
-  };
-  expect(() => saveDebug(full, { ...defaultDebug(), cantLose: true })).not.toThrow();
-});
-
 test('openMaps gives a fresh copy of the earned set, or every map when unlocked', () => {
   const earned = new Set(['a']);
   const result = openMaps(earned, ['a', 'b', 'c'], defaultDebug());
@@ -75,19 +43,29 @@ test('openMaps gives a fresh copy of the earned set, or every map when unlocked'
 beforeEach(() => vi.resetModules());
 afterEach(() => vi.unstubAllGlobals());
 
-test('debugNow reads the device once and setDebug stores a copy under its own key', async () => {
+test('switches left in storage by an old build are cleared on load and never turn a run into a test run', async () => {
   const s = memory();
-  s.map.set(DEBUG_KEY, JSON.stringify({ bossesOnly: true }));
+  s.map.set(DEBUG_KEY, JSON.stringify({ bossesOnly: true, infiniteSeeds: true, cantLose: true, friendsMaxed: true }));
   vi.stubGlobal('localStorage', s);
   const mod = await import('../../src/save/debug');
-  expect(mod.debugNow().bossesOnly).toBe(true);
+  expect(mod.changesRun(mod.debugNow())).toBe(false);
+  expect(mod.anyDebug(mod.debugNow())).toBe(false);
+  expect(s.map.has(DEBUG_KEY)).toBe(false);
+});
+
+test('setDebug keeps a copy for this page only and never writes to storage', async () => {
+  const s = memory();
+  vi.stubGlobal('localStorage', s);
+  const mod = await import('../../src/save/debug');
   const next = { ...mod.defaultDebug(), cantLose: true };
   mod.setDebug(next);
   next.cantLose = false;
   expect(mod.debugNow().cantLose).toBe(true);
-  expect(JSON.parse(s.map.get(DEBUG_KEY)!)).toMatchObject({ cantLose: true });
-  mod.setDebug(mod.defaultDebug());
-  expect(s.map.has(DEBUG_KEY)).toBe(false);
+  expect(s.map.size).toBe(0);
+  // A new page load (fresh module) starts with everything off.
+  vi.resetModules();
+  const reloaded = await import('../../src/save/debug');
+  expect(reloaded.anyDebug(reloaded.debugNow())).toBe(false);
 });
 
 test('with no localStorage the switches simply last for the page', async () => {
@@ -96,17 +74,4 @@ test('with no localStorage the switches simply last for the page', async () => {
   expect(mod.anyDebug(mod.debugNow())).toBe(false);
   mod.setDebug({ ...mod.defaultDebug(), extraSpeed: true });
   expect(mod.debugNow().extraSpeed).toBe(true);
-});
-
-test('a localStorage that throws on access is treated as missing', async () => {
-  vi.stubGlobal('localStorage', undefined);
-  Object.defineProperty(globalThis, 'localStorage', {
-    configurable: true,
-    get() {
-      throw new Error('denied');
-    },
-  });
-  const mod = await import('../../src/save/debug');
-  expect(mod.anyDebug(mod.debugNow())).toBe(false);
-  Reflect.deleteProperty(globalThis, 'localStorage');
 });

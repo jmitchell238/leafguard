@@ -9,7 +9,9 @@ import { bossFrame, friendFrame, gloopFrame } from '../art';
 import { bookPages, firstPageOf, gridCells, stickerSize, swipeDirection, turned } from '../ui/bookLayout';
 import { drawStar, pictureSign, roundButton, slice, woodText } from '../ui/menu';
 import { powerupKey } from '../ui/icons';
-import { drawSticker } from '../ui/sticker';
+import { ensureDailyBadge } from '../ui/dailyBadge';
+import { drawSticker, stickerKey } from '../ui/sticker';
+import { HINT_MS, hintFor, hintLayout } from '../ui/stickerHint';
 import { bindView } from '../view/viewport';
 import type { ViewContext } from '../view/viewport';
 
@@ -35,6 +37,8 @@ export class BookScene extends Phaser.Scene {
   private pageRoot: Phaser.GameObjects.Container | null = null;
   private tabs: { tab: StickerPage; plate: Phaser.GameObjects.NineSlice; art: Phaser.GameObjects.Image }[] = [];
   private down: { x: number; y: number } | null = null;
+  private hint: Phaser.GameObjects.Container | null = null;
+  private hintTimer: Phaser.Time.TimerEvent | null = null;
 
   constructor() {
     super('Book');
@@ -51,6 +55,8 @@ export class BookScene extends Phaser.Scene {
     const { view } = ctx;
     this.tabs = [];
     this.pageRoot = null;
+    this.hint = null;
+    this.hintTimer = null;
     // The special page lists every surprise sticker earned so far (newest first), so the pages are made from this player's book.
     this.defs = stickerDefsFor((this.registry.get('save') as SaveData | undefined)?.stickers ?? {});
     this.pages = bookPages(this.defs);
@@ -140,6 +146,7 @@ export class BookScene extends Phaser.Scene {
 
   /** Show a page. `direction` slides it in from that side (0 = no slide). */
   private show(index: number, direction: -1 | 0 | 1 = 0): void {
+    this.clearHint();
     const changed = index !== this.index || this.pageRoot === null;
     this.index = index;
     const old = this.pageRoot;
@@ -187,6 +194,7 @@ export class BookScene extends Phaser.Scene {
       if (pointer.getDistance() > 24) return;
       if (!earned) {
         audioBus.play('tap');
+        this.showHint(def, x, y, size);
         return;
       }
       audioBus.play('peel');
@@ -194,5 +202,44 @@ export class BookScene extends Phaser.Scene {
       this.tweens.add({ targets: sticker, angle: sticker.angle + 12, duration: 80, yoyo: true, repeat: 3 });
     });
     return holder;
+  }
+
+  private clearHint(): void {
+    this.hintTimer?.remove(false);
+    this.hintTimer = null;
+    this.hint?.destroy();
+    this.hint = null;
+  }
+
+  /** Tap on a sticker not earned yet: a picture bubble (no reading) for a moment, and a short spoken line. */
+  private showHint(def: StickerDef, x: number, y: number, size: number): void {
+    this.clearHint();
+    const hint = hintFor(def);
+    const view = { left: PAGE.x, right: PAGE.x + PAGE.w, top: PAGE.y, bottom: PAGE.y + PAGE.h };
+    const layout = hintLayout(hint, { x, y, size }, view);
+    const root = this.add.container(layout.x, layout.y).setDepth(20);
+    root.add(this.add.rectangle(0, 0, layout.w, layout.h, 0xfff6dc, 1).setStrokeStyle(6, 0x7a4a24));
+    const key = ensureDailyBadge(this, def) ?? stickerKey(this.textures, def);
+    for (const part of layout.parts) {
+      if (part.type === 'art') {
+        const frame = this.textures.getFrame(key);
+        const fit = part.size / Math.max(frame.width, frame.height);
+        root.add(this.add.image(part.x, part.y, key).setDisplaySize(frame.width * fit, frame.height * fit));
+      } else if (part.type === 'star') {
+        const pen = this.add.graphics();
+        drawStar(pen, part.x, part.y, part.size / 2, 0xffc928);
+        root.add(pen);
+      } else {
+        const pen = this.add.graphics();
+        const r = part.size / 2;
+        pen.fillStyle(0x3fae4a, 1);
+        pen.fillTriangle(part.x, part.y - r, part.x - r, part.y + r * 0.1, part.x + r, part.y + r * 0.1);
+        pen.fillRect(part.x - r * 0.35, part.y + r * 0.1, r * 0.7, r * 0.9);
+        root.add(pen);
+      }
+    }
+    this.hint = root;
+    speak(hint.say);
+    this.hintTimer = this.time.delayedCall(HINT_MS, () => this.clearHint());
   }
 }
