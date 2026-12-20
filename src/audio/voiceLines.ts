@@ -4,7 +4,7 @@
  */
 
 /** Fixed phrases spoken from the scenes. Callers import these so the list cannot drift. */
-export const SAY_HI = 'Hi!';
+export const SAY_HI = "Hi, I'm Pip!";
 export const SAY_PRESENT = 'A present!';
 export const SAY_HOLD_TO_SELL = 'Hold to sell!';
 
