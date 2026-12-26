@@ -146,7 +146,7 @@ The friend's range circle is drawn on the board while it is selected.
 - **Targeting button**: tap to cycle First, Last, Close, Strong, back to First. Each mode has an icon and a word.
 - **Upgrade button**: shows the next upgrade on that path (picture, name, price, three dots with filled dots for tiers owned). One tap buys it at once: the game speaks the upgrade and flashes its big picture. Tapping an upgrade you cannot afford (or a MAX path) only speaks what it does and does not buy. Greyed if too expensive (Section 8.2). A finished path shows "MAX".
 - **Sell button**: returns the difficulty's `sellRate` (Easy 100%, Normal 75%) of the seeds spent on that friend (Section 6). On Easy it sells at once. On Normal the player must hold it for 0.6 seconds.
-- **Play / Fast button**: before a round it shows a green Play arrow. Tap to start the next round. While a round runs it shows a double arrow; tap to toggle between normal speed (x1) and fast (x3). It is the same button in the same place. If Auto Start is on, the next round starts 1.5 seconds after a round ends.
+- **Play / Fast button**: before a round it shows a green Play arrow. Tap to start the next round. While a round runs it shows a double arrow; tap to toggle between normal speed (x1) and fast (x3). It is the same button in the same place. If Auto Start is on, the next round starts 1.5 seconds after a round ends. The first round after opening a map, Continue, or Try Round Again always waits for Play, so there is time to plan.
 - **Pause button**: opens the pause overlay (Section 12) and stops the simulation.
 - A popped gloop shows a small confetti burst and a floating "+1" (seeds) that drifts up toward the seeds counter.
 - A leak shakes the hearts counter and shows "-N".

@@ -63,6 +63,8 @@ export class World {
   phase: Phase = 'idle';
   speed: 0 | 1 | 2 | 3 = 1;
   autoStart = false;
+  /** True from the end of a round until the next starts. A new or resumed map stays false, so it waits for Play. */
+  roundJustEnded = false;
   towers: TowerState[] = [];
   events: SimEvent[] = [];
   readonly enemies = new EnemyPool();
@@ -145,6 +147,11 @@ export class World {
     this.autosave = toAutosave(this);
   }
 
+  /** Auto Start may start the next round: only after a round has ended on this board. */
+  get autoStartDue(): boolean {
+    return this.autoStart && this.phase === 'idle' && this.roundJustEnded;
+  }
+
   /** Fill the backpack from counts: unknown ids dropped, each a whole number, 0 or more. Missing ids get startCount. */
   setBackpack(counts?: Record<string, number>): void {
     const { items, startCount } = this.source.powerups;
@@ -202,7 +209,10 @@ export class World {
     stepProjectiles(this, dt);
     const phase = this.phase;
     finishRound(this);
-    if (phase === 'running' && this.phase === 'idle') this.autosave = toAutosave(this);
+    if (phase === 'running' && this.phase === 'idle') {
+      this.roundJustEnded = true;
+      this.autosave = toAutosave(this);
+    }
     this.holdSeeds();
     this.time += dt;
   }
@@ -213,6 +223,7 @@ export class World {
     const round = this.rounds.find((entry) => entry.round === this.round);
     if (!round) return { ok: false, reason: 'game_over' };
     this.phase = 'running';
+    this.roundJustEnded = false;
     this.roundStartedAt = this.time;
     this.groups = liveGroups(round.groups);
     this.bossQueue = bossSchedule(round, this);
@@ -229,6 +240,7 @@ export class World {
     this.hearts = restored.hearts;
     this.round = restored.round;
     this.phase = 'idle';
+    this.roundJustEnded = false;
     this.towers = restored.towers;
     this.nextTowerUid = restored.nextTowerUid;
     this.groups = [];
