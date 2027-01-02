@@ -122,6 +122,14 @@ describe('jukebox', () => {
     expect(store.size).toBe(7);
   });
 
+  it('the saved switches at boot neither play nor download anything', async () => {
+    const box = make();
+    box.refresh();
+    await settle();
+    expect(FakeAudio.all).toHaveLength(0);
+    expect(store.size).toBe(0);
+  });
+
   it('a song ends, there is quiet, then a different one', async () => {
     const box = make();
     box.unlock();

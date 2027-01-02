@@ -233,7 +233,11 @@ export function createJukebox(options: JukeboxOptions): Jukebox {
   function forget(player: Player): void {
     stopFade(player);
     player.element.pause();
-    if (player.blobUrl) URL.revokeObjectURL(player.blobUrl);
+    if (!player.blobUrl) return;
+    // Let go of the song before its address is withdrawn, or the player logs a failed load.
+    player.element.removeAttribute?.('src');
+    player.element.load?.();
+    URL.revokeObjectURL(player.blobUrl);
     player.blobUrl = null;
   }
 
@@ -496,7 +500,8 @@ export function createJukebox(options: JukeboxOptions): Jukebox {
     setPlace,
     refresh() {
       if (!enabled()) return stop();
-      if (!unlocked) return unlock();
+      // Only a tap starts the music: the saved switches are applied at boot, long before one.
+      if (!unlocked) return;
       if (!current && !gapTimer) {
         void playNext();
         void fillCache();
