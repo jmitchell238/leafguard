@@ -1,3 +1,5 @@
+import { SONGS } from '../audio/songs';
+
 /** Words and library list for the About screen. One source: the LICENSE file and tests check it. */
 
 export const COMPANY = '238 Apps';
@@ -10,7 +12,10 @@ export const LIBRARIES: readonly { pkg: string; name: string; license: string }[
 ];
 
 /** Third-party art that is not a code library. */
-export const ASSETS: readonly { name: string; license: string }[] = [{ name: 'Kenney UI icons', license: 'CC0' }];
+export const ASSETS: readonly { name: string; license: string }[] = [
+  { name: 'Kenney UI icons', license: 'CC0' },
+  { name: 'Music by Kevin MacLeod (incompetech.com)', license: 'CC BY 4.0' },
+];
 
 export const COPYRIGHT_LINE = `Copyright (c) 2026 ${COMPANY}. All rights reserved.`;
 export const PERMISSION_LINE = `No one may copy, modify or redistribute the code or images of this game without written permission from ${COMPANY}.`;
@@ -20,6 +25,13 @@ export interface AboutSection {
   heading: string;
   /** Short paragraphs; each is drawn as its own block so the scroller can hide whole blocks. */
   paragraphs: string[];
+}
+
+/** The credit each song's licence asks for: title, author, source, licence and what was changed. */
+export function songLines(): string[] {
+  return SONGS.map(
+    (s) => `Music: "${s.title}" by ${s.author}. Source: ${s.source} Licence: ${s.license}, ${s.licenseUrl} Changes: ${s.changes}.`,
+  );
 }
 
 export function thirdPartyLines(): string[] {
@@ -55,7 +67,9 @@ export function aboutSections(version: string): AboutSection[] {
       paragraphs: [
         "The painted art was generated with AI using Figma's image generator, from original prompts, in a storybook style.",
         'UI icons by Kenney (CC0).',
-        "Music and sound effects are generated live in the game's code. There are no recordings.",
+        'Sound effects made for this game with ElevenLabs from our own descriptions, then trimmed and volume adjusted.',
+        "The friends' voice is a recorded text-to-speech voice.",
+        ...songLines(),
         `Built with Phaser (MIT) and these libraries: ${LIBRARIES.map((l) => `${l.name} (${l.license})`).join(', ')}.`,
       ],
     },

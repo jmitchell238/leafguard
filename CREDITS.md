@@ -1,12 +1,12 @@
 # Credits
 
-Leafguard's pictures and sounds are original to this game.
+Leafguard's pictures and sound effects are original to this game. The music is by Kevin MacLeod under CC BY 4.0 (see Music).
 
 | Asset | Author | Source | License | Date |
 |---|---|---|---|---|
 | Meadow, friends, gloops, and shots in `public/assets/` | Leafguard | Painted for this game | Original | 2026-12-14 |
 | Wooden menu signs and stars in `public/assets/ui/` | Leafguard | Painted for this game | Original | 2026-12-14 |
-| Effect tones (pop, place, upgrade, leak, win, lose) | Leafguard | Short notes made in the browser with Web Audio in `src/audio/audio.ts` | Original | 2026-12-14 |
+| Sound effects (`public/audio/sfx/`), prompts in `data/sfx.json`'s maker `games-refresh/sounds/leafguard.json` | Leafguard | Generated with ElevenLabs Sound Effects from our own prompts, trimmed and volume adjusted; Web Audio tones in `src/audio/sfx.ts` stand in when a file is missing | Original, used under the account's terms | 2027-01-02 |
 | Map kit: lawn, footpath strip, trees, bushes, flowers and props (`public/assets/kit.png`) and the panoramic title painting (`public/assets/ui/title_wide.jpg`), sources in `art/gen/` | Leafguard | Generated with an AI image model (Figma image generator), original, cut and packed by `tools/cut-gen-kit.py` | Original | 2026-12-15 |
 | Boss jellies (Big Berry, Pumpkin Pudding, Grape Gulper, King Jelly) in `public/assets/gloops.png`, source `art/gen/bosses.png` | Leafguard | Generated with an AI image model, original, cut by `tools/cut-bosses.py` | Original | 2026-12-16 |
 | Theme map kits: Autumn Woods, Lily Pond and Snowy Hill props, grounds and roads (`public/assets/kit_autumn.png`, `kit_pond.png`, `kit_snow.png`), sources in `art/gen/` | Leafguard | Generated with an AI image model (Figma image generator), original, cut and packed by `tools/cut-gen-kit.py themes` | Original | 2026-12-16 |
@@ -19,8 +19,23 @@ Leafguard's pictures and sounds are original to this game.
 | Treehouse decorations (pumpkin, flag, flower pots, lantern, bird house, wind chime, string lights, rope swing, telescope, hammock, pet bird, slide) in `public/assets/decor/`, source `art/gen/decor_sheet.png` | Leafguard | Generated with an AI image model (Figma image generator), original, cut by `tools/cut-decor-art.py` | Original | 2026-12-18 |
 | Squirrel animation sprite sheets: idle, throw to the side / up / down and the triple-toss special, packed into `public/assets/anim/squirrel.png` + `squirrel.json` (launch points in `squirrel_anchors.json`), sources `art/gen/squirrel_sheet.png`, `squirrel_throw_up.png`, `squirrel_throw_down.png`, `squirrel_special.png` | Leafguard | Generated with an AI image model (Figma image generator), original, cut and matched by `tools/cut-sprite-sheet.py` | Original | 2026-12-18 |
 
-No third-party sound files are shipped. The tones stay quiet, and nothing plays until the first tap.
 | Porcupine Pal animation sprite sets: idle, quills to the side / up / down and the Quill Fountain special, packed into `public/assets/anim/porcupine_pal.png` + `porcupine_pal.json` (launch points in `porcupine_pal_anchors.json`), sources `art/gen/porcupine_sheet.png`, `porcupine_up.png`, `porcupine_down.png`, `porcupine_special.png` | Leafguard | Generated with an AI image model (Figma image generator), original, cut and matched by `tools/cut-sprite-sheet.py porcupine_pal` | Original | 2026-12-18 |
 | Thunderclap Bear animation sprite sets: idle, clap to the side / up / down (a stomp) and the Giant Clap jump special, packed into `public/assets/anim/thunderclap_bear.png` + `thunderclap_bear.json` (launch points in `thunderclap_bear_anchors.json`), sources `art/gen/bear_sheet.png`, `bear_up.png`, `bear_down.png`, `bear_special.png` | Leafguard | Generated with an AI image model (Figma image generator), original, cut and matched by `tools/cut-sprite-sheet.py thunderclap_bear` | Original | 2026-12-18 |
 | Snowball Penguin animation sprite sets: idle, snowball throw to the side / up / down and the Blizzard special, packed into `public/assets/anim/snowball_penguin.png` + `snowball_penguin.json` (launch points in `snowball_penguin_anchors.json`), sources `art/gen/penguin_sheet.png`, `penguin_up.png`, `penguin_down.png`, `penguin_special.png` | Leafguard | Generated with an AI image model (Figma image generator), original, cut and matched by `tools/cut-sprite-sheet.py snowball_penguin` | Original | 2026-12-18 |
 | Honey Bee animation sprite sets: hover idle, honey spray to the side / up / down and the Honey Hose special, packed into `public/assets/anim/honey_bee.png` + `honey_bee.json` (launch points in `honey_bee_anchors.json`), sources `art/gen/bee_sheet.png`, `bee_up.png`, `bee_down.png`, `bee_special.png` | Leafguard | Generated with an AI image model (Figma image generator), original, cut and matched by `tools/cut-sprite-sheet.py honey_bee` | Original | 2026-12-18 |
+
+Nothing plays until the first tap.
+
+## Music
+
+| Song | Author | Source | Licence and changes | Date |
+|---|---|---|---|---|
+| "Daily Beetle" (`public/music/daily-beetle.mp3`) | Kevin MacLeod (incompetech.com) | [source](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Daily%20Beetle.mp3) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); changes: shortened, converted and volume adjusted | 2027-01-02 |
+| "Thatched Villagers" (`public/music/thatched-villagers.mp3`) | Kevin MacLeod (incompetech.com) | [source](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Thatched%20Villagers.mp3) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); changes: converted and volume adjusted | 2027-01-02 |
+| "Happy Bee" (`public/music/happy-bee.mp3`) | Kevin MacLeod (incompetech.com) | [source](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Happy%20Bee.mp3) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); changes: shortened, converted and volume adjusted | 2027-01-02 |
+| "Fiddles McGinty" (`public/music/fiddles-mcginty.mp3`) | Kevin MacLeod (incompetech.com) | [source](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fiddles%20McGinty.mp3) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); changes: converted and volume adjusted | 2027-01-02 |
+| "Whimsy Groove" (`public/music/whimsy-groove.mp3`) | Kevin MacLeod (incompetech.com) | [source](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Whimsy%20Groove.mp3) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); changes: converted and volume adjusted | 2027-01-02 |
+| "Winner Winner!" (`public/music/winner-winner.mp3`) | Kevin MacLeod (incompetech.com) | [source](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Winner%20Winner.mp3) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); changes: converted and volume adjusted | 2027-01-02 |
+| "Fuzzball Parade" (`public/music/fuzzball-parade.mp3`) | Kevin MacLeod (incompetech.com) | [source](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fuzzball%20Parade.mp3) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); changes: shortened, converted and volume adjusted | 2027-01-02 |
+| "Procession of the King" (`public/music/procession-of-the-king.mp3`) | Kevin MacLeod (incompetech.com) | [source](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Procession%20of%20the%20King.mp3) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); changes: converted and volume adjusted | 2027-01-02 |
+| "Chee Zee Jungle" (`public/music/chee-zee-jungle.mp3`) | Kevin MacLeod (incompetech.com) | [source](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Chee%20Zee%20Jungle.mp3) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); changes: converted and volume adjusted | 2027-01-02 |

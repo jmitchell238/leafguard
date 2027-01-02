@@ -71,7 +71,8 @@ export class AboutScene extends Phaser.Scene {
       top += before;
       const text = this.add.text(WINDOW.x, WINDOW.y + top, value, {
         fontFamily: FONT,
-        wordWrap: { width: WINDOW.w - 30 },
+        // Advanced wrap breaks a long web address that has no spaces.
+        wordWrap: { width: WINDOW.w - 30, useAdvancedWrap: true },
         ...style,
       });
       this.blocks.push({ text, top, height: text.height });
