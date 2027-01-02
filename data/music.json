@@ -1,0 +1,8 @@
+{
+  "_note": "Where each song plays. gap is the quiet between songs in seconds; an interlude gives the song it interrupted back afterwards. Credits for the songs are in data/tracks.json.",
+  "places": {
+    "menu": { "ids": ["daily-beetle", "thatched-villagers"], "gap": [10, 30] },
+    "play": { "ids": ["happy-bee", "fiddles-mcginty", "whimsy-groove", "winner-winner", "fuzzball-parade"], "gap": [10, 40] },
+    "boss": { "ids": ["procession-of-the-king", "chee-zee-jungle"], "gap": [1, 4], "interlude": true }
+  }
+}

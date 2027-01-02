@@ -4,7 +4,7 @@ import { log, logWarn } from '../../platform/log';
 import { eventLogLines } from '../eventLog';
 import { starsForWin } from '../../sim/stars';
 import { loadGameData } from '../../data/load';
-import { audioBus } from '../../audio/audio';
+import { audioBus, throwSound } from '../../audio/audio';
 import { speak } from '../../audio/speech';
 import { powerupsData } from '../../data/powerups';
 import { anyDebug, debugNow } from '../../save/debug';
@@ -1171,7 +1171,13 @@ export class HudScene extends Phaser.Scene {
       if (event.type === 'enemyPopped') {
         pops += 1;
         if (pops <= 3) audioBus.play('pop');
-      } else if (event.type === 'enemyLeaked') audioBus.play('leak');
+      } else if (event.type === 'towerFired') {
+        const tower = this.world.towers.find((entry) => entry.uid === event.towerUid);
+        const sound = tower ? throwSound(tower.towerId) : null;
+        if (sound) audioBus.play(sound);
+      } else if (event.type === 'towerSold') audioBus.play('sell');
+      else if (event.type === 'bossMove') audioBus.play(event.move === 'phase' ? 'boss' : 'bossMove');
+      else if (event.type === 'enemyLeaked') audioBus.play('leak');
       else if (event.type === 'towerPlaced' || event.type === 'towerMoved') audioBus.play('place');
       else if (event.type === 'towerUpgraded') audioBus.play('upgrade');
       else if (event.type === 'powerupUsed') audioBus.play('powerup');

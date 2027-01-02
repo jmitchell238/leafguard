@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AudioBus } from '../../src/audio/audio';
-import { TRACKS, eventsAt, midiToFreq, parseNotes } from '../../src/audio/music';
 import { cueLength, cueVoices, type Cue } from '../../src/audio/sfx';
 import { isOn, toggled } from '../../src/save/audioSettings';
 import { defaultSave, defaultSettings } from '../../src/save/types';
@@ -35,37 +34,6 @@ class FakeCtx {
   createGain(): FakeNode { return new FakeNode(); }
   createOscillator(): FakeNode { return new FakeNode(); }
 }
-
-describe('music data', () => {
-  it('has three tracks whose bass, lead and loop length line up', () => {
-    for (const id of ['menu', 'play', 'boss'] as const) {
-      const track = TRACKS[id];
-      expect(track.steps).toBe(64);
-      expect(track.lead.length).toBeGreaterThan(10);
-      expect(track.bass.length).toBe(16);
-      for (const note of [...track.lead, ...track.bass]) {
-        expect(note.step + note.len).toBeLessThanOrEqual(track.steps + 3);
-        expect(note.midi).toBeGreaterThan(30);
-        expect(note.midi).toBeLessThan(100);
-      }
-    }
-    expect(TRACKS.boss.bpm).toBeGreaterThan(TRACKS.play.bpm);
-    expect(TRACKS.play.bpm).toBeGreaterThan(TRACKS.menu.bpm);
-  });
-  it('parses notes and rests', () => {
-    expect(parseNotes('C5 - A4:2')).toEqual({
-      notes: [{ step: 0, midi: 72, len: 1 }, { step: 2, midi: 69, len: 2 }],
-      steps: 4,
-    });
-    expect(() => parseNotes('H9')).toThrow();
-    expect(midiToFreq(69)).toBeCloseTo(440);
-  });
-  it('finds what starts on a step', () => {
-    expect(eventsAt(TRACKS.menu, 0).lead?.midi).toBe(76);
-    expect(eventsAt(TRACKS.menu, 0).bass?.midi).toBe(48);
-    expect(eventsAt(TRACKS.menu, 1).lead).toBeNull();
-  });
-});
 
 describe('sound cues', () => {
   it('every cue has soft, short voices', () => {
@@ -111,49 +79,13 @@ describe('AudioBus with a fake AudioContext', () => {
     delete (globalThis as { AudioContext?: unknown }).AudioContext;
   });
 
-  it('plays nothing before the first tap, then starts the asked-for track', () => {
+  it('remembers the place the game asked music for', () => {
     const bus = new AudioBus();
     bus.setTrack('menu');
+    bus.unlock();
     expect(bus.track).toBe('menu');
-    expect(bus.playing).toBeNull();
-    bus.unlock();
-    expect(bus.playing).toBe('menu');
-    expect(fake.started).toBeGreaterThan(0);
-  });
-
-  it('switches track and keeps scheduling while the clock moves', () => {
-    const bus = new AudioBus();
-    bus.unlock();
-    bus.setTrack('menu');
-    bus.setTrack('play');
-    expect(bus.playing).toBe('play');
-    const before = fake.started;
-    fake.ctx!.currentTime = 2;
-    vi.advanceTimersByTime(100);
-    expect(fake.started).toBeGreaterThan(before);
     bus.setTrack('boss');
-    expect(bus.playing).toBe('boss');
-  });
-
-  it('Music OFF stops the music at once and ON brings it back', () => {
-    const bus = new AudioBus();
-    bus.unlock();
-    bus.setTrack('play');
-    bus.setMusicVolume(0);
-    expect(bus.playing).toBeNull();
-    const before = fake.started;
-    fake.ctx!.currentTime = 5;
-    vi.advanceTimersByTime(500);
-    expect(fake.started).toBe(before);
-    bus.setMusicVolume(70);
-    expect(bus.playing).toBe('play');
-  });
-
-  it('Music OFF at boot (before the tap) is respected', () => {
-    const bus = new AudioBus();
-    bus.setMusicVolume(0);
-    bus.setTrack('menu');
-    bus.unlock();
+    expect(bus.jukebox.status().place).toBe('boss');
     expect(bus.playing).toBeNull();
   });
 

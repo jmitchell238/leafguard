@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { AudioBus } from '../../src/audio/audio';
+import { AudioBus, throwSound } from '../../src/audio/audio';
 import { cueLength, cueVoices, playCue, type Cue } from '../../src/audio/sfx';
 
 class Param {
@@ -123,18 +123,19 @@ test('hiding the page suspends the sound and showing it resumes', () => {
   expect(ctx.resume).toHaveBeenCalled();
 });
 
-test('asking for the same track again changes nothing, and a delayed track waits', () => {
+test('a friend throw and selling are recordings only: no synth stands in', () => {
   const bus = new AudioBus();
   bus.unlock();
-  bus.setTrack('play');
-  const ctx = (bus as unknown as { ctx: Ctx }).ctx;
-  const count = oscs.length;
-  bus.setTrack('play');
-  expect(oscs.length).toBe(count);
-  bus.setTrack('boss', 1.5);
-  expect(bus.playing).toBe('boss');
-  expect(ctx.currentTime).toBe(0);
-  vi.advanceTimersByTime(2000);
+  const before = oscs.length;
+  bus.play('throw_acorn');
+  bus.play('sell');
+  bus.play('bossMove');
+  expect(oscs.length).toBe(before);
+});
+
+test('every friend has a throw sound', () => {
+  for (const id of ['acorn_squirrel', 'porcupine_pal', 'snowball_penguin', 'thunderclap_bear', 'honey_bee']) expect(throwSound(id)).toMatch(/^throw_/);
+  expect(throwSound('nobody')).toBeNull();
 });
 
 test('effects volume zero blocks play and a throwing cue never reaches the game', () => {

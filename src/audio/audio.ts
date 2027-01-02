@@ -1,54 +1,87 @@
-/** Sound and music made in the browser. Nothing plays until the first tap. */
-import { eventsAt, midiToFreq, stepSeconds, TRACKS, type NoteEvent, type Track, type TrackId } from './music';
+/** Sound and music. Songs and recorded effects, with the synth cues as the stand-in. Nothing plays until the first tap. */
+import sfxTable from '../../data/sfx.json';
+import { createJukebox, type Jukebox, type LevelSetter } from './jukebox';
 import { log, logWarn } from '../platform/log';
+import { createSamples, type Samples } from './samples';
 import { playCue, type Cue } from './sfx';
+import { PLACES, songFiles, type TrackId } from './songs';
 
 export type { Cue } from './sfx';
-export type { TrackId } from './music';
+export type { TrackId } from './songs';
+
+/** Sounds that only exist as recordings: the friends' throws, selling and a boss's tricks. */
+export type RecordedCue = 'sell' | 'bossMove' | 'throw_acorn' | 'throw_quill' | 'throw_snowball' | 'throw_clap' | 'throw_honey';
+export type SoundId = Cue | RecordedCue;
+
+const THROWS: Readonly<Record<string, RecordedCue>> = {
+  acorn_squirrel: 'throw_acorn',
+  porcupine_pal: 'throw_quill',
+  snowball_penguin: 'throw_snowball',
+  thunderclap_bear: 'throw_clap',
+  honey_bee: 'throw_honey',
+};
+
+/** The sound of a friend's attack. */
+export function throwSound(towerId: string): RecordedCue | null {
+  return THROWS[towerId] ?? null;
+}
 
 type AudioCtor = typeof AudioContext;
 
-const MUSIC_LEVEL = 0.16;
 const FX_LEVEL = 0.22;
-const LOOKAHEAD = 0.25;
-const TIMER_MS = 50;
-const FADE = 0.6;
-const POP_GAP = 0.04;
+/** The saved Music level that means "as made": the songs are quiet files played at full volume. */
+const MUSIC_FULL = 70;
+/** The saved Sounds level at which the recorded effects play as made. */
+const SAMPLE_FULL = 80;
+/** Music under a speaking voice. */
+const DUCK = 0.3;
+/** The least seconds between two of the same sound. */
+const GAPS: Partial<Record<SoundId, number>> = {
+  pop: 0.04,
+  tap: 0.03,
+  sell: 0.1,
+  bossMove: 0.8,
+  throw_acorn: 0.14,
+  throw_quill: 0.18,
+  throw_snowball: 0.25,
+  throw_clap: 0.3,
+  throw_honey: 0.16,
+};
+const RECORDED_ONLY: ReadonlySet<SoundId> = new Set<SoundId>(['sell', 'bossMove', 'throw_acorn', 'throw_quill', 'throw_snowball', 'throw_clap', 'throw_honey']);
 
-interface Running {
-  id: TrackId;
-  track: Track;
-  gain: GainNode;
-  step: number;
-  next: number;
-  timer: ReturnType<typeof setInterval>;
-}
+const base = (): string => import.meta.env?.BASE_URL ?? '/';
 
 export class AudioBus {
   private ctx: AudioContext | null = null;
-  private musicGain: GainNode | null = null;
   private fxGain: GainNode | null = null;
+  private sampleGain: GainNode | null = null;
   private voiceGain: GainNode | null = null;
   private voiceSource: AudioBufferSourceNode | null = null;
   private voiceToken = 0;
   private readonly voiceBuffers = new Map<string, Promise<AudioBuffer>>();
-  private running: Running | null = null;
   private wanted: TrackId | null = null;
-  private wantedAfter = 0;
-  private lastPop = -1;
-  private popCount = 0;
+  private readonly lastPlayed = new Map<SoundId, number>();
+  private readonly samples: Samples = createSamples({ clips: sfxTable, base: base() });
+  /** The music player; it follows the Music switch and the page being hidden. */
+  readonly jukebox: Jukebox = createJukebox({
+    game: 'leafguard',
+    files: songFiles(base()),
+    places: PLACES,
+    enabled: () => this.musicVolume > 0,
+    attach: (element) => this.attach(element),
+  });
   musicVolume = 70;
   effectsVolume = 80;
   unlocked = false;
 
-  /** The track the game asked for (it plays only while Music is on and the first tap has happened). */
+  /** The place the game asked music for. */
   get track(): TrackId | null {
     return this.wanted;
   }
 
-  /** The track that is really sounding right now, or null. */
-  get playing(): TrackId | null {
-    return this.running?.id ?? null;
+  /** The song that is on right now, or null (off, not tapped yet, or in the quiet between songs). */
+  get playing(): string | null {
+    return this.jukebox.status().current;
   }
 
   /** For the log: whether sound is unlocked and what the audio context says. */
@@ -68,19 +101,20 @@ export class AudioBus {
     try {
       this.ctx = new Ctx();
       void this.ctx.resume();
-      this.musicGain = this.ctx.createGain();
       this.fxGain = this.ctx.createGain();
-      this.musicGain.connect(this.ctx.destination);
       this.fxGain.connect(this.ctx.destination);
+      this.sampleGain = this.ctx.createGain();
+      this.sampleGain.connect(this.ctx.destination);
       this.voiceGain = this.ctx.createGain();
       this.voiceGain.connect(this.ctx.destination);
       this.applyVolumes();
       this.unlocked = true;
       log('audio', 'unlocked', { ctx: this.ctx.state });
+      this.samples.preload(this.ctx);
       if (typeof document !== 'undefined') {
         document.addEventListener('visibilitychange', this.onVisibility);
+        if (typeof window !== 'undefined') this.jukebox.listen();
       }
-      this.syncMusic();
     } catch (error) {
       logWarn('audio', 'unlock failed', { error: String(error) });
       this.ctx = null;
@@ -90,8 +124,8 @@ export class AudioBus {
 
   setMusicVolume(volume: number): void {
     this.musicVolume = volume;
-    this.applyVolumes();
-    this.syncMusic();
+    this.applyMusicLevel();
+    this.jukebox.refresh();
   }
 
   setEffectsVolume(volume: number): void {
@@ -99,25 +133,26 @@ export class AudioBus {
     this.applyVolumes();
   }
 
-  /** Ask for a track. `after` waits that many seconds before it starts (so a jingle can finish). */
+  /** Ask for a place's music. `after` waits that many seconds before it starts (so a jingle can finish). */
   setTrack(id: TrackId, after = 0): void {
     if (this.wanted === id) return;
     this.wanted = id;
-    this.wantedAfter = after;
-    this.syncMusic();
+    this.jukebox.setPlace(id, after);
   }
 
-  play(cue: Cue): void {
-    if (!this.unlocked || !this.ctx || !this.fxGain || this.effectsVolume <= 0) return;
+  play(cue: SoundId): void {
+    const ctx = this.ctx;
+    if (!this.unlocked || !ctx || !this.fxGain || !this.sampleGain || this.effectsVolume <= 0) return;
     try {
-      let variant = 0;
-      if (cue === 'pop') {
-        const now = this.ctx.currentTime;
-        if (now - this.lastPop < POP_GAP) return;
-        this.lastPop = now;
-        variant = this.popCount++;
+      const gap = GAPS[cue];
+      if (gap) {
+        const now = ctx.currentTime;
+        const last = this.lastPlayed.get(cue);
+        if (last !== undefined && now - last < gap) return;
+        this.lastPlayed.set(cue, now);
       }
-      playCue(this.ctx, this.fxGain, cue, variant);
+      if (this.samples.play(cue, ctx, this.sampleGain) || RECORDED_ONLY.has(cue)) return;
+      playCue(ctx, this.fxGain, cue as Cue);
     } catch {
       // A refused sound must not stop the game.
     }
@@ -153,10 +188,13 @@ export class AudioBus {
       source.buffer = buffer;
       source.connect(gain);
       source.onended = () => {
-        if (this.voiceSource === source) this.voiceSource = null;
+        if (this.voiceSource !== source) return;
+        this.voiceSource = null;
+        this.applyMusicLevel();
       };
       this.voiceSource = source;
       source.start();
+      this.applyMusicLevel();
       return true;
     } catch (error) {
       logWarn('audio', 'voice clip failed', { url, error: String(error) });
@@ -169,6 +207,7 @@ export class AudioBus {
     if (cancelPending) this.voiceToken++;
     const source = this.voiceSource;
     this.voiceSource = null;
+    this.applyMusicLevel();
     try {
       source?.stop();
     } catch {
@@ -187,100 +226,32 @@ export class AudioBus {
   };
 
   private applyVolumes(): void {
-    if (!this.ctx || !this.musicGain || !this.fxGain) return;
+    if (!this.ctx || !this.fxGain || !this.sampleGain) return;
     const now = this.ctx.currentTime;
-    this.musicGain.gain.setValueAtTime((Math.max(0, this.musicVolume) / 100) * MUSIC_LEVEL, now);
-    this.fxGain.gain.setValueAtTime((Math.max(0, this.effectsVolume) / 100) * FX_LEVEL, now);
-    this.voiceGain?.gain.setValueAtTime(Math.max(0, this.effectsVolume) / 100, now);
+    const effects = Math.max(0, this.effectsVolume);
+    this.fxGain.gain.setValueAtTime((effects / 100) * FX_LEVEL, now);
+    this.sampleGain.gain.setValueAtTime(effects / SAMPLE_FULL, now);
+    this.voiceGain?.gain.setValueAtTime(effects / 100, now);
   }
 
-  /** Make what is sounding match what was asked for. */
-  private syncMusic(): void {
-    if (!this.ctx || !this.musicGain) return;
-    const want = this.musicVolume > 0 ? this.wanted : null;
-    if (this.running?.id === want) return;
-    if (this.running) this.retire(this.running, want === null);
-    if (!want) return;
-    this.startTrack(want);
+  private applyMusicLevel(): void {
+    const level = Math.max(0, Math.min(1, this.musicVolume / MUSIC_FULL));
+    this.jukebox.setLevel(level * (this.voiceSource ? DUCK : 1));
   }
 
-  /** Stop a running track: a quick fade on a switch, at once when music is turned off. */
-  private retire(run: Running, immediate: boolean): void {
-    clearInterval(run.timer);
-    this.running = null;
+  /** Put a music player through Web Audio, so its level can be set on an iPhone too. */
+  private attach(element: HTMLAudioElement): LevelSetter | null {
     const ctx = this.ctx;
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    run.gain.gain.cancelScheduledValues(now);
-    if (immediate) {
-      run.gain.gain.setValueAtTime(0, now);
-      run.gain.disconnect();
-      return;
+    if (!ctx?.createMediaElementSource) return null;
+    try {
+      const gain = ctx.createGain();
+      ctx.createMediaElementSource(element).connect(gain);
+      gain.connect(ctx.destination);
+      return (level) => void (gain.gain.value = level);
+    } catch (error) {
+      logWarn('audio', 'music stays outside Web Audio', { error: String(error) });
+      return null;
     }
-    run.gain.gain.setValueAtTime(run.gain.gain.value, now);
-    run.gain.gain.linearRampToValueAtTime(0, now + FADE);
-    setTimeout(() => {
-      try {
-        run.gain.disconnect();
-      } catch {
-        // already gone
-      }
-    }, (FADE + LOOKAHEAD + 0.3) * 1000);
-  }
-
-  private startTrack(id: TrackId): void {
-    const ctx = this.ctx;
-    const out = this.musicGain;
-    if (!ctx || !out) return;
-    const track = TRACKS[id];
-    const gain = ctx.createGain();
-    const now = ctx.currentTime;
-    const begin = now + (this.wantedAfter > 0 ? this.wantedAfter : 0.05);
-    this.wantedAfter = 0;
-    gain.gain.setValueAtTime(0, now);
-    gain.gain.setValueAtTime(0, begin);
-    gain.gain.linearRampToValueAtTime(1, begin + FADE);
-    gain.connect(out);
-    const run: Running = { id, track, gain, step: 0, next: begin, timer: 0 as unknown as Running['timer'] };
-    run.timer = setInterval(() => this.pump(run), TIMER_MS);
-    this.running = run;
-    this.pump(run);
-  }
-
-  /** Schedule every step that starts in the next quarter second. */
-  private pump(run: Running): void {
-    const ctx = this.ctx;
-    if (!ctx || this.running !== run) return;
-    const stepLen = stepSeconds(run.track);
-    while (run.next < ctx.currentTime + LOOKAHEAD) {
-      const events = eventsAt(run.track, run.step);
-      if (events.lead) this.note(run, events.lead, run.next, stepLen, run.track.leadWave, 0.5, 0.02);
-      if (events.bass) this.note(run, events.bass, run.next, stepLen, 'sine', 0.55, 0.03);
-      if (events.tick) this.note(run, { step: run.step, midi: 96, len: 1 }, run.next, stepLen, 'sine', 0.06, 0.003);
-      run.step = (run.step + 1) % run.track.steps;
-      run.next += stepLen;
-    }
-  }
-
-  private note(run: Running, note: NoteEvent, at: number, stepLen: number, type: OscillatorType, peak: number, attack: number): void {
-    const ctx = this.ctx;
-    if (!ctx) return;
-    const dur = Math.max(0.06, note.len * stepLen * 0.92);
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(midiToFreq(note.midi), at);
-    gain.gain.setValueAtTime(0.0001, at);
-    gain.gain.exponentialRampToValueAtTime(peak, at + attack);
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-    osc.connect(gain);
-    gain.connect(run.gain);
-    osc.onended = () => {
-      osc.disconnect();
-      gain.disconnect();
-    };
-    osc.start(at);
-    osc.stop(at + dur + 0.02);
   }
 }
 

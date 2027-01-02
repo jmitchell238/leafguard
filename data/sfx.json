@@ -1,0 +1,175 @@
+{
+  "throw_acorn": {
+    "files": [
+      "audio/sfx/throw_acorn-1.mp3",
+      "audio/sfx/throw_acorn-2.mp3",
+      "audio/sfx/throw_acorn-3.mp3"
+    ],
+    "gain": 0.22,
+    "bend": 0.07
+  },
+  "throw_quill": {
+    "files": [
+      "audio/sfx/throw_quill-1.mp3",
+      "audio/sfx/throw_quill-2.mp3",
+      "audio/sfx/throw_quill-3.mp3"
+    ],
+    "gain": 0.22,
+    "bend": 0.07
+  },
+  "throw_snowball": {
+    "files": [
+      "audio/sfx/throw_snowball-1.mp3",
+      "audio/sfx/throw_snowball-2.mp3",
+      "audio/sfx/throw_snowball-3.mp3"
+    ],
+    "gain": 0.25,
+    "bend": 0.06
+  },
+  "throw_clap": {
+    "files": [
+      "audio/sfx/throw_clap-1.mp3",
+      "audio/sfx/throw_clap-2.mp3",
+      "audio/sfx/throw_clap-3.mp3"
+    ],
+    "gain": 0.34,
+    "bend": 0.05
+  },
+  "throw_honey": {
+    "files": [
+      "audio/sfx/throw_honey-1.mp3",
+      "audio/sfx/throw_honey-2.mp3",
+      "audio/sfx/throw_honey-3.mp3"
+    ],
+    "gain": 0.28,
+    "bend": 0.07
+  },
+  "pop": {
+    "files": [
+      "audio/sfx/pop-1.mp3",
+      "audio/sfx/pop-2.mp3",
+      "audio/sfx/pop-3.mp3",
+      "audio/sfx/pop-4.mp3"
+    ],
+    "gain": 0.42,
+    "bend": 0.09,
+    "priority": 1
+  },
+  "place": {
+    "files": [
+      "audio/sfx/place-1.mp3",
+      "audio/sfx/place-2.mp3"
+    ],
+    "gain": 0.5,
+    "bend": 0.04,
+    "priority": 2
+  },
+  "upgrade": {
+    "files": [
+      "audio/sfx/upgrade.mp3"
+    ],
+    "gain": 0.5,
+    "bend": 0.02,
+    "priority": 2
+  },
+  "leak": {
+    "files": [
+      "audio/sfx/leak-1.mp3",
+      "audio/sfx/leak-2.mp3"
+    ],
+    "gain": 0.55,
+    "bend": 0.04,
+    "priority": 2
+  },
+  "sell": {
+    "files": [
+      "audio/sfx/sell.mp3"
+    ],
+    "gain": 0.45,
+    "bend": 0.04,
+    "priority": 2
+  },
+  "tap": {
+    "files": [
+      "audio/sfx/tap-1.mp3",
+      "audio/sfx/tap-2.mp3"
+    ],
+    "gain": 0.35,
+    "bend": 0.05,
+    "priority": 1
+  },
+  "roundStart": {
+    "files": [
+      "audio/sfx/roundStart.mp3"
+    ],
+    "gain": 0.45,
+    "bend": 0.01,
+    "priority": 2
+  },
+  "powerup": {
+    "files": [
+      "audio/sfx/powerup-1.mp3",
+      "audio/sfx/powerup-2.mp3"
+    ],
+    "gain": 0.45,
+    "bend": 0.04,
+    "priority": 2
+  },
+  "chatter": {
+    "files": [
+      "audio/sfx/chatter-1.mp3",
+      "audio/sfx/chatter-2.mp3"
+    ],
+    "gain": 0.5,
+    "bend": 0.04,
+    "priority": 2
+  },
+  "peel": {
+    "files": [
+      "audio/sfx/peel.mp3"
+    ],
+    "gain": 0.5,
+    "bend": 0.04,
+    "priority": 2
+  },
+  "drum": {
+    "files": [
+      "audio/sfx/drum.mp3"
+    ],
+    "gain": 0.6,
+    "bend": 0.01,
+    "priority": 3
+  },
+  "boss": {
+    "files": [
+      "audio/sfx/boss.mp3"
+    ],
+    "gain": 0.55,
+    "bend": 0.04,
+    "priority": 3
+  },
+  "bossMove": {
+    "files": [
+      "audio/sfx/bossMove.mp3"
+    ],
+    "gain": 0.45,
+    "bend": 0.04,
+    "priority": 2
+  },
+  "win": {
+    "files": [
+      "audio/sfx/win.mp3"
+    ],
+    "gain": 0.6,
+    "bend": 0,
+    "priority": 3
+  },
+  "lose": {
+    "files": [
+      "audio/sfx/lose.mp3"
+    ],
+    "gain": 0.55,
+    "bend": 0,
+    "priority": 3
+  }
+}
